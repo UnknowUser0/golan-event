@@ -1,6 +1,6 @@
 # Frontend: SvelteKit web (SSR + BFF). Deployed by Dokploy from GitHub.
 services:
-  web:
+  golan-web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
