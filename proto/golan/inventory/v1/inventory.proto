@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package golan.inventory.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/inventory/v1;inventoryv1";
+
+// Ticket stock per tier. Only order-svc reserves; only availability is public.
+service InventoryService {
+  // Holds quantity for an order until expires_at. Idempotent per order_id:
+  // a repeat returns the existing hold. RESOURCE_EXHAUSTED when sold out.
+  rpc Reserve(ReserveRequest) returns (ReserveResponse);
+  // Turns the order's hold into sold seats. FAILED_PRECONDITION without an
+  // active hold. Idempotent.
+  rpc Confirm(ConfirmRequest) returns (ConfirmResponse);
+  // Gives an unconfirmed hold back. Idempotent; a confirmed hold is kept
+  // unless refund is set.
+  rpc Release(ReleaseRequest) returns (ReleaseResponse);
+  rpc GetAvailability(GetAvailabilityRequest) returns (GetAvailabilityResponse) {
+    option (google.api.http) = {get: "/api/public/v1/availability"};
+  }
+}
+
+message ReserveRequest {
+  string order_id = 1;
+  string tier_id = 2;
+  string event_id = 3;
+  int32 quantity = 4;
+  // The tier's quota from event-svc. It can only grow once published.
+  int32 capacity = 5;
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+message ReserveResponse {
+  google.protobuf.Timestamp expires_at = 1;
+}
+
+message ConfirmRequest {
+  string order_id = 1;
+}
+
+message ConfirmResponse {}
+
+message ReleaseRequest {
+  string order_id = 1;
+  // Also give back seats already confirmed (refunded order).
+  bool refund = 2;
+}
+
+message ReleaseResponse {}
+
+message GetAvailabilityRequest {
+  repeated string tier_ids = 1;
+}
+
+message Availability {
+  string tier_id = 1;
+  int32 remaining = 2;
+}
+
+message GetAvailabilityResponse {
+  repeated Availability tiers = 1;
+}

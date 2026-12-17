@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package golan.payment.v1;
+
+import "golan/common/v1/money.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1;paymentv1";
+
+// Kafka topic "payment.events" (key = order id). Facts about money that
+// actually moved at Midtrans, verified by signature and status API.
+message PaymentSucceeded {
+  string order_id = 1;
+  golan.common.v1.Money amount = 2;
+  string transaction_id = 3;
+  google.protobuf.Timestamp paid_at = 4;
+}
+
+message PaymentRefunded {
+  string order_id = 1;
+  golan.common.v1.Money amount = 2;
+  google.protobuf.Timestamp refunded_at = 3;
+}

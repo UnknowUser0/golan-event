@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package golan.payment.v1;
+
+import "golan/common/v1/money.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1;paymentv1";
+
+// Midtrans QRIS charges. Internal: only order-svc calls it; the browser
+// sees the charge through GetOrder.
+service PaymentService {
+  // Creates a dynamic QRIS for the order. Idempotent per order_id.
+  rpc CreateCharge(CreateChargeRequest) returns (CreateChargeResponse);
+  // Asks Midtrans for the status now and applies it (catches a missed
+  // webhook before an order is expired).
+  rpc SyncCharge(SyncChargeRequest) returns (SyncChargeResponse);
+}
+
+enum ChargeStatus {
+  CHARGE_STATUS_UNSPECIFIED = 0;
+  CHARGE_STATUS_PENDING = 1;
+  CHARGE_STATUS_PAID = 2;
+  CHARGE_STATUS_EXPIRED = 3;
+  CHARGE_STATUS_CANCELLED = 4;
+  CHARGE_STATUS_REFUNDED = 5;
+  CHARGE_STATUS_FAILED = 6;
+}
+
+message Charge {
+  string order_id = 1;
+  ChargeStatus status = 2;
+  golan.common.v1.Money amount = 3;
+  // Raw QRIS payload; the client renders it as a QR code.
+  string qr_string = 4;
+  // Midtrans-hosted QR image, used when qr_string is empty.
+  string qr_url = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp paid_at = 7;
+}
+
+message CreateChargeRequest {
+  string order_id = 1;
+  golan.common.v1.Money amount = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message CreateChargeResponse {
+  Charge charge = 1;
+}
+
+message SyncChargeRequest {
+  string order_id = 1;
+}
+
+message SyncChargeResponse {
+  Charge charge = 1;
+}

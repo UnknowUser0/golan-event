@@ -105,3 +105,14 @@ func relayBatch(ctx context.Context, pool *pgxpool.Pool, cl *kgo.Client) (int, e
 	}
 	return len(recs), tx.Commit(ctx)
 }
+
+// Once records that message id was handled, inside the same transaction as
+// the handling, and reports false when it was already handled. Consumers use
+// it to stay idempotent under Kafka's at-least-once delivery (spec §4). The
+// service's migration creates:
+//
+//	CREATE TABLE inbox (id text PRIMARY KEY, handled_at timestamptz NOT NULL DEFAULT now());
+func Once(ctx context.Context, tx pgx.Tx, id string) (bool, error) {
+	tag, err := tx.Exec(ctx, `INSERT INTO inbox (id) VALUES ($1) ON CONFLICT DO NOTHING`, id)
+	return tag.RowsAffected() == 1, err
+}

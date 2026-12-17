@@ -37,12 +37,15 @@ type Service struct {
 	Name  string
 	GRPC  *grpc.Server
 	Ready atomic.Bool
-	hc    *health.Server
+	// HTTP is served next to /healthz and /readyz on HTTP_ADDR, for the few
+	// endpoints that can't be gRPC (payment webhooks).
+	HTTP *http.ServeMux
+	hc   *health.Server
 }
 
 // New builds the gRPC server with the standard interceptors.
 func New(name string) *Service {
-	s := &Service{Name: name, hc: health.NewServer()}
+	s := &Service{Name: name, HTTP: http.NewServeMux(), hc: health.NewServer()}
 	s.GRPC = grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.ChainUnaryInterceptor(recoverer, deadline, auth.UnaryInterceptor),
@@ -86,7 +89,7 @@ func (s *Service) Run(ctx context.Context, background ...func(context.Context) e
 	if err != nil {
 		return err
 	}
-	mux := http.NewServeMux()
+	mux := s.HTTP
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
 		if !s.Ready.Load() {

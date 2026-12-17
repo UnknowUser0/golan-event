@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package golan.payment.v1;
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1;paymentv1";
+
+// NATS subject "jobs.payment.refund": give a paid order's money back
+// (late payment with no seats left, or a cancelled event).
+message RefundJob {
+  string order_id = 1;
+  string reason = 2;
+}
+
+// NATS subject "jobs.payment.cancel": void an unpaid QRIS so it can no
+// longer be paid after its order expired or was cancelled.
+message CancelJob {
+  string order_id = 1;
+}

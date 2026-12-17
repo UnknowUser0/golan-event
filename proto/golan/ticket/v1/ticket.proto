@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package golan.ticket.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1;ticketv1";
+
+service TicketService {
+  rpc ListMyTickets(ListMyTicketsRequest) returns (ListMyTicketsResponse) {
+    option (google.api.http) = {get: "/api/v1/me/tickets"};
+  }
+  rpc GetTicket(GetTicketRequest) returns (GetTicketResponse) {
+    option (google.api.http) = {get: "/api/v1/tickets/{id}"};
+  }
+  // Official transfer: the ticket moves only when the recipient accepts it
+  // while signed in with that email. Resale outside this flow is not honoured.
+  rpc TransferTicket(TransferTicketRequest) returns (TransferTicketResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/tickets/{id}/transfer"
+      body: "*"
+    };
+  }
+  rpc CancelTransfer(CancelTransferRequest) returns (CancelTransferResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/tickets/{id}/transfer/cancel"
+      body: "*"
+    };
+  }
+  rpc ListIncomingTransfers(ListIncomingTransfersRequest) returns (ListIncomingTransfersResponse) {
+    option (google.api.http) = {get: "/api/v1/me/transfers"};
+  }
+  rpc AcceptTransfer(AcceptTransferRequest) returns (AcceptTransferResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/tickets/{id}/accept"
+      body: "*"
+    };
+  }
+}
+
+enum TicketStatus {
+  TICKET_STATUS_UNSPECIFIED = 0;
+  TICKET_STATUS_VALID = 1;
+  TICKET_STATUS_USED = 2;
+  TICKET_STATUS_VOID = 3;
+  TICKET_STATUS_TRANSFER_PENDING = 4;
+}
+
+message Ticket {
+  string id = 1;
+  string order_id = 2;
+  string event_id = 3;
+  string tier_id = 4;
+  string event_title = 5;
+  string tier_name = 6;
+  string holder_user_id = 7;
+  string holder_name = 8;
+  TicketStatus status = 9;
+  google.protobuf.Timestamp event_starts_at = 10;
+  google.protobuf.Timestamp event_ends_at = 11;
+  // Short human code printed under the QR, e.g. "GLN-7KQ2-9XWD".
+  string code = 12;
+  string transfer_to_email = 13;
+  google.protobuf.Timestamp created_at = 14;
+}
+
+message ListMyTicketsRequest {}
+
+message ListMyTicketsResponse {
+  repeated Ticket tickets = 1;
+}
+
+message GetTicketRequest {
+  string id = 1;
+}
+
+message GetTicketResponse {
+  Ticket ticket = 1;
+}
+
+message TransferTicketRequest {
+  string id = 1;
+  string recipient_email = 2;
+}
+
+message TransferTicketResponse {
+  Ticket ticket = 1;
+}
+
+message CancelTransferRequest {
+  string id = 1;
+}
+
+message CancelTransferResponse {
+  Ticket ticket = 1;
+}
+
+message ListIncomingTransfersRequest {}
+
+message ListIncomingTransfersResponse {
+  repeated Ticket tickets = 1;
+}
+
+message AcceptTransferRequest {
+  string id = 1;
+}
+
+message AcceptTransferResponse {
+  Ticket ticket = 1;
+}

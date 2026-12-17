@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package golan.order.v1;
+
+import "golan/common/v1/money.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1;orderv1";
+
+// Kafka topic "order.events" (key = order id).
+
+// Seats are sold: ticket-svc issues tickets, ledger-svc books the revenue.
+message OrderIssued {
+  string order_id = 1;
+  string user_id = 2;
+  string buyer_email = 3;
+  string buyer_name = 4;
+  string event_id = 5;
+  string organization_id = 6;
+  string tier_id = 7;
+  string event_title = 8;
+  string tier_name = 9;
+  int32 quantity = 10;
+  golan.common.v1.Money total = 11;
+  golan.common.v1.Money platform_fee = 12;
+  google.protobuf.Timestamp event_starts_at = 13;
+  google.protobuf.Timestamp event_ends_at = 14;
+  google.protobuf.Timestamp issued_at = 15;
+}
+
+// An issued order was refunded: its tickets are void.
+message OrderRefunded {
+  string order_id = 1;
+  string organization_id = 2;
+  golan.common.v1.Money total = 3;
+  golan.common.v1.Money platform_fee = 4;
+}

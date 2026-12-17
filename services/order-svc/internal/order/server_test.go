@@ -1,0 +1,440 @@
+package order
+
+import (
+	"context"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	commonv1 "github.com/UnknowUser0/golan-event/gen/go/golan/common/v1"
+	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
+	inventoryv1 "github.com/UnknowUser0/golan-event/gen/go/golan/inventory/v1"
+	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
+	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
+	paymentv1 "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1"
+	"github.com/UnknowUser0/golan-event/pkg/admission"
+	"github.com/UnknowUser0/golan-event/pkg/auth"
+	"github.com/UnknowUser0/golan-event/pkg/pgtest"
+	"github.com/UnknowUser0/golan-event/services/order-svc/migrations"
+)
+
+// --- fakes of the services the saga talks to ---
+
+type fakeEvents struct {
+	eventv1.EventServiceClient
+	resp *eventv1.GetTierResponse
+}
+
+func (f *fakeEvents) GetTier(context.Context, *eventv1.GetTierRequest, ...grpc.CallOption) (*eventv1.GetTierResponse, error) {
+	return proto.Clone(f.resp).(*eventv1.GetTierResponse), nil
+}
+
+func (f *fakeEvents) GetEvent(_ context.Context, r *eventv1.GetEventRequest, _ ...grpc.CallOption) (*eventv1.GetEventResponse, error) {
+	return &eventv1.GetEventResponse{Event: &eventv1.Event{Id: r.Id, OrganizationId: f.resp.OrganizationId}}, nil
+}
+
+type fakeOrgs struct{ orgv1.OrganizerServiceClient }
+
+func (fakeOrgs) CheckMembership(_ context.Context, r *orgv1.CheckMembershipRequest, _ ...grpc.CallOption) (*orgv1.CheckMembershipResponse, error) {
+	return &orgv1.CheckMembershipResponse{Member: r.UserId == "owner"}, nil
+}
+
+type hold struct {
+	qty   int32
+	state string // held, confirmed, released
+}
+
+// fakeInventory keeps the same rules as inventory-svc: never more than
+// capacity held+sold, idempotent per order.
+type fakeInventory struct {
+	inventoryv1.InventoryServiceClient
+	mu    sync.Mutex
+	holds map[string]*hold
+}
+
+func (f *fakeInventory) used() (n int32) {
+	for _, h := range f.holds {
+		if h.state != "released" {
+			n += h.qty
+		}
+	}
+	return n
+}
+
+func (f *fakeInventory) Reserve(_ context.Context, r *inventoryv1.ReserveRequest, _ ...grpc.CallOption) (*inventoryv1.ReserveResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if h, ok := f.holds[r.OrderId]; ok && h.state != "released" {
+		return &inventoryv1.ReserveResponse{}, nil
+	}
+	if f.used()+r.Quantity > r.Capacity {
+		return nil, status.Error(codes.ResourceExhausted, "sold out")
+	}
+	f.holds[r.OrderId] = &hold{qty: r.Quantity, state: "held"}
+	return &inventoryv1.ReserveResponse{}, nil
+}
+
+func (f *fakeInventory) Confirm(_ context.Context, r *inventoryv1.ConfirmRequest, _ ...grpc.CallOption) (*inventoryv1.ConfirmResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	h, ok := f.holds[r.OrderId]
+	if !ok || h.state == "released" {
+		return nil, status.Error(codes.FailedPrecondition, "hold was released")
+	}
+	h.state = "confirmed"
+	return &inventoryv1.ConfirmResponse{}, nil
+}
+
+func (f *fakeInventory) Release(_ context.Context, r *inventoryv1.ReleaseRequest, _ ...grpc.CallOption) (*inventoryv1.ReleaseResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if h, ok := f.holds[r.OrderId]; ok && (h.state == "held" || (h.state == "confirmed" && r.Refund)) {
+		h.state = "released"
+	}
+	return &inventoryv1.ReleaseResponse{}, nil
+}
+
+type fakePayments struct {
+	paymentv1.PaymentServiceClient
+	paid map[string]bool
+}
+
+func (f *fakePayments) CreateCharge(_ context.Context, r *paymentv1.CreateChargeRequest, _ ...grpc.CallOption) (*paymentv1.CreateChargeResponse, error) {
+	return &paymentv1.CreateChargeResponse{Charge: &paymentv1.Charge{OrderId: r.OrderId, QrString: "QR-" + r.OrderId, Amount: r.Amount}}, nil
+}
+
+func (f *fakePayments) SyncCharge(_ context.Context, r *paymentv1.SyncChargeRequest, _ ...grpc.CallOption) (*paymentv1.SyncChargeResponse, error) {
+	st := paymentv1.ChargeStatus_CHARGE_STATUS_PENDING
+	if f.paid[r.OrderId] {
+		st = paymentv1.ChargeStatus_CHARGE_STATUS_PAID
+	}
+	return &paymentv1.SyncChargeResponse{Charge: &paymentv1.Charge{OrderId: r.OrderId, Status: st}}, nil
+}
+
+// --- rig ---
+
+var admissionKey = []byte("test-admission-key-0123456789abcdef")
+
+type rig struct {
+	s    *Server
+	ev   *fakeEvents
+	inv  *fakeInventory
+	pay  *fakePayments
+	jobs []string
+}
+
+func setup(t *testing.T, price int64, quota, perAccount int32) *rig {
+	t.Helper()
+	r := &rig{
+		ev: &fakeEvents{resp: &eventv1.GetTierResponse{
+			Tier: &eventv1.Tier{Id: uuid.NewString(), EventId: uuid.NewString(), Name: "Reguler", Price: &commonv1.Money{Idr: price},
+				Quota: quota, PerAccountLimit: perAccount},
+			OrganizationId: uuid.NewString(), EventStatus: eventv1.EventStatus_EVENT_STATUS_PUBLISHED, EventTitle: "Konser Senja",
+			EventStartsAt: timestamppb.New(time.Now().Add(48 * time.Hour)), EventEndsAt: timestamppb.New(time.Now().Add(50 * time.Hour)),
+		}},
+		inv: &fakeInventory{holds: map[string]*hold{}},
+		pay: &fakePayments{paid: map[string]bool{}},
+	}
+	r.s = &Server{DB: pgtest.Pool(t, migrations.FS), Events: r.ev, Orgs: fakeOrgs{}, Inventory: r.inv, Payments: r.pay,
+		Fee: Fee{BPS: 300, FlatIDR: 1000}, TTL: 10 * time.Minute, AdmissionKey: admissionKey,
+		Enqueue: func(_ context.Context, subject, _ string, _ proto.Message) error {
+			r.jobs = append(r.jobs, subject)
+			return nil
+		}}
+	return r
+}
+
+func as(user string) context.Context {
+	return auth.WithClaims(context.Background(), auth.Claims{Sub: user, Email: user + "@example.com", Name: user})
+}
+
+func (r *rig) buy(t *testing.T, user string, qty int32, promo string) (*orderv1.Order, error) {
+	t.Helper()
+	resp, err := r.s.CreateOrder(as(user), &orderv1.CreateOrderRequest{TierId: r.ev.resp.Tier.Id, Quantity: qty, PromoCode: promo,
+		IdempotencyKey: uuid.NewString()})
+	if err != nil {
+		return nil, err
+	}
+	return resp.Order, nil
+}
+
+func (r *rig) events(t *testing.T) []string {
+	rows, _ := r.s.DB.Query(context.Background(), `SELECT type FROM outbox ORDER BY id`)
+	out, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func (r *rig) pay_(t *testing.T, o *orderv1.Order) {
+	t.Helper()
+	if err := r.s.onPaid(context.Background(), &paymentv1.PaymentSucceeded{OrderId: o.Id, Amount: o.Total, PaidAt: timestamppb.Now()}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (r *rig) status(t *testing.T, id string) orderv1.OrderStatus {
+	o, err := r.s.get(context.Background(), uuid.MustParse(id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return o.Status
+}
+
+// --- tests ---
+
+func TestFee(t *testing.T) {
+	f := Fee{BPS: 300, FlatIDR: 1000}
+	for _, c := range []struct {
+		qty        int32
+		total, fee int64
+	}{{2, 100_000, 2000 + 3000}, {1, 0, 0}, {5, 3000, 3000} /* capped at total */} {
+		if got := f.For(c.qty, c.total); got != c.fee {
+			t.Errorf("For(%d, %d) = %d, want %d", c.qty, c.total, got, c.fee)
+		}
+	}
+}
+
+func TestFreeOrderIsIssuedAtOnce(t *testing.T) {
+	r := setup(t, 0, 100, 0)
+	o, err := r.buy(t, "ana", 2, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.Status != orderv1.OrderStatus_ORDER_STATUS_ISSUED || o.Charge != nil || o.PlatformFee.Idr != 0 {
+		t.Fatalf("free order: %v", o)
+	}
+	if ev := r.events(t); len(ev) != 1 || ev[0] != "golan.order.v1.OrderIssued" {
+		t.Fatalf("events %v", ev)
+	}
+}
+
+func TestPaidOrderFlowIsIdempotent(t *testing.T) {
+	r := setup(t, 150_000, 100, 0)
+	ctx := as("budi")
+	req := &orderv1.CreateOrderRequest{TierId: r.ev.resp.Tier.Id, Quantity: 2, IdempotencyKey: "tap-0000001"}
+	a, err := r.s.CreateOrder(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := r.s.CreateOrder(ctx, req) // double tap
+	if err != nil || b.Order.Id != a.Order.Id {
+		t.Fatalf("double tap made a second order: %v %v", b, err)
+	}
+	o := a.Order
+	if o.Status != orderv1.OrderStatus_ORDER_STATUS_PENDING_PAYMENT || o.Charge.GetQrString() == "" || o.Total.Idr != 300_000 {
+		t.Fatalf("pending order: %v", o)
+	}
+	if o.PlatformFee.Idr != 2*1000+300_000*300/10_000 {
+		t.Fatalf("fee %d", o.PlatformFee.Idr)
+	}
+	r.pay_(t, o)
+	r.pay_(t, o) // duplicate event
+	if st := r.status(t, o.Id); st != orderv1.OrderStatus_ORDER_STATUS_ISSUED {
+		t.Fatalf("status %v", st)
+	}
+	if ev := r.events(t); len(ev) != 1 {
+		t.Fatalf("events %v, want one OrderIssued", ev)
+	}
+}
+
+func TestPerAccountLimit(t *testing.T) {
+	r := setup(t, 50_000, 100, 3)
+	first, err := r.buy(t, "cici", 2, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.buy(t, "cici", 2, ""); status.Code(err) != codes.ResourceExhausted {
+		t.Fatalf("over the limit: %v", err)
+	}
+	if _, err := r.buy(t, "dodi", 3, ""); err != nil {
+		t.Fatalf("another account blocked: %v", err)
+	}
+	if _, err := r.s.CancelOrder(as("cici"), &orderv1.CancelOrderRequest{Id: first.Id}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.buy(t, "cici", 3, ""); err != nil {
+		t.Fatalf("limit not given back after cancel: %v", err)
+	}
+}
+
+func TestLimitHoldsUnderConcurrency(t *testing.T) {
+	r := setup(t, 50_000, 1000, 4)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	got := int32(0)
+	for range 20 {
+		wg.Go(func() {
+			if o, err := r.buy(t, "eko", 1, ""); err == nil {
+				mu.Lock()
+				got += o.Quantity
+				mu.Unlock()
+			}
+		})
+	}
+	wg.Wait()
+	if got != 4 {
+		t.Fatalf("one account got %d tickets with a limit of 4", got)
+	}
+}
+
+func TestPromoAndCompensation(t *testing.T) {
+	r := setup(t, 100_000, 3, 0)
+	owner := as("owner")
+	_, err := r.s.CreatePromo(owner, &orderv1.CreatePromoRequest{EventId: r.ev.resp.Tier.EventId, Promo: &orderv1.Promo{
+		Code: "hemat50", PercentBps: 5000, MaxUses: 1,
+		StartsAt: timestamppb.New(time.Now().Add(-time.Hour)), EndsAt: timestamppb.New(time.Now().Add(time.Hour))}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.s.CreatePromo(as("stranger"), &orderv1.CreatePromoRequest{EventId: r.ev.resp.Tier.EventId,
+		Promo: &orderv1.Promo{Code: "HACK", PercentBps: 10000, MaxUses: 99}}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("non-member created a promo: %v", err)
+	}
+	// Sold out: the promo use must come back.
+	if _, err := r.buy(t, "fani", 4, "HEMAT50"); status.Code(err) != codes.ResourceExhausted {
+		t.Fatalf("want sold out, got %v", err)
+	}
+	o, err := r.buy(t, "fani", 2, "hemat50")
+	if err != nil {
+		t.Fatalf("promo not given back after a failed order: %v", err)
+	}
+	if o.Discount.Idr != 100_000 || o.Total.Idr != 100_000 {
+		t.Fatalf("discount %d total %d", o.Discount.Idr, o.Total.Idr)
+	}
+	if _, err := r.buy(t, "gita", 1, "HEMAT50"); status.Code(err) != codes.FailedPrecondition {
+		t.Fatalf("promo used past max_uses: %v", err)
+	}
+}
+
+func TestQRISCeiling(t *testing.T) {
+	r := setup(t, 2_500_000, 100, 0)
+	if _, err := r.buy(t, "hadi", 5, ""); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("Rp12.500.000 accepted: %v", err)
+	}
+}
+
+func TestWaitingRoomNeedsAdmission(t *testing.T) {
+	r := setup(t, 50_000, 100, 0)
+	r.ev.resp.WaitingRoom = true
+	if _, err := r.buy(t, "ina", 1, ""); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("no token: %v", err)
+	}
+	tok, _ := admission.Sign(admissionKey, r.ev.resp.Tier.EventId, "ina", time.Now().Add(time.Minute))
+	stolen := &orderv1.CreateOrderRequest{TierId: r.ev.resp.Tier.Id, Quantity: 1, IdempotencyKey: uuid.NewString(), AdmissionToken: tok}
+	if _, err := r.s.CreateOrder(as("joko"), stolen); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("another account used ina's token: %v", err)
+	}
+	stolen.IdempotencyKey = uuid.NewString()
+	if _, err := r.s.CreateOrder(as("ina"), stolen); err != nil {
+		t.Fatalf("own token refused: %v", err)
+	}
+}
+
+func expireAll(t *testing.T, r *rig) {
+	t.Helper()
+	ctx := context.Background()
+	if _, err := r.s.DB.Exec(ctx, `UPDATE orders SET expires_at = now() - interval '1 minute' WHERE status = 'pending_payment'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.s.sweepOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLatePayment(t *testing.T) {
+	r := setup(t, 80_000, 2, 0)
+	late, _ := r.buy(t, "kiki", 2, "")
+	expireAll(t, r)
+	if st := r.status(t, late.Id); st != orderv1.OrderStatus_ORDER_STATUS_EXPIRED {
+		t.Fatalf("status %v, want expired", st)
+	}
+	// Seats are free again; paying late still gets the tickets.
+	r.pay_(t, late)
+	if st := r.status(t, late.Id); st != orderv1.OrderStatus_ORDER_STATUS_ISSUED {
+		t.Fatalf("late payment with seats left: %v", st)
+	}
+
+	// Now with the seats taken by someone else: refund, never oversell.
+	r2 := setup(t, 80_000, 2, 0)
+	slow, _ := r2.buy(t, "lala", 2, "")
+	expireAll(t, r2)
+	fast, err := r2.buy(t, "mira", 2, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r2.pay_(t, fast)
+	r2.pay_(t, slow)
+	if st := r2.status(t, slow.Id); st != orderv1.OrderStatus_ORDER_STATUS_REFUND_PENDING {
+		t.Fatalf("late payment on a sold-out tier: %v, want refund pending", st)
+	}
+	if r2.inv.used() != 2 {
+		t.Fatalf("oversold: %d seats used of 2", r2.inv.used())
+	}
+	if n := len(r2.jobs); n == 0 || r2.jobs[n-1] != SubjectRefund {
+		t.Fatalf("refund not queued: %v", r2.jobs)
+	}
+	if err := r2.s.onRefunded(context.Background(), &paymentv1.PaymentRefunded{OrderId: slow.Id, Amount: slow.Total}); err != nil {
+		t.Fatal(err)
+	}
+	if st := r2.status(t, slow.Id); st != orderv1.OrderStatus_ORDER_STATUS_REFUNDED {
+		t.Fatalf("status %v, want refunded", st)
+	}
+}
+
+func TestSweepKeepsAPaidOrder(t *testing.T) {
+	r := setup(t, 80_000, 10, 0)
+	o, _ := r.buy(t, "nina", 1, "")
+	r.pay.paid[o.Id] = true // paid at Midtrans, event not here yet
+	expireAll(t, r)
+	if st := r.status(t, o.Id); st != orderv1.OrderStatus_ORDER_STATUS_PENDING_PAYMENT {
+		t.Fatalf("paid order was expired: %v", st)
+	}
+}
+
+func TestRefundOfIssuedOrderFreesSeats(t *testing.T) {
+	r := setup(t, 80_000, 1, 0)
+	o, _ := r.buy(t, "oki", 1, "")
+	r.pay_(t, o)
+	if err := r.s.onRefunded(context.Background(), &paymentv1.PaymentRefunded{OrderId: o.Id, Amount: o.Total}); err != nil {
+		t.Fatal(err)
+	}
+	if ev := r.events(t); len(ev) != 2 || ev[1] != "golan.order.v1.OrderRefunded" {
+		t.Fatalf("events %v", ev)
+	}
+	if _, err := r.buy(t, "putri", 1, ""); err != nil {
+		t.Fatalf("refunded seat not back on sale: %v", err)
+	}
+}
+
+func TestOrganizerSalesView(t *testing.T) {
+	r := setup(t, 0, 100, 0)
+	for range 3 {
+		if _, err := r.buy(t, "qori", 1, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	page, err := r.s.ListEventOrders(as("owner"), &orderv1.ListEventOrdersRequest{EventId: r.ev.resp.Tier.EventId, PageSize: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Orders) != 2 || page.NextPageToken == "" || page.TicketsSold != 3 {
+		t.Fatalf("page 1: %d orders, token %q, sold %d", len(page.Orders), page.NextPageToken, page.TicketsSold)
+	}
+	next, err := r.s.ListEventOrders(as("owner"), &orderv1.ListEventOrdersRequest{EventId: r.ev.resp.Tier.EventId, PageSize: 2, PageToken: page.NextPageToken})
+	if err != nil || len(next.Orders) != 1 || next.NextPageToken != "" {
+		t.Fatalf("page 2: %v %v", next, err)
+	}
+	if _, err := r.s.ListEventOrders(as("qori"), &orderv1.ListEventOrdersRequest{EventId: r.ev.resp.Tier.EventId}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("buyer saw the sales list: %v", err)
+	}
+}

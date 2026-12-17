@@ -5,7 +5,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kerr"
@@ -59,4 +61,65 @@ func EnsureTopics(ctx context.Context, cl *kgo.Client, topics ...Topic) error {
 		}
 	}
 	return nil
+}
+
+// TypeOf returns the protobuf message name the outbox stored in the record.
+func TypeOf(r *kgo.Record) string {
+	for _, h := range r.Headers {
+		if h.Key == "type" {
+			return string(h.Value)
+		}
+	}
+	return ""
+}
+
+// Consume hands every record of topics to handle, in order per partition,
+// and commits only after handle succeeds. A failing record is retried with
+// backoff and never skipped: these are money and ticket facts, so a stuck
+// partition (visible in the log and lag metrics) beats a lost event.
+// Handlers must be idempotent (outbox.Once): a crash before the commit
+// redelivers.
+//
+// ponytail: one record at a time per consumer — fine for thousands of
+// orders a minute. Process partitions concurrently if lag grows.
+func Consume(ctx context.Context, c Config, group string, topics []string, handle func(context.Context, *kgo.Record) error) error {
+	cl, err := NewClient(c, kgo.ConsumerGroup(group), kgo.ConsumeTopics(topics...),
+		kgo.DisableAutoCommit(), kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()))
+	if err != nil {
+		return err
+	}
+	defer cl.Close()
+	for {
+		fs := cl.PollFetches(ctx)
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		fs.EachError(func(t string, p int32, err error) {
+			slog.Warn("kafka fetch", "topic", t, "partition", p, "err", err)
+		})
+		var done []*kgo.Record
+		fs.EachRecord(func(r *kgo.Record) {
+			if ctx.Err() != nil {
+				return
+			}
+			for delay := 200 * time.Millisecond; ; delay = min(delay*2, 30*time.Second) {
+				err := handle(ctx, r)
+				if err == nil {
+					done = append(done, r)
+					return
+				}
+				slog.Error("kafka handle (will retry)", "topic", r.Topic, "offset", r.Offset, "type", TypeOf(r), "err", err)
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(delay):
+				}
+			}
+		})
+		if len(done) > 0 {
+			if err := cl.CommitRecords(context.WithoutCancel(ctx), done...); err != nil {
+				slog.Warn("kafka commit", "err", err)
+			}
+		}
+	}
 }

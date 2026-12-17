@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package golan.order.v1;
+
+import "golan/common/v1/money.proto";
+import "golan/payment/v1/payment.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1;orderv1";
+
+service OrderService {
+  // Reserves seats and opens a QRIS charge; free orders are ISSUED at once.
+  // Idempotent per (caller, idempotency_key).
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/orders"
+      body: "*"
+    };
+  }
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse) {
+    option (google.api.http) = {get: "/api/v1/orders/{id}"};
+  }
+  rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse) {
+    option (google.api.http) = {get: "/api/v1/me/orders"};
+  }
+  // Buyer gives up an unpaid order; seats go back at once.
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/orders/{id}/cancel"
+      body: "*"
+    };
+  }
+  // Organizer owner only.
+  rpc CreatePromo(CreatePromoRequest) returns (CreatePromoResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/events/{event_id}/promos"
+      body: "*"
+    };
+  }
+  // Organizer owner or finance.
+  rpc ListPromos(ListPromosRequest) returns (ListPromosResponse) {
+    option (google.api.http) = {get: "/api/v1/events/{event_id}/promos"};
+  }
+  // Organizer owner or finance: sales of one event.
+  rpc ListEventOrders(ListEventOrdersRequest) returns (ListEventOrdersResponse) {
+    option (google.api.http) = {get: "/api/v1/events/{event_id}/orders"};
+  }
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING_PAYMENT = 1;
+  // Paid or free: seats are sold and tickets are being issued.
+  ORDER_STATUS_ISSUED = 2;
+  ORDER_STATUS_EXPIRED = 3;
+  ORDER_STATUS_CANCELLED = 4;
+  // Paid too late with no seats left: money is on its way back.
+  ORDER_STATUS_REFUND_PENDING = 5;
+  ORDER_STATUS_REFUNDED = 6;
+}
+
+message Order {
+  string id = 1;
+  string user_id = 2;
+  string event_id = 3;
+  string organization_id = 4;
+  string tier_id = 5;
+  string event_title = 6;
+  string tier_name = 7;
+  int32 quantity = 8;
+  golan.common.v1.Money unit_price = 9;
+  golan.common.v1.Money discount = 10;
+  // What the buyer pays. No surcharge: fees come out of the organizer's share.
+  golan.common.v1.Money total = 11;
+  golan.common.v1.Money platform_fee = 12;
+  OrderStatus status = 13;
+  string promo_code = 14;
+  google.protobuf.Timestamp expires_at = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp paid_at = 17;
+  golan.payment.v1.Charge charge = 18;
+  string buyer_email = 19;
+  string buyer_name = 20;
+}
+
+message CreateOrderRequest {
+  string tier_id = 1;
+  int32 quantity = 2;
+  string promo_code = 3;
+  // Client-generated (UUID); a retried submit returns the same order.
+  string idempotency_key = 4;
+  // From the waiting room, required when the event has one (Phase 3).
+  string admission_token = 5;
+}
+
+message CreateOrderResponse {
+  Order order = 1;
+  // For countdowns: clients count down from the server's clock, not their own.
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message GetOrderRequest {
+  string id = 1;
+}
+
+message GetOrderResponse {
+  Order order = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message ListMyOrdersRequest {}
+
+message ListMyOrdersResponse {
+  repeated Order orders = 1;
+}
+
+message CancelOrderRequest {
+  string id = 1;
+}
+
+message CancelOrderResponse {
+  Order order = 1;
+}
+
+message Promo {
+  string id = 1;
+  string event_id = 2;
+  string code = 3;
+  // Exactly one is set: percent in basis points (1000 = 10%) or a fixed amount per order.
+  int32 percent_bps = 4;
+  golan.common.v1.Money amount_off = 5;
+  int32 max_uses = 6;
+  int32 used = 7;
+  google.protobuf.Timestamp starts_at = 8;
+  google.protobuf.Timestamp ends_at = 9;
+}
+
+message CreatePromoRequest {
+  string event_id = 1;
+  Promo promo = 2;
+}
+
+message CreatePromoResponse {
+  Promo promo = 1;
+}
+
+message ListPromosRequest {
+  string event_id = 1;
+}
+
+message ListPromosResponse {
+  repeated Promo promos = 1;
+}
+
+message ListEventOrdersRequest {
+  string event_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListEventOrdersResponse {
+  repeated Order orders = 1;
+  string next_page_token = 2;
+  // Issued orders only.
+  int32 tickets_sold = 3;
+  golan.common.v1.Money gross = 4;
+}

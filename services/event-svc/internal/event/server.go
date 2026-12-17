@@ -602,8 +602,8 @@ func (s *Server) GetTier(ctx context.Context, r *eventv1.GetTierRequest) (*event
 	var org uuid.UUID
 	var st, title string
 	var starts, ends time.Time
-	err = s.DB.QueryRow(ctx, `SELECT organization_id, status, starts_at, ends_at, title FROM events WHERE id = $1`, t.EventId).
-		Scan(&org, &st, &starts, &ends, &title)
+	err = s.DB.QueryRow(ctx, `SELECT organization_id, status, starts_at, ends_at, title, waiting_room FROM events WHERE id = $1`, t.EventId).
+		Scan(&org, &st, &starts, &ends, &title, &resp.WaitingRoom)
 	if err != nil {
 		return nil, err
 	}

@@ -1682,8 +1682,10 @@ type GetTierResponse struct {
 	EventStartsAt  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=event_starts_at,json=eventStartsAt,proto3" json:"event_starts_at,omitempty"`
 	EventEndsAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=event_ends_at,json=eventEndsAt,proto3" json:"event_ends_at,omitempty"`
 	EventTitle     string                 `protobuf:"bytes,6,opt,name=event_title,json=eventTitle,proto3" json:"event_title,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Buyers need a queue-svc admission token to order (war-ticket mode).
+	WaitingRoom   bool `protobuf:"varint,7,opt,name=waiting_room,json=waitingRoom,proto3" json:"waiting_room,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetTierResponse) Reset() {
@@ -1756,6 +1758,13 @@ func (x *GetTierResponse) GetEventTitle() string {
 		return x.EventTitle
 	}
 	return ""
+}
+
+func (x *GetTierResponse) GetWaitingRoom() bool {
+	if x != nil {
+		return x.WaitingRoom
+	}
+	return false
 }
 
 var File_golan_event_v1_event_proto protoreflect.FileDescriptor
@@ -1870,7 +1879,7 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\x13CancelEventResponse\x12+\n" +
 	"\x05event\x18\x01 \x01(\v2\x15.golan.event.v1.EventR\x05event\")\n" +
 	"\x0eGetTierRequest\x12\x17\n" +
-	"\atier_id\x18\x01 \x01(\tR\x06tierId\"\xc9\x02\n" +
+	"\atier_id\x18\x01 \x01(\tR\x06tierId\"\xec\x02\n" +
 	"\x0fGetTierResponse\x12(\n" +
 	"\x04tier\x18\x01 \x01(\v2\x14.golan.event.v1.TierR\x04tier\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12>\n" +
@@ -1878,7 +1887,8 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\x0fevent_starts_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\reventStartsAt\x12>\n" +
 	"\revent_ends_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\veventEndsAt\x12\x1f\n" +
 	"\vevent_title\x18\x06 \x01(\tR\n" +
-	"eventTitle*{\n" +
+	"eventTitle\x12!\n" +
+	"\fwaiting_room\x18\a \x01(\bR\vwaitingRoom*{\n" +
 	"\vEventStatus\x12\x1c\n" +
 	"\x18EVENT_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12EVENT_STATUS_DRAFT\x10\x01\x12\x1a\n" +
