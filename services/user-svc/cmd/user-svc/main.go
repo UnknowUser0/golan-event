@@ -1,0 +1,82 @@
+// user-svc: profiles synced from Logto and platform roles.
+//
+//	user-svc                                  serve
+//	user-svc migrate up|down|status           run migrations by hand
+//	user-svc grant-superadmin --email <addr>  grant super admin (audited)
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log/slog"
+	"os"
+
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/config"
+	"github.com/UnknowUser0/golan-event/pkg/pg"
+	"github.com/UnknowUser0/golan-event/pkg/svc"
+	"github.com/UnknowUser0/golan-event/services/user-svc/internal/user"
+	"github.com/UnknowUser0/golan-event/services/user-svc/migrations"
+)
+
+const name, schema = "user-svc", "user_svc"
+
+func main() {
+	if err := run(context.Background(), os.Args[1:]); err != nil {
+		slog.Error(name+" failed", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, args []string) error {
+	var env config.Env
+	dbURL := env.Secret("DATABASE_URL")
+	bootstrapEmail := env.Optional("BOOTSTRAP_SUPERADMIN_EMAIL", "")
+	if err := env.Err(); err != nil {
+		return err
+	}
+	defer svc.SetupOTel(ctx)(context.Background())
+
+	db, err := pg.Connect(ctx, dbURL, schema)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	if len(args) > 0 {
+		switch args[0] {
+		case "migrate":
+			if len(args) != 2 {
+				return fmt.Errorf("usage: %s migrate up|down|status", name)
+			}
+			return pg.MigrateCommand(ctx, db, schema, migrations.FS, args[1])
+		case "grant-superadmin":
+			fs := flag.NewFlagSet("grant-superadmin", flag.ContinueOnError)
+			email := fs.String("email", "", "email of a user who has signed in once")
+			if err := fs.Parse(args[1:]); err != nil {
+				return err
+			}
+			if *email == "" {
+				return fmt.Errorf("--email is required")
+			}
+			if err := pg.Migrate(ctx, db, schema, migrations.FS); err != nil {
+				return err
+			}
+			return user.GrantSuperAdmin(ctx, db, *email, "cli")
+		default:
+			return fmt.Errorf("unknown command %q", args[0])
+		}
+	}
+
+	if err := pg.Migrate(ctx, db, schema, migrations.FS); err != nil {
+		return err
+	}
+	srv := &user.Server{DB: db, BootstrapEmail: bootstrapEmail}
+	if err := srv.WarnIfBootstrapIgnored(ctx); err != nil {
+		return err
+	}
+	s := svc.New(name)
+	userv1.RegisterUserServiceServer(s.GRPC, srv)
+	return s.Run(ctx)
+}

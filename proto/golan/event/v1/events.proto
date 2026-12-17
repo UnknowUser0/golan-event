@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package golan.event.v1;
+
+import "golan/event/v1/event.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1;eventv1";
+
+// Kafka topic "event.events" (key = event id). Facts, not commands.
+// Consumers re-read the event through GetEvent when they need more, so the
+// payload stays small and never goes stale in a replay.
+message EventChanged {
+  string event_id = 1;
+  string organization_id = 2;
+  EventStatus status = 3;
+  // Unix ms, lets consumers drop out-of-order duplicates.
+  int64 version = 4;
+}

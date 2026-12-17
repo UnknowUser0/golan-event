@@ -1,0 +1,244 @@
+syntax = "proto3";
+
+package golan.organizer.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1;organizerv1";
+
+service OrganizerService {
+  // The caller becomes the owner.
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/organizations"
+      body: "*"
+    };
+  }
+  rpc GetOrganization(GetOrganizationRequest) returns (GetOrganizationResponse) {
+    option (google.api.http) = {get: "/api/public/v1/organizations/{id}"};
+  }
+  rpc ListMyOrganizations(ListMyOrganizationsRequest) returns (ListMyOrganizationsResponse) {
+    option (google.api.http) = {get: "/api/v1/me/organizations"};
+  }
+  rpc UpdateOrganization(UpdateOrganizationRequest) returns (UpdateOrganizationResponse) {
+    option (google.api.http) = {
+      patch: "/api/v1/organizations/{id}"
+      body: "*"
+    };
+  }
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse) {
+    option (google.api.http) = {get: "/api/v1/organizations/{organization_id}/members"};
+  }
+  // Owner only. The invitee must have signed in once (users come from Logto).
+  rpc AddMember(AddMemberRequest) returns (AddMemberResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/organizations/{organization_id}/members"
+      body: "*"
+    };
+  }
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse) {
+    option (google.api.http) = {delete: "/api/v1/organizations/{organization_id}/members/{user_id}"};
+  }
+  rpc SubmitKyc(SubmitKycRequest) returns (SubmitKycResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/organizations/{organization_id}/kyc"
+      body: "*"
+    };
+  }
+  // Super admin only.
+  rpc ReviewKyc(ReviewKycRequest) returns (ReviewKycResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/organizations/{organization_id}/kyc:review"
+      body: "*"
+    };
+  }
+  // Super admin only.
+  rpc ListKycSubmissions(ListKycSubmissionsRequest) returns (ListKycSubmissionsResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/kyc"};
+  }
+  // Owner only; needs approved KYC.
+  rpc SetPayoutAccount(SetPayoutAccountRequest) returns (SetPayoutAccountResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/organizations/{organization_id}/payout-account"
+      body: "*"
+    };
+  }
+  rpc GetPayoutAccount(GetPayoutAccountRequest) returns (GetPayoutAccountResponse) {
+    option (google.api.http) = {get: "/api/v1/organizations/{organization_id}/payout-account"};
+  }
+  // Internal: is user_id a member with one of roles (any role if empty)?
+  rpc CheckMembership(CheckMembershipRequest) returns (CheckMembershipResponse);
+}
+
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_OWNER = 1;
+  ROLE_STAFF_CHECKIN = 2;
+  ROLE_FINANCE = 3;
+}
+
+enum KycStatus {
+  KYC_STATUS_UNSPECIFIED = 0;
+  KYC_STATUS_NOT_SUBMITTED = 1;
+  KYC_STATUS_PENDING = 2;
+  KYC_STATUS_APPROVED = 3;
+  KYC_STATUS_REJECTED = 4;
+}
+
+message Organization {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string description = 4;
+  string logo_media_id = 5;
+  KycStatus kyc_status = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message Member {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  Role role = 4;
+}
+
+message CreateOrganizationRequest {
+  string name = 1;
+  // a-z, 0-9 and dashes, 3-40 chars.
+  string slug = 2;
+  string description = 3;
+}
+
+message CreateOrganizationResponse {
+  Organization organization = 1;
+}
+
+message GetOrganizationRequest {
+  string id = 1;
+}
+
+message GetOrganizationResponse {
+  Organization organization = 1;
+}
+
+message ListMyOrganizationsRequest {}
+
+message ListMyOrganizationsResponse {
+  repeated Organization organizations = 1;
+  // Parallel to organizations: the caller's role in each.
+  repeated Role roles = 2;
+}
+
+message UpdateOrganizationRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string logo_media_id = 4;
+}
+
+message UpdateOrganizationResponse {
+  Organization organization = 1;
+}
+
+message ListMembersRequest {
+  string organization_id = 1;
+}
+
+message ListMembersResponse {
+  repeated Member members = 1;
+}
+
+message AddMemberRequest {
+  string organization_id = 1;
+  string email = 2;
+  Role role = 3;
+}
+
+message AddMemberResponse {
+  Member member = 1;
+}
+
+message RemoveMemberRequest {
+  string organization_id = 1;
+  string user_id = 2;
+}
+
+message RemoveMemberResponse {}
+
+message SubmitKycRequest {
+  string organization_id = 1;
+  string legal_name = 2;
+  // Private document uploaded through media-svc (purpose PRIVATE_DOCUMENT).
+  string document_media_id = 3;
+}
+
+message SubmitKycResponse {
+  KycStatus status = 1;
+}
+
+message ReviewKycRequest {
+  string organization_id = 1;
+  bool approve = 2;
+  string note = 3;
+}
+
+message ReviewKycResponse {
+  KycStatus status = 1;
+}
+
+message KycSubmission {
+  string organization_id = 1;
+  string organization_name = 2;
+  string legal_name = 3;
+  string document_media_id = 4;
+  KycStatus status = 5;
+  string note = 6;
+  google.protobuf.Timestamp submitted_at = 7;
+}
+
+message ListKycSubmissionsRequest {
+  KycStatus status = 1;
+}
+
+message ListKycSubmissionsResponse {
+  repeated KycSubmission submissions = 1;
+}
+
+message PayoutAccount {
+  string bank_code = 1;
+  string account_holder = 2;
+  // Only the last 4 digits are ever returned.
+  string account_number_last4 = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message SetPayoutAccountRequest {
+  string organization_id = 1;
+  string bank_code = 2;
+  string account_number = 3;
+  string account_holder = 4;
+}
+
+message SetPayoutAccountResponse {
+  PayoutAccount account = 1;
+}
+
+message GetPayoutAccountRequest {
+  string organization_id = 1;
+}
+
+message GetPayoutAccountResponse {
+  PayoutAccount account = 1;
+}
+
+message CheckMembershipRequest {
+  string organization_id = 1;
+  string user_id = 2;
+  repeated Role roles = 3;
+}
+
+message CheckMembershipResponse {
+  bool member = 1;
+  Role role = 2;
+}

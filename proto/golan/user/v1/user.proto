@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package golan.user.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1;userv1";
+
+// UserService mirrors Logto identities and holds platform roles.
+// Organization roles (owner, staff, finance) live in organizer-svc.
+service UserService {
+  // GetMe syncs the caller's profile from their token and returns it.
+  rpc GetMe(GetMeRequest) returns (GetMeResponse) {
+    option (google.api.http) = {get: "/api/v1/me"};
+  }
+  // Internal (no HTTP mapping, so Envoy never exposes it).
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  // Internal: look a user up by email (organizer invites by email).
+  rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
+  // Internal: other services ask before allowing super-admin actions.
+  rpc IsSuperAdmin(IsSuperAdminRequest) returns (IsSuperAdminResponse);
+  // Super admin only.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/users"};
+  }
+}
+
+message User {
+  // Logto subject.
+  string id = 1;
+  string email = 2;
+  bool email_verified = 3;
+  string name = 4;
+  string picture = 5;
+  repeated string roles = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  User user = 1;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+message FindUserByEmailRequest {
+  string email = 1;
+}
+
+message FindUserByEmailResponse {
+  User user = 1;
+}
+
+message IsSuperAdminRequest {
+  string user_id = 1;
+}
+
+message IsSuperAdminResponse {
+  bool super_admin = 1;
+}
+
+message ListUsersRequest {
+  // Case-insensitive match on email or name.
+  string query = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  string next_page_token = 2;
+}

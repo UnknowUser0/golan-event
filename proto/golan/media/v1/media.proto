@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package golan.media.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/media/v1;mediav1";
+
+// Uploads go straight from the browser to object storage (presigned PUT into
+// quarantine), get scanned by ClamAV, then become public images (served via
+// signed imgproxy URLs) or private documents (short-lived presigned GET).
+service MediaService {
+  rpc CreateUpload(CreateUploadRequest) returns (CreateUploadResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/media/uploads"
+      body: "*"
+    };
+  }
+  // Call after the PUT finishes; queues the virus scan.
+  rpc CompleteUpload(CompleteUploadRequest) returns (CompleteUploadResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/media/{id}:complete"
+      body: "*"
+    };
+  }
+  // Public images: anyone. Private documents: the uploader or a super admin.
+  rpc GetMedia(GetMediaRequest) returns (GetMediaResponse) {
+    option (google.api.http) = {get: "/api/public/v1/media/{id}"};
+  }
+}
+
+enum Purpose {
+  PURPOSE_UNSPECIFIED = 0;
+  // Event cover, logo, speaker photo, avatar.
+  PURPOSE_PUBLIC_IMAGE = 1;
+  // KYC documents; never public.
+  PURPOSE_PRIVATE_DOCUMENT = 2;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_PENDING_UPLOAD = 1;
+  STATUS_SCANNING = 2;
+  STATUS_READY = 3;
+  STATUS_INFECTED = 4;
+  STATUS_REJECTED = 5;
+}
+
+message Media {
+  string id = 1;
+  Purpose purpose = 2;
+  Status status = 3;
+  string content_type = 4;
+  int64 size_bytes = 5;
+  // Ready images: signed imgproxy URL per preset. Documents: one short-lived link.
+  map<string, string> urls = 6;
+}
+
+message CreateUploadRequest {
+  Purpose purpose = 1;
+  string content_type = 2;
+  int64 size_bytes = 3;
+}
+
+message CreateUploadResponse {
+  Media media = 1;
+  // Presigned PUT; send exactly content_type and size_bytes.
+  string upload_url = 2;
+}
+
+message CompleteUploadRequest {
+  string id = 1;
+}
+
+message CompleteUploadResponse {
+  Media media = 1;
+}
+
+message GetMediaRequest {
+  string id = 1;
+}
+
+message GetMediaResponse {
+  Media media = 1;
+}

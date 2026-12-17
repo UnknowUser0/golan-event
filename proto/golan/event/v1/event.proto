@@ -1,0 +1,249 @@
+syntax = "proto3";
+
+package golan.event.v1;
+
+import "golan/common/v1/money.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1;eventv1";
+
+service EventService {
+  rpc CreateEvent(CreateEventRequest) returns (CreateEventResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/organizations/{organization_id}/events"
+      body: "*"
+    };
+  }
+  rpc UpdateEvent(UpdateEventRequest) returns (UpdateEventResponse) {
+    option (google.api.http) = {
+      patch: "/api/v1/events/{event.id}"
+      body: "event"
+    };
+  }
+  // Published events are public; drafts only for organization members.
+  rpc GetEvent(GetEventRequest) returns (GetEventResponse) {
+    option (google.api.http) = {get: "/api/public/v1/events/{id}"};
+  }
+  rpc ListPublishedEvents(ListPublishedEventsRequest) returns (ListPublishedEventsResponse) {
+    option (google.api.http) = {get: "/api/public/v1/events"};
+  }
+  rpc ListOrganizationEvents(ListOrganizationEventsRequest) returns (ListOrganizationEventsResponse) {
+    option (google.api.http) = {get: "/api/v1/organizations/{organization_id}/events"};
+  }
+  // Create when tier.id is empty, else update.
+  rpc UpsertTier(UpsertTierRequest) returns (UpsertTierResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/events/{event_id}/tiers"
+      body: "tier"
+    };
+  }
+  // Draft events only (a published tier may already have buyers).
+  rpc DeleteTier(DeleteTierRequest) returns (DeleteTierResponse) {
+    option (google.api.http) = {delete: "/api/v1/events/{event_id}/tiers/{tier_id}"};
+  }
+  // Replaces the whole rundown.
+  rpc SetRundown(SetRundownRequest) returns (SetRundownResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/events/{event_id}/rundown"
+      body: "*"
+    };
+  }
+  // Replaces the whole speaker list.
+  rpc SetSpeakers(SetSpeakersRequest) returns (SetSpeakersResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/events/{event_id}/speakers"
+      body: "*"
+    };
+  }
+  rpc PublishEvent(PublishEventRequest) returns (PublishEventResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/events/{id}:publish"
+      body: "*"
+    };
+  }
+  rpc CancelEvent(CancelEventRequest) returns (CancelEventResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/events/{id}:cancel"
+      body: "*"
+    };
+  }
+  // Internal: order-svc reads price and limits from here at checkout.
+  rpc GetTier(GetTierRequest) returns (GetTierResponse);
+}
+
+enum EventStatus {
+  EVENT_STATUS_UNSPECIFIED = 0;
+  EVENT_STATUS_DRAFT = 1;
+  EVENT_STATUS_PUBLISHED = 2;
+  EVENT_STATUS_CANCELLED = 3;
+}
+
+message Venue {
+  string name = 1;
+  string address = 2;
+  string city = 3;
+  double latitude = 4;
+  double longitude = 5;
+  // Set for online events instead of an address.
+  string online_url = 6;
+}
+
+message Tier {
+  string id = 1;
+  string event_id = 2;
+  string name = 3;
+  string description = 4;
+  // 0 means a free ticket.
+  golan.common.v1.Money price = 5;
+  int32 quota = 6;
+  google.protobuf.Timestamp sale_starts_at = 7;
+  google.protobuf.Timestamp sale_ends_at = 8;
+  // Max tickets of this tier per account (0 = platform default).
+  int32 per_account_limit = 9;
+  int32 sort_order = 10;
+  // True when the event opens with a waiting room (war ticket).
+  bool waiting_room = 11;
+}
+
+message RundownItem {
+  google.protobuf.Timestamp starts_at = 1;
+  google.protobuf.Timestamp ends_at = 2;
+  string title = 3;
+  string description = 4;
+}
+
+message Speaker {
+  string name = 1;
+  string title = 2;
+  string bio = 3;
+  string photo_media_id = 4;
+}
+
+message Event {
+  string id = 1;
+  string organization_id = 2;
+  string slug = 3;
+  string title = 4;
+  string summary = 5;
+  string description = 6;
+  string category = 7;
+  google.protobuf.Timestamp starts_at = 8;
+  google.protobuf.Timestamp ends_at = 9;
+  string timezone = 10;
+  Venue venue = 11;
+  string cover_media_id = 12;
+  EventStatus status = 13;
+  repeated Tier tiers = 14;
+  repeated RundownItem rundown = 15;
+  repeated Speaker speakers = 16;
+  google.protobuf.Timestamp published_at = 17;
+  google.protobuf.Timestamp created_at = 18;
+}
+
+message CreateEventRequest {
+  string organization_id = 1;
+  Event event = 2;
+}
+
+message CreateEventResponse {
+  Event event = 1;
+}
+
+message UpdateEventRequest {
+  // Fields copied: title, summary, description, category, starts_at,
+  // ends_at, timezone, venue, cover_media_id.
+  Event event = 1;
+}
+
+message UpdateEventResponse {
+  Event event = 1;
+}
+
+message GetEventRequest {
+  string id = 1;
+}
+
+message GetEventResponse {
+  Event event = 1;
+}
+
+message ListPublishedEventsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string city = 3;
+  string category = 4;
+}
+
+message ListPublishedEventsResponse {
+  repeated Event events = 1;
+  string next_page_token = 2;
+}
+
+message ListOrganizationEventsRequest {
+  string organization_id = 1;
+}
+
+message ListOrganizationEventsResponse {
+  repeated Event events = 1;
+}
+
+message UpsertTierRequest {
+  string event_id = 1;
+  Tier tier = 2;
+}
+
+message UpsertTierResponse {
+  Tier tier = 1;
+}
+
+message DeleteTierRequest {
+  string event_id = 1;
+  string tier_id = 2;
+}
+
+message DeleteTierResponse {}
+
+message SetRundownRequest {
+  string event_id = 1;
+  repeated RundownItem items = 2;
+}
+
+message SetRundownResponse {}
+
+message SetSpeakersRequest {
+  string event_id = 1;
+  repeated Speaker speakers = 2;
+}
+
+message SetSpeakersResponse {}
+
+message PublishEventRequest {
+  string id = 1;
+}
+
+message PublishEventResponse {
+  Event event = 1;
+}
+
+message CancelEventRequest {
+  string id = 1;
+  string reason = 2;
+}
+
+message CancelEventResponse {
+  Event event = 1;
+}
+
+message GetTierRequest {
+  string tier_id = 1;
+}
+
+message GetTierResponse {
+  Tier tier = 1;
+  string organization_id = 2;
+  EventStatus event_status = 3;
+  google.protobuf.Timestamp event_starts_at = 4;
+  google.protobuf.Timestamp event_ends_at = 5;
+  string event_title = 6;
+}
