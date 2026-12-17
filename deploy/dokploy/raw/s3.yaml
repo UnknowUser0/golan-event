@@ -1,0 +1,32 @@
+services:
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+    # -ip.bind: Traefik reaches it over dokploy-network, not the default one.
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-master.volumeSizeLimitMB=1024", "-ip.bind=0.0.0.0"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set}
+    volumes: [s3:/data]
+    healthcheck:
+      # 127.0.0.1, not localhost: busybox wget tries ::1 first.
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [default, dokploy-network]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.gevent-s3.rule: Host(`${S3_HOST:?set}`)
+      traefik.http.routers.gevent-s3.entrypoints: websecure
+      traefik.http.routers.gevent-s3.tls.certresolver: letsencrypt
+      traefik.http.routers.gevent-s3.service: gevent-s3
+      traefik.http.services.gevent-s3.loadbalancer.server.port: "8333"
+volumes:
+  s3:
+
+networks:
+  dokploy-network:
+    external: true

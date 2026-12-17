@@ -1,0 +1,766 @@
+# Backend: Golan services + API gateway (Envoy). Deployed by Dokploy from GitHub.
+# Variables come from the service's Environment tab; infra is reached by domain or IP:port.
+services:
+  user-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: user-svc
+    image: golan/user-svc:dev
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: user-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      BOOTSTRAP_SUPERADMIN_EMAIL: ${BOOTSTRAP_SUPERADMIN_EMAIL:-}
+    ports:
+    - 9001:9000
+  organizer-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: organizer-svc
+    image: golan/organizer-svc:dev
+    depends_on:
+      user-svc:
+        condition: service_started
+      media-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: organizer-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      PAYOUT_ENCRYPTION_KEY: ${PAYOUT_ENCRYPTION_KEY:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      MEDIA_SVC_ADDR: ${MEDIA_SVC_ADDR:?set in .env}
+    ports:
+    - 9002:9000
+  event-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: event-svc
+    image: golan/event-svc:dev
+    depends_on:
+      organizer-svc:
+        condition: service_started
+      user-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: event-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+    ports:
+    - 9003:9000
+  media-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: media-svc
+    image: golan/media-svc:dev
+    depends_on:
+      user-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: media-svc
+      S3_ENDPOINT: ${S3_ENDPOINT:?set in .env}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?set in .env}
+      S3_REGION: ${S3_REGION:?set in .env}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set in .env}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:?set in .env}
+      S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:?set in .env}
+      S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:?set in .env}
+      IMGPROXY_URL: ${IMGPROXY_URL:?set in .env}
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?set in .env}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?set in .env}
+      CLAMAV_ADDR: ${CLAMAV_ADDR:?set in .env}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+    ports:
+    - 9004:9000
+  inventory-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: inventory-svc
+    image: golan/inventory-svc:dev
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: inventory-svc
+      REDIS_URL: ${REDIS_URL:?set in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+    ports:
+    - 9005:9000
+  payment-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: payment-svc
+    image: golan/payment-svc:dev
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: payment-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      MIDTRANS_BASE_URL: ${MIDTRANS_BASE_URL:?set in .env}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?set in .env}
+      MIDTRANS_QRIS_ACQUIRER: ${MIDTRANS_QRIS_ACQUIRER:?set in .env}
+    ports:
+    - 9006:9000
+    - 9106:8080
+  order-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: order-svc
+    image: golan/order-svc:dev
+    depends_on:
+      event-svc:
+        condition: service_started
+      inventory-svc:
+        condition: service_started
+      payment-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: order-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      INVENTORY_SVC_ADDR: ${INVENTORY_SVC_ADDR:?set in .env}
+      PAYMENT_SVC_ADDR: ${PAYMENT_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      ORDER_PAYMENT_TTL: ${ORDER_PAYMENT_TTL:-10m}
+      ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+    ports:
+    - 9007:9000
+  ticket-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: ticket-svc
+    image: golan/ticket-svc:dev
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: ticket-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      TICKET_QR_KEY: ${TICKET_QR_KEY:?set in .env}
+    ports:
+    - 9008:9000
+  ledger-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: ledger-svc
+    image: golan/ledger-svc:dev
+    depends_on:
+      organizer-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: ledger-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+    ports:
+    - 9009:9000
+  payout-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: payout-svc
+    image: golan/payout-svc:dev
+    depends_on:
+      organizer-svc:
+        condition: service_started
+      ledger-svc:
+        condition: service_started
+      event-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: payout-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MIDTRANS_PAYOUT_BASE_URL: ${MIDTRANS_PAYOUT_BASE_URL:?set in .env}
+      MIDTRANS_PAYOUT_CREATOR_KEY: ${MIDTRANS_PAYOUT_CREATOR_KEY:?set in .env}
+      MIDTRANS_PAYOUT_APPROVER_KEY: ${MIDTRANS_PAYOUT_APPROVER_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_KEY: ${MIDTRANS_PAYOUT_NOTIFICATION_KEY:?set in .env}
+    ports:
+    - 9010:9000
+    - 9110:8080
+  queue-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: queue-svc
+    image: golan/queue-svc:dev
+    depends_on:
+      event-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: queue-svc
+      REDIS_URL: ${REDIS_URL:?set in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set in .env}
+      QUEUE_ADMIT_PER_SECOND: ${QUEUE_ADMIT_PER_SECOND:-200}
+      QUEUE_ADMISSION_TTL: ${QUEUE_ADMISSION_TTL:-5m}
+      QUEUE_OPENS_BEFORE: ${QUEUE_OPENS_BEFORE:-30m}
+    ports:
+    - 9011:9000
+  checkin-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: checkin-svc
+    image: golan/checkin-svc:dev
+    depends_on:
+      event-svc:
+        condition: service_started
+      organizer-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: checkin-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      TICKET_QR_KEY: ${TICKET_QR_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+    ports:
+    - 9012:9000
+  search-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: search-svc
+    image: golan/search-svc:dev
+    depends_on:
+      fake-embeddings:
+        condition: service_started
+      event-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: search-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MEILI_URL: ${MEILI_URL:?set in .env}
+      MEILI_API_KEY: ${MEILI_API_KEY:?set in .env}
+      QDRANT_URL: ${QDRANT_URL:?set in .env}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?set in .env}
+      EMBEDDING_URL: ${EMBEDDING_URL:?set in .env}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set in .env}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?set in .env}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:?set in .env}
+    ports:
+    - 9013:9000
+  notification-svc:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    build:
+      context: .
+      args:
+        SVC: notification-svc
+    image: golan/notification-svc:dev
+    depends_on:
+      event-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: notification-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      NOVU_API_URL: ${NOVU_API_URL:?set in .env}
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+      NOVU_SYNC_TARGET_ENVIRONMENT_ID: ${NOVU_SYNC_TARGET_ENVIRONMENT_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Golan Event}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-}
+      APNS_PRIVATE_KEY: ${APNS_PRIVATE_KEY:-}
+      APNS_PRODUCTION: ${APNS_PRODUCTION:-false}
+    ports:
+    - 9014:9000
+  fake-midtrans:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    image: golan/payment-svc:dev
+    command:
+    - fake-midtrans
+    depends_on:
+      payment-svc:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?set in .env}
+      MIDTRANS_WEBHOOK_URL: ${MIDTRANS_WEBHOOK_URL:?set in .env}
+  fake-iris:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    image: golan/payout-svc:dev
+    command:
+    - fake-iris
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      MIDTRANS_PAYOUT_CREATOR_KEY: ${MIDTRANS_PAYOUT_CREATOR_KEY:?set in .env}
+      MIDTRANS_PAYOUT_APPROVER_KEY: ${MIDTRANS_PAYOUT_APPROVER_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_KEY: ${MIDTRANS_PAYOUT_NOTIFICATION_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_URL: ${MIDTRANS_PAYOUT_NOTIFICATION_URL:?set in .env}
+  fake-embeddings:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      disable: true
+    image: golan/search-svc:dev
+    command:
+    - fake-embeddings
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set in .env}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:?set in .env}
+  fake-novu:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - /app
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    image: golan/notification-svc:dev
+    command:
+    - fake-novu
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+  ratelimit:
+    image: envoyproxy/ratelimit:1a27121a
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    command: /bin/ratelimit
+    environment:
+      USE_STATSD: 'false'
+      LOG_LEVEL: info
+      REDIS_SOCKET_TYPE: tcp
+      REDIS_URL: ${REDIS_HOST:?set in .env}:${REDIS_PORT:?set in .env}
+      REDIS_AUTH: ${REDIS_PASSWORD:?set in .env}
+      RUNTIME_ROOT: /data
+      RUNTIME_SUBDIRECTORY: ratelimit
+      RUNTIME_WATCH_ROOT: 'false'
+      GRPC_PORT: 8081
+    volumes:
+    - ./deploy/envoy/ratelimit/config.yaml:/data/ratelimit/config/config.yaml:ro
+  envoy:
+    image: envoyproxy/envoy:v1.36-latest
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    depends_on:
+      ratelimit:
+        condition: service_started
+      user-svc:
+        condition: service_started
+      organizer-svc:
+        condition: service_started
+      event-svc:
+        condition: service_started
+      media-svc:
+        condition: service_started
+      inventory-svc:
+        condition: service_started
+      payment-svc:
+        condition: service_started
+      order-svc:
+        condition: service_started
+      ticket-svc:
+        condition: service_started
+      ledger-svc:
+        condition: service_started
+      queue-svc:
+        condition: service_started
+      checkin-svc:
+        condition: service_started
+      search-svc:
+        condition: service_started
+    entrypoint:
+    - /etc/envoy/entrypoint.sh
+    environment:
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?set in .env}
+      LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set in .env}
+      LOGTO_INTERNAL_HOST: ${LOGTO_INTERNAL_HOST:?set in .env}
+      LOGTO_INTERNAL_PORT: ${LOGTO_INTERNAL_PORT:?set in .env}
+    volumes:
+    - ./deploy/envoy:/etc/envoy:ro
+    - ./deploy/dokploy/envoy.tmpl.yaml:/etc/envoy/envoy.tmpl.yaml:ro
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf ''GET /healthz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n'' >&3 && head -1 <&3 | grep -q '' 200 '''
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+    - 18080:8080
+    networks:
+    - default
+    - dokploy-network
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.gevent-api.rule: Host(`${API_HOST:?set}`)
+      traefik.http.routers.gevent-api.entrypoints: websecure
+      traefik.http.routers.gevent-api.tls.certresolver: letsencrypt
+      traefik.http.routers.gevent-api.service: gevent-api
+      traefik.http.services.gevent-api.loadbalancer.server.port: '8080'
+networks:
+  dokploy-network:
+    external: true

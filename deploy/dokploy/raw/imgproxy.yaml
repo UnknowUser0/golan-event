@@ -1,0 +1,32 @@
+services:
+  imgproxy:
+    image: darthsim/imgproxy:v4.0.27
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+    environment:
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?set}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?set}
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_ENDPOINT: ${S3_ENDPOINT:?set}
+      IMGPROXY_S3_REGION: ${S3_REGION:?set}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set}
+      IMGPROXY_ALLOWED_SOURCES: s3://${S3_BUCKET_PUBLIC:?set}/
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [default, dokploy-network]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.gevent-img.rule: Host(`${IMG_HOST:?set}`)
+      traefik.http.routers.gevent-img.entrypoints: websecure
+      traefik.http.routers.gevent-img.tls.certresolver: letsencrypt
+      traefik.http.routers.gevent-img.service: gevent-img
+      traefik.http.services.gevent-img.loadbalancer.server.port: "8080"
+
+networks:
+  dokploy-network:
+    external: true

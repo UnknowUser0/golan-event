@@ -1,0 +1,65 @@
+services:
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.6
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+    command: ["centrifugo", "-c", "/centrifugo/config.json"]
+    environment:
+      CENTRIFUGO_ENGINE_REDIS_ADDRESS: redis://${REDIS_HOST:?set}:${REDIS_PORT:?set}/1
+      CENTRIFUGO_ENGINE_REDIS_PASSWORD: ${REDIS_PASSWORD:?set}
+      CENTRIFUGO_HTTP_API_KEY: ${CENTRIFUGO_API_KEY:?set}
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set}
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: ${WEB_ORIGIN:?set}
+    configs:
+      - source: cfg
+        target: /centrifugo/config.json
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [default, dokploy-network]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.gevent-rt.rule: Host(`${RT_HOST:?set}`)
+      traefik.http.routers.gevent-rt.entrypoints: websecure
+      traefik.http.routers.gevent-rt.tls.certresolver: letsencrypt
+      traefik.http.routers.gevent-rt.service: gevent-rt
+      traefik.http.services.gevent-rt.loadbalancer.server.port: "8000"
+configs:
+  cfg:
+    content: |
+      {
+        "log": {
+          "level": "info"
+        },
+        "health": {
+          "enabled": true
+        },
+        "engine": {
+          "type": "redis"
+        },
+        "client": {
+          "user_connection_limit": 5
+        },
+        "channel": {
+          "namespaces": [
+            {
+              "name": "event",
+              "allow_subscribe_for_client": true,
+              "allow_subscribe_for_anonymous": true,
+              "history_size": 1,
+              "history_ttl": "60s",
+              "force_recovery": true
+            },
+            {
+              "name": "gate"
+            }
+          ]
+        }
+      }
+
+networks:
+  dokploy-network:
+    external: true

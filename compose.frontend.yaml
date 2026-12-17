@@ -1,0 +1,50 @@
+# Frontend: SvelteKit web (SSR + BFF). Deployed by Dokploy from GitHub.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: golan/web:dev
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '3'
+    environment:
+      APP_ENV: ${APP_ENV:?set}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set}
+      API_URL: ${API_URL:?set}
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?set}
+      LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set}
+      LOGTO_COOKIE_ENCRYPTION_KEY: ${LOGTO_COOKIE_ENCRYPTION_KEY:?set}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set}
+      CENTRIFUGO_PUBLIC_URL: ${CENTRIFUGO_PUBLIC_URL:?set}
+      ORIGIN: ${WEB_ORIGIN:?set}
+      LOGTO_APP_ID: ${LOGTO_APP_ID:-}
+      LOGTO_APP_SECRET: ${LOGTO_APP_SECRET:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    networks:
+    - default
+    - dokploy-network
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO-
+      - http://127.0.0.1:3000/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.gevent-web.rule: Host(`${WEB_HOST:?set}`)
+      traefik.http.routers.gevent-web.entrypoints: websecure
+      traefik.http.routers.gevent-web.tls.certresolver: letsencrypt
+      traefik.http.routers.gevent-web.service: gevent-web
+      traefik.http.services.gevent-web.loadbalancer.server.port: '3000'
+networks:
+  dokploy-network:
+    external: true

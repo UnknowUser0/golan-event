@@ -1,0 +1,30 @@
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.1
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_API_KEY:?set}
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    volumes: [meilisearch:/meili_data]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7700/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [default, dokploy-network]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.gevent-meili.rule: Host(`${MEILI_HOST:?set}`)
+      traefik.http.routers.gevent-meili.entrypoints: websecure
+      traefik.http.routers.gevent-meili.tls.certresolver: letsencrypt
+      traefik.http.routers.gevent-meili.service: gevent-meili
+      traefik.http.services.gevent-meili.loadbalancer.server.port: "7700"
+volumes:
+  meilisearch:
+
+networks:
+  dokploy-network:
+    external: true

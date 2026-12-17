@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set}
+      POSTGRES_DB: golan
+    volumes: [postgres:/var/lib/postgresql]
+    configs:
+      - source: init
+        target: /docker-entrypoint-initdb.d/10-init.sql
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d golan"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+configs:
+  init:
+    content: |
+      -- Logto keeps its own database; every Golan service owns a schema inside "golan".
+      CREATE DATABASE logto;
+volumes:
+  postgres:
