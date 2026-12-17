@@ -102,8 +102,6 @@ message Tier {
   // Max tickets of this tier per account (0 = platform default).
   int32 per_account_limit = 9;
   int32 sort_order = 10;
-  // True when the event opens with a waiting room (war ticket).
-  bool waiting_room = 11;
 }
 
 message RundownItem {
@@ -139,6 +137,8 @@ message Event {
   repeated Speaker speakers = 16;
   google.protobuf.Timestamp published_at = 17;
   google.protobuf.Timestamp created_at = 18;
+  // War-ticket mode: buyers pass the waiting room (queue-svc) before checkout.
+  bool waiting_room = 19;
 }
 
 message CreateEventRequest {
@@ -152,7 +152,7 @@ message CreateEventResponse {
 
 message UpdateEventRequest {
   // Fields copied: title, summary, description, category, starts_at,
-  // ends_at, timezone, venue, cover_media_id.
+  // ends_at, timezone, venue, cover_media_id, waiting_room.
   Event event = 1;
 }
 

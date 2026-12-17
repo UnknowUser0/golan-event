@@ -1,0 +1,183 @@
+package organizer
+
+import (
+	"context"
+	"strings"
+	"sync"
+	"testing"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	mediav1 "github.com/UnknowUser0/golan-event/gen/go/golan/media/v1"
+	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/auth"
+	"github.com/UnknowUser0/golan-event/pkg/crypto"
+	"github.com/UnknowUser0/golan-event/pkg/pgtest"
+	"github.com/UnknowUser0/golan-event/services/organizer-svc/migrations"
+)
+
+type fakeUsers struct {
+	userv1.UserServiceClient
+	admins map[string]bool
+}
+
+func (f fakeUsers) IsSuperAdmin(_ context.Context, r *userv1.IsSuperAdminRequest, _ ...grpc.CallOption) (*userv1.IsSuperAdminResponse, error) {
+	return &userv1.IsSuperAdminResponse{SuperAdmin: f.admins[r.UserId]}, nil
+}
+
+func (f fakeUsers) FindUserByEmail(_ context.Context, r *userv1.FindUserByEmailRequest, _ ...grpc.CallOption) (*userv1.FindUserByEmailResponse, error) {
+	id, _, _ := strings.Cut(r.Email, "@")
+	if id == "ghost" {
+		return nil, status.Error(codes.NotFound, "no user")
+	}
+	return &userv1.FindUserByEmailResponse{User: &userv1.User{Id: id, Email: r.Email, Name: id}}, nil
+}
+
+type fakeMedia struct{ mediav1.MediaServiceClient }
+
+func (fakeMedia) GetMedia(_ context.Context, r *mediav1.GetMediaRequest, _ ...grpc.CallOption) (*mediav1.GetMediaResponse, error) {
+	m := &mediav1.Media{Id: r.Id, Purpose: mediav1.Purpose_PURPOSE_PRIVATE_DOCUMENT, Status: mediav1.Status_STATUS_READY}
+	if r.Id == "image" {
+		m.Purpose = mediav1.Purpose_PURPOSE_PUBLIC_IMAGE
+	}
+	return &mediav1.GetMediaResponse{Media: m}, nil
+}
+
+func newServer(t *testing.T) *Server {
+	sealer, _ := crypto.NewSealer(strings.Repeat("11", 32))
+	return &Server{DB: pgtest.Pool(t, migrations.FS), Users: fakeUsers{admins: map[string]bool{"admin": true}}, Media: fakeMedia{}, Sealer: sealer}
+}
+
+func as(sub string) context.Context {
+	return auth.WithClaims(context.Background(), auth.Claims{Sub: sub, Email: sub + "@example.com", EmailVerified: true, Name: sub})
+}
+
+func code(t *testing.T, err error, want codes.Code) {
+	t.Helper()
+	if status.Code(err) != want {
+		t.Fatalf("err = %v, want %v", err, want)
+	}
+}
+
+func createOrg(t *testing.T, s *Server, owner, slug string) string {
+	t.Helper()
+	r, err := s.CreateOrganization(as(owner), &orgv1.CreateOrganizationRequest{Name: "Org " + slug, Slug: slug})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r.Organization.Id
+}
+
+func TestOrganizationAndMembers(t *testing.T) {
+	s := newServer(t)
+	id := createOrg(t, s, "alice", "konser-jkt")
+
+	_, err := s.CreateOrganization(as("bob"), &orgv1.CreateOrganizationRequest{Name: "Dup", Slug: "konser-jkt"})
+	code(t, err, codes.AlreadyExists)
+	_, err = s.CreateOrganization(as("bob"), &orgv1.CreateOrganizationRequest{Name: "Bad", Slug: "Bad Slug"})
+	code(t, err, codes.InvalidArgument)
+
+	// Only owners add members; non-members can't even see the org's members.
+	_, err = s.AddMember(as("bob"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "carol@example.com", Role: orgv1.Role_ROLE_FINANCE})
+	code(t, err, codes.NotFound)
+	if _, err := s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "bob@example.com", Role: orgv1.Role_ROLE_STAFF_CHECKIN}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "bob@example.com", Role: orgv1.Role_ROLE_FINANCE})
+	code(t, err, codes.AlreadyExists)
+	_, err = s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "ghost@example.com", Role: orgv1.Role_ROLE_FINANCE})
+	code(t, err, codes.NotFound)
+	_, err = s.AddMember(as("bob"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "carol@example.com", Role: orgv1.Role_ROLE_FINANCE})
+	code(t, err, codes.PermissionDenied)
+
+	m, err := s.ListMembers(as("bob"), &orgv1.ListMembersRequest{OrganizationId: id})
+	if err != nil || len(m.Members) != 2 {
+		t.Fatalf("members = %v, %v", m, err)
+	}
+	cm, _ := s.CheckMembership(context.Background(), &orgv1.CheckMembershipRequest{OrganizationId: id, UserId: "bob", Roles: []orgv1.Role{orgv1.Role_ROLE_OWNER}})
+	if cm.Member || cm.Role != orgv1.Role_ROLE_STAFF_CHECKIN {
+		t.Fatalf("check = %v", cm)
+	}
+	my, _ := s.ListMyOrganizations(as("bob"), nil)
+	if len(my.Organizations) != 1 || my.Roles[0] != orgv1.Role_ROLE_STAFF_CHECKIN {
+		t.Fatalf("my orgs = %v", my)
+	}
+}
+
+// Two owners removing each other at once must not leave the org ownerless.
+func TestLastOwnerCannotBeRemoved(t *testing.T) {
+	s := newServer(t)
+	id := createOrg(t, s, "alice", "duo")
+	s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "bob@example.com", Role: orgv1.Role_ROLE_OWNER})
+	var wg sync.WaitGroup
+	wg.Go(func() { s.RemoveMember(as("alice"), &orgv1.RemoveMemberRequest{OrganizationId: id, UserId: "bob"}) })
+	wg.Go(func() { s.RemoveMember(as("bob"), &orgv1.RemoveMemberRequest{OrganizationId: id, UserId: "alice"}) })
+	wg.Wait()
+	var owners int
+	s.DB.QueryRow(context.Background(), `SELECT count(*) FROM members WHERE role = 'owner'`).Scan(&owners)
+	if owners != 1 {
+		t.Fatalf("owners = %d, want 1", owners)
+	}
+}
+
+func TestKycAndPayoutAccount(t *testing.T) {
+	s := newServer(t)
+	id := createOrg(t, s, "alice", "kyc-org")
+	acct := &orgv1.SetPayoutAccountRequest{OrganizationId: id, BankCode: "bca", AccountNumber: "1234567890", AccountHolder: "PT Golan"}
+
+	_, err := s.SetPayoutAccount(as("alice"), acct)
+	code(t, err, codes.FailedPrecondition) // no KYC yet
+	_, err = s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "image"})
+	code(t, err, codes.FailedPrecondition) // a public image is not a KYC document
+	if _, err := s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "doc"}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "doc"})
+	code(t, err, codes.FailedPrecondition) // already pending
+
+	_, err = s.ReviewKyc(as("alice"), &orgv1.ReviewKycRequest{OrganizationId: id, Approve: true})
+	code(t, err, codes.PermissionDenied)
+	_, err = s.ReviewKyc(as("admin"), &orgv1.ReviewKycRequest{OrganizationId: id})
+	code(t, err, codes.InvalidArgument) // rejection without a note
+	if _, err := s.ReviewKyc(as("admin"), &orgv1.ReviewKycRequest{OrganizationId: id, Approve: true}); err != nil {
+		t.Fatal(err)
+	}
+	list, _ := s.ListKycSubmissions(as("admin"), &orgv1.ListKycSubmissionsRequest{Status: orgv1.KycStatus_KYC_STATUS_APPROVED})
+	if len(list.Submissions) != 1 {
+		t.Fatalf("submissions = %v", list)
+	}
+
+	a, err := s.SetPayoutAccount(as("alice"), acct)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Account.AccountNumberLast4 != "7890" {
+		t.Fatalf("last4 = %q", a.Account.AccountNumberLast4)
+	}
+	// The full number is never stored in plain text or written to the audit log.
+	var plain int
+	s.DB.QueryRow(context.Background(), `SELECT count(*) FROM payout_accounts WHERE position('1234567890' in convert_from(account_sealed, 'LATIN1')) > 0`).Scan(&plain)
+	var inAudit int
+	s.DB.QueryRow(context.Background(), `SELECT count(*) FROM audit_log WHERE detail::text LIKE '%1234567890%'`).Scan(&inAudit)
+	if plain != 0 || inAudit != 0 {
+		t.Fatalf("account number leaked: sealed=%d audit=%d", plain, inAudit)
+	}
+	var sealed []byte
+	s.DB.QueryRow(context.Background(), `SELECT account_sealed FROM payout_accounts`).Scan(&sealed)
+	if p, err := s.Sealer.Open(sealed, []byte(id)); err != nil || string(p) != "1234567890" {
+		t.Fatalf("open = %q, %v", p, err)
+	}
+
+	s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "fin@example.com", Role: orgv1.Role_ROLE_FINANCE})
+	s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "staff@example.com", Role: orgv1.Role_ROLE_STAFF_CHECKIN})
+	if _, err := s.GetPayoutAccount(as("fin"), &orgv1.GetPayoutAccountRequest{OrganizationId: id}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.GetPayoutAccount(as("staff"), &orgv1.GetPayoutAccountRequest{OrganizationId: id})
+	code(t, err, codes.PermissionDenied)
+	_, err = s.SetPayoutAccount(as("fin"), acct)
+	code(t, err, codes.PermissionDenied)
+}

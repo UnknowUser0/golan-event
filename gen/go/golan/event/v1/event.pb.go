@@ -175,10 +175,8 @@ type Tier struct {
 	// Max tickets of this tier per account (0 = platform default).
 	PerAccountLimit int32 `protobuf:"varint,9,opt,name=per_account_limit,json=perAccountLimit,proto3" json:"per_account_limit,omitempty"`
 	SortOrder       int32 `protobuf:"varint,10,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
-	// True when the event opens with a waiting room (war ticket).
-	WaitingRoom   bool `protobuf:"varint,11,opt,name=waiting_room,json=waitingRoom,proto3" json:"waiting_room,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Tier) Reset() {
@@ -279,13 +277,6 @@ func (x *Tier) GetSortOrder() int32 {
 		return x.SortOrder
 	}
 	return 0
-}
-
-func (x *Tier) GetWaitingRoom() bool {
-	if x != nil {
-		return x.WaitingRoom
-	}
-	return false
 }
 
 type RundownItem struct {
@@ -444,8 +435,10 @@ type Event struct {
 	Speakers       []*Speaker             `protobuf:"bytes,16,rep,name=speakers,proto3" json:"speakers,omitempty"`
 	PublishedAt    *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
 	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// War-ticket mode: buyers pass the waiting room (queue-svc) before checkout.
+	WaitingRoom   bool `protobuf:"varint,19,opt,name=waiting_room,json=waitingRoom,proto3" json:"waiting_room,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Event) Reset() {
@@ -604,6 +597,13 @@ func (x *Event) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Event) GetWaitingRoom() bool {
+	if x != nil {
+		return x.WaitingRoom
+	}
+	return false
+}
+
 type CreateEventRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	OrganizationId string                 `protobuf:"bytes,1,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
@@ -703,7 +703,7 @@ func (x *CreateEventResponse) GetEvent() *Event {
 type UpdateEventRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Fields copied: title, summary, description, category, starts_at,
-	// ends_at, timezone, venue, cover_media_id.
+	// ends_at, timezone, venue, cover_media_id, waiting_room.
 	Event         *Event `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1770,7 +1770,7 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\blatitude\x18\x04 \x01(\x01R\blatitude\x12\x1c\n" +
 	"\tlongitude\x18\x05 \x01(\x01R\tlongitude\x12\x1d\n" +
 	"\n" +
-	"online_url\x18\x06 \x01(\tR\tonlineUrl\"\x99\x03\n" +
+	"online_url\x18\x06 \x01(\tR\tonlineUrl\"\xf6\x02\n" +
 	"\x04Tier\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\bevent_id\x18\x02 \x01(\tR\aeventId\x12\x12\n" +
@@ -1784,8 +1784,7 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\x11per_account_limit\x18\t \x01(\x05R\x0fperAccountLimit\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\n" +
-	" \x01(\x05R\tsortOrder\x12!\n" +
-	"\fwaiting_room\x18\v \x01(\bR\vwaitingRoom\"\xb3\x01\n" +
+	" \x01(\x05R\tsortOrder\"\xb3\x01\n" +
 	"\vRundownItem\x127\n" +
 	"\tstarts_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\bstartsAt\x123\n" +
 	"\aends_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\x12\x14\n" +
@@ -1795,7 +1794,7 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03bio\x18\x03 \x01(\tR\x03bio\x12$\n" +
-	"\x0ephoto_media_id\x18\x04 \x01(\tR\fphotoMediaId\"\xe6\x05\n" +
+	"\x0ephoto_media_id\x18\x04 \x01(\tR\fphotoMediaId\"\x89\x06\n" +
 	"\x05Event\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12\x12\n" +
@@ -1816,7 +1815,8 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\bspeakers\x18\x10 \x03(\v2\x17.golan.event.v1.SpeakerR\bspeakers\x12=\n" +
 	"\fpublished_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\vpublishedAt\x129\n" +
 	"\n" +
-	"created_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"j\n" +
+	"created_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12!\n" +
+	"\fwaiting_room\x18\x13 \x01(\bR\vwaitingRoom\"j\n" +
 	"\x12CreateEventRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12+\n" +
 	"\x05event\x18\x02 \x01(\v2\x15.golan.event.v1.EventR\x05event\"B\n" +

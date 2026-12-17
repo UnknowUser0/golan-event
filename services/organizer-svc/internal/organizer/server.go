@@ -1,0 +1,508 @@
+// Package organizer implements OrganizerService: organizations, members,
+// KYC and the payout account.
+package organizer
+
+import (
+	"context"
+	"errors"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	mediav1 "github.com/UnknowUser0/golan-event/gen/go/golan/media/v1"
+	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/auth"
+	"github.com/UnknowUser0/golan-event/pkg/crypto"
+)
+
+type Server struct {
+	orgv1.UnimplementedOrganizerServiceServer
+	DB     *pgxpool.Pool
+	Users  userv1.UserServiceClient
+	Media  mediav1.MediaServiceClient
+	Sealer *crypto.Sealer
+}
+
+var (
+	slugRe    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$`)
+	bankRe    = regexp.MustCompile(`^[a-z0-9_]{2,30}$`) // Midtrans Payouts bank codes, e.g. "bca"
+	accountRe = regexp.MustCompile(`^[0-9]{5,20}$`)
+)
+
+var roleNames = map[orgv1.Role]string{
+	orgv1.Role_ROLE_OWNER:         "owner",
+	orgv1.Role_ROLE_STAFF_CHECKIN: "staff_checkin",
+	orgv1.Role_ROLE_FINANCE:       "finance",
+}
+
+func roleOf(s string) orgv1.Role {
+	for r, n := range roleNames {
+		if n == s {
+			return r
+		}
+	}
+	return orgv1.Role_ROLE_UNSPECIFIED
+}
+
+var kycStatuses = map[string]orgv1.KycStatus{
+	"":         orgv1.KycStatus_KYC_STATUS_NOT_SUBMITTED,
+	"pending":  orgv1.KycStatus_KYC_STATUS_PENDING,
+	"approved": orgv1.KycStatus_KYC_STATUS_APPROVED,
+	"rejected": orgv1.KycStatus_KYC_STATUS_REJECTED,
+}
+
+// requireRole returns the caller if they are a member with one of roles
+// (any member when roles is empty). Non-members get NotFound, not
+// PermissionDenied, so org ids can't be probed for draft data.
+func (s *Server) requireRole(ctx context.Context, orgID string, roles ...orgv1.Role) (auth.Claims, orgv1.Role, error) {
+	c, err := auth.Require(ctx)
+	if err != nil {
+		return c, 0, err
+	}
+	if _, err := uuid.Parse(orgID); err != nil {
+		return c, 0, status.Error(codes.InvalidArgument, "invalid organization id")
+	}
+	var role string
+	err = s.DB.QueryRow(ctx, `SELECT role FROM members WHERE organization_id = $1 AND user_id = $2`, orgID, c.Sub).Scan(&role)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return c, 0, status.Error(codes.NotFound, "organization not found")
+	}
+	if err != nil {
+		return c, 0, err
+	}
+	r := roleOf(role)
+	if len(roles) > 0 && !slices.Contains(roles, r) {
+		return c, r, status.Errorf(codes.PermissionDenied, "requires role %v", roles)
+	}
+	return c, r, nil
+}
+
+func (s *Server) requireSuperAdmin(ctx context.Context) (auth.Claims, error) {
+	c, err := auth.Require(ctx)
+	if err != nil {
+		return c, err
+	}
+	r, err := s.Users.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub})
+	if err != nil {
+		return c, err
+	}
+	if !r.SuperAdmin {
+		return c, status.Error(codes.PermissionDenied, "super admin only")
+	}
+	return c, nil
+}
+
+func audit(ctx context.Context, tx pgx.Tx, orgID, actor, action string, detail map[string]any) error {
+	if detail == nil {
+		detail = map[string]any{}
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO audit_log (organization_id, actor, action, detail) VALUES ($1, $2, $3, $4)`, orgID, actor, action, detail)
+	return err
+}
+
+const orgCols = `o.id, o.slug, o.name, o.description, o.logo_media_id, coalesce(k.status, ''), o.created_at`
+
+func scanOrg(row pgx.Row) (*orgv1.Organization, error) {
+	o := &orgv1.Organization{}
+	var id uuid.UUID
+	var kyc string
+	var created time.Time
+	if err := row.Scan(&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created); err != nil {
+		return nil, err
+	}
+	o.Id, o.KycStatus, o.CreatedAt = id.String(), kycStatuses[kyc], timestamppb.New(created)
+	return o, nil
+}
+
+func (s *Server) getOrg(ctx context.Context, id string) (*orgv1.Organization, error) {
+	if _, err := uuid.Parse(id); err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid organization id")
+	}
+	o, err := scanOrg(s.DB.QueryRow(ctx, `SELECT `+orgCols+` FROM organizations o LEFT JOIN kyc k ON k.organization_id = o.id WHERE o.id = $1`, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, status.Error(codes.NotFound, "organization not found")
+	}
+	return o, err
+}
+
+func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganizationRequest) (*orgv1.CreateOrganizationResponse, error) {
+	c, err := auth.Require(ctx)
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(r.GetName())
+	if l := len([]rune(name)); l < 2 || l > 100 {
+		return nil, status.Error(codes.InvalidArgument, "name must be 2-100 characters")
+	}
+	if !slugRe.MatchString(r.GetSlug()) {
+		return nil, status.Error(codes.InvalidArgument, "slug must be 3-40 of a-z, 0-9 and dashes")
+	}
+	if c.Email == "" {
+		return nil, status.Error(codes.FailedPrecondition, "account has no email")
+	}
+	id := uuid.Must(uuid.NewV7())
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by) VALUES ($1, $2, $3, $4, $5)`,
+			id, r.GetSlug(), name, strings.TrimSpace(r.GetDescription()), c.Sub)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO members (organization_id, user_id, role, email, name) VALUES ($1, $2, 'owner', $3, $4)`, id, c.Sub, c.Email, c.Name)
+		if err != nil {
+			return err
+		}
+		return audit(ctx, tx, id.String(), c.Sub, "create_organization", nil)
+	})
+	if isUnique(err) {
+		return nil, status.Error(codes.AlreadyExists, "slug is taken")
+	}
+	if err != nil {
+		return nil, err
+	}
+	o, err := s.getOrg(ctx, id.String())
+	return &orgv1.CreateOrganizationResponse{Organization: o}, err
+}
+
+func isUnique(err error) bool {
+	var pe *pgconn.PgError
+	return errors.As(err, &pe) && pe.Code == "23505"
+}
+
+func (s *Server) GetOrganization(ctx context.Context, r *orgv1.GetOrganizationRequest) (*orgv1.GetOrganizationResponse, error) {
+	o, err := s.getOrg(ctx, r.GetId())
+	if err != nil {
+		return nil, err
+	}
+	return &orgv1.GetOrganizationResponse{Organization: o}, nil
+}
+
+func (s *Server) ListMyOrganizations(ctx context.Context, _ *orgv1.ListMyOrganizationsRequest) (*orgv1.ListMyOrganizationsResponse, error) {
+	c, err := auth.Require(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.DB.Query(ctx, `SELECT `+orgCols+`, m.role FROM members m
+		JOIN organizations o ON o.id = m.organization_id LEFT JOIN kyc k ON k.organization_id = o.id
+		WHERE m.user_id = $1 ORDER BY o.name`, c.Sub)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	resp := &orgv1.ListMyOrganizationsResponse{}
+	for rows.Next() {
+		var role string
+		o := &orgv1.Organization{}
+		var id uuid.UUID
+		var kyc string
+		var created time.Time
+		if err := rows.Scan(&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created, &role); err != nil {
+			return nil, err
+		}
+		o.Id, o.KycStatus, o.CreatedAt = id.String(), kycStatuses[kyc], timestamppb.New(created)
+		resp.Organizations = append(resp.Organizations, o)
+		resp.Roles = append(resp.Roles, roleOf(role))
+	}
+	return resp, rows.Err()
+}
+
+func (s *Server) UpdateOrganization(ctx context.Context, r *orgv1.UpdateOrganizationRequest) (*orgv1.UpdateOrganizationResponse, error) {
+	c, _, err := s.requireRole(ctx, r.GetId(), orgv1.Role_ROLE_OWNER)
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(r.GetName())
+	if l := len([]rune(name)); l < 2 || l > 100 {
+		return nil, status.Error(codes.InvalidArgument, "name must be 2-100 characters")
+	}
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `UPDATE organizations SET name = $2, description = $3, logo_media_id = $4 WHERE id = $1`,
+			r.GetId(), name, strings.TrimSpace(r.GetDescription()), r.GetLogoMediaId()); err != nil {
+			return err
+		}
+		return audit(ctx, tx, r.GetId(), c.Sub, "update_organization", nil)
+	})
+	if err != nil {
+		return nil, err
+	}
+	o, err := s.getOrg(ctx, r.GetId())
+	return &orgv1.UpdateOrganizationResponse{Organization: o}, err
+}
+
+func (s *Server) ListMembers(ctx context.Context, r *orgv1.ListMembersRequest) (*orgv1.ListMembersResponse, error) {
+	if _, _, err := s.requireRole(ctx, r.GetOrganizationId()); err != nil {
+		return nil, err
+	}
+	rows, err := s.DB.Query(ctx, `SELECT user_id, email, name, role FROM members WHERE organization_id = $1 ORDER BY added_at`, r.GetOrganizationId())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	resp := &orgv1.ListMembersResponse{}
+	for rows.Next() {
+		m := &orgv1.Member{}
+		var role string
+		if err := rows.Scan(&m.UserId, &m.Email, &m.Name, &role); err != nil {
+			return nil, err
+		}
+		m.Role = roleOf(role)
+		resp.Members = append(resp.Members, m)
+	}
+	return resp, rows.Err()
+}
+
+func (s *Server) AddMember(ctx context.Context, r *orgv1.AddMemberRequest) (*orgv1.AddMemberResponse, error) {
+	c, _, err := s.requireRole(ctx, r.GetOrganizationId(), orgv1.Role_ROLE_OWNER)
+	if err != nil {
+		return nil, err
+	}
+	role, ok := roleNames[r.GetRole()]
+	if !ok {
+		return nil, status.Error(codes.InvalidArgument, "role is required")
+	}
+	u, err := s.Users.FindUserByEmail(ctx, &userv1.FindUserByEmailRequest{Email: r.GetEmail()})
+	if err != nil {
+		return nil, err // NotFound explains the invitee must sign in once
+	}
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `INSERT INTO members (organization_id, user_id, role, email, name) VALUES ($1, $2, $3, $4, $5)`,
+			r.GetOrganizationId(), u.User.Id, role, u.User.Email, u.User.Name)
+		if err != nil {
+			return err
+		}
+		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "add_member", map[string]any{"user_id": u.User.Id, "role": role})
+	})
+	if isUnique(err) {
+		return nil, status.Error(codes.AlreadyExists, "already a member")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &orgv1.AddMemberResponse{Member: &orgv1.Member{UserId: u.User.Id, Email: u.User.Email, Name: u.User.Name, Role: r.GetRole()}}, nil
+}
+
+func (s *Server) RemoveMember(ctx context.Context, r *orgv1.RemoveMemberRequest) (*orgv1.RemoveMemberResponse, error) {
+	c, _, err := s.requireRole(ctx, r.GetOrganizationId(), orgv1.Role_ROLE_OWNER)
+	if err != nil {
+		return nil, err
+	}
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		// Lock the org row so two owners removing each other can't leave none.
+		if _, err := tx.Exec(ctx, `SELECT 1 FROM organizations WHERE id = $1 FOR UPDATE`, r.GetOrganizationId()); err != nil {
+			return err
+		}
+		tag, err := tx.Exec(ctx, `DELETE FROM members WHERE organization_id = $1 AND user_id = $2`, r.GetOrganizationId(), r.GetUserId())
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return status.Error(codes.NotFound, "not a member")
+		}
+		var owners int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM members WHERE organization_id = $1 AND role = 'owner'`, r.GetOrganizationId()).Scan(&owners); err != nil {
+			return err
+		}
+		if owners == 0 {
+			return status.Error(codes.FailedPrecondition, "an organization needs at least one owner")
+		}
+		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "remove_member", map[string]any{"user_id": r.GetUserId()})
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &orgv1.RemoveMemberResponse{}, nil
+}
+
+func (s *Server) SubmitKyc(ctx context.Context, r *orgv1.SubmitKycRequest) (*orgv1.SubmitKycResponse, error) {
+	c, _, err := s.requireRole(ctx, r.GetOrganizationId(), orgv1.Role_ROLE_OWNER)
+	if err != nil {
+		return nil, err
+	}
+	legal := strings.TrimSpace(r.GetLegalName())
+	if l := len([]rune(legal)); l < 2 || l > 150 {
+		return nil, status.Error(codes.InvalidArgument, "legal name must be 2-150 characters")
+	}
+	// media-svc only returns a private document to its uploader, so this also
+	// proves the caller uploaded it.
+	m, err := s.Media.GetMedia(ctx, &mediav1.GetMediaRequest{Id: r.GetDocumentMediaId()})
+	if err != nil {
+		return nil, err
+	}
+	if m.Media.Purpose != mediav1.Purpose_PURPOSE_PRIVATE_DOCUMENT || m.Media.Status != mediav1.Status_STATUS_READY {
+		return nil, status.Error(codes.FailedPrecondition, "document must be a scanned private document")
+	}
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
+			INSERT INTO kyc (organization_id, legal_name, document_media_id, status) VALUES ($1, $2, $3, 'pending')
+			ON CONFLICT (organization_id) DO UPDATE SET legal_name = $2, document_media_id = $3, status = 'pending',
+			  note = '', submitted_at = now(), reviewed_by = NULL, reviewed_at = NULL
+			WHERE kyc.status = 'rejected'`, r.GetOrganizationId(), legal, r.GetDocumentMediaId())
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return status.Error(codes.FailedPrecondition, "KYC is already pending or approved")
+		}
+		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "submit_kyc", nil)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &orgv1.SubmitKycResponse{Status: orgv1.KycStatus_KYC_STATUS_PENDING}, nil
+}
+
+func (s *Server) ReviewKyc(ctx context.Context, r *orgv1.ReviewKycRequest) (*orgv1.ReviewKycResponse, error) {
+	c, err := s.requireSuperAdmin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	next, st := "rejected", orgv1.KycStatus_KYC_STATUS_REJECTED
+	if r.GetApprove() {
+		next, st = "approved", orgv1.KycStatus_KYC_STATUS_APPROVED
+	} else if strings.TrimSpace(r.GetNote()) == "" {
+		return nil, status.Error(codes.InvalidArgument, "a rejection needs a note for the organizer")
+	}
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `UPDATE kyc SET status = $2, note = $3, reviewed_by = $4, reviewed_at = now()
+			WHERE organization_id = $1 AND status = 'pending'`, r.GetOrganizationId(), next, strings.TrimSpace(r.GetNote()), c.Sub)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return status.Error(codes.FailedPrecondition, "no pending KYC for this organization")
+		}
+		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "review_kyc", map[string]any{"status": next})
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &orgv1.ReviewKycResponse{Status: st}, nil
+}
+
+func (s *Server) ListKycSubmissions(ctx context.Context, r *orgv1.ListKycSubmissionsRequest) (*orgv1.ListKycSubmissionsResponse, error) {
+	if _, err := s.requireSuperAdmin(ctx); err != nil {
+		return nil, err
+	}
+	want := ""
+	for k, v := range kycStatuses {
+		if v == r.GetStatus() && k != "" {
+			want = k
+		}
+	}
+	rows, err := s.DB.Query(ctx, `SELECT k.organization_id, o.name, k.legal_name, k.document_media_id, k.status, k.note, k.submitted_at
+		FROM kyc k JOIN organizations o ON o.id = k.organization_id
+		WHERE $1 = '' OR k.status = $1 ORDER BY k.submitted_at LIMIT 200`, want)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	resp := &orgv1.ListKycSubmissionsResponse{}
+	for rows.Next() {
+		k := &orgv1.KycSubmission{}
+		var id uuid.UUID
+		var st string
+		var at time.Time
+		if err := rows.Scan(&id, &k.OrganizationName, &k.LegalName, &k.DocumentMediaId, &st, &k.Note, &at); err != nil {
+			return nil, err
+		}
+		k.OrganizationId, k.Status, k.SubmittedAt = id.String(), kycStatuses[st], timestamppb.New(at)
+		resp.Submissions = append(resp.Submissions, k)
+	}
+	return resp, rows.Err()
+}
+
+func (s *Server) SetPayoutAccount(ctx context.Context, r *orgv1.SetPayoutAccountRequest) (*orgv1.SetPayoutAccountResponse, error) {
+	c, _, err := s.requireRole(ctx, r.GetOrganizationId(), orgv1.Role_ROLE_OWNER)
+	if err != nil {
+		return nil, err
+	}
+	holder := strings.TrimSpace(r.GetAccountHolder())
+	switch {
+	case !bankRe.MatchString(r.GetBankCode()):
+		return nil, status.Error(codes.InvalidArgument, "invalid bank code")
+	case !accountRe.MatchString(r.GetAccountNumber()):
+		return nil, status.Error(codes.InvalidArgument, "account number must be 5-20 digits")
+	case len([]rune(holder)) < 2 || len([]rune(holder)) > 100:
+		return nil, status.Error(codes.InvalidArgument, "account holder must be 2-100 characters")
+	}
+	num := r.GetAccountNumber()
+	last4 := num[len(num)-4:]
+	sealed := s.Sealer.Seal([]byte(num), []byte(r.GetOrganizationId()))
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		var kyc string
+		err := tx.QueryRow(ctx, `SELECT status FROM kyc WHERE organization_id = $1`, r.GetOrganizationId()).Scan(&kyc)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if kyc != "approved" {
+			return status.Error(codes.FailedPrecondition, "KYC must be approved before setting a payout account")
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO payout_accounts (organization_id, bank_code, account_holder, account_sealed, account_last4, updated_by)
+			VALUES ($1, $2, $3, $4, $5, $6)
+			ON CONFLICT (organization_id) DO UPDATE SET bank_code = $2, account_holder = $3, account_sealed = $4,
+			  account_last4 = $5, updated_by = $6, updated_at = now()`,
+			r.GetOrganizationId(), r.GetBankCode(), holder, sealed, last4, c.Sub); err != nil {
+			return err
+		}
+		// Never the full number in the audit log.
+		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "set_payout_account", map[string]any{"bank": r.GetBankCode(), "last4": last4})
+	})
+	if err != nil {
+		return nil, err
+	}
+	return s.payoutAccount(ctx, r.GetOrganizationId())
+}
+
+func (s *Server) payoutAccount(ctx context.Context, orgID string) (*orgv1.SetPayoutAccountResponse, error) {
+	a := &orgv1.PayoutAccount{}
+	var at time.Time
+	err := s.DB.QueryRow(ctx, `SELECT bank_code, account_holder, account_last4, updated_at FROM payout_accounts WHERE organization_id = $1`, orgID).
+		Scan(&a.BankCode, &a.AccountHolder, &a.AccountNumberLast4, &at)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, status.Error(codes.NotFound, "no payout account")
+	}
+	if err != nil {
+		return nil, err
+	}
+	a.UpdatedAt = timestamppb.New(at)
+	return &orgv1.SetPayoutAccountResponse{Account: a}, nil
+}
+
+func (s *Server) GetPayoutAccount(ctx context.Context, r *orgv1.GetPayoutAccountRequest) (*orgv1.GetPayoutAccountResponse, error) {
+	if _, _, err := s.requireRole(ctx, r.GetOrganizationId(), orgv1.Role_ROLE_OWNER, orgv1.Role_ROLE_FINANCE); err != nil {
+		return nil, err
+	}
+	a, err := s.payoutAccount(ctx, r.GetOrganizationId())
+	if err != nil {
+		return nil, err
+	}
+	return &orgv1.GetPayoutAccountResponse{Account: a.Account}, nil
+}
+
+func (s *Server) CheckMembership(ctx context.Context, r *orgv1.CheckMembershipRequest) (*orgv1.CheckMembershipResponse, error) {
+	if _, err := uuid.Parse(r.GetOrganizationId()); err != nil {
+		return &orgv1.CheckMembershipResponse{}, nil
+	}
+	var role string
+	err := s.DB.QueryRow(ctx, `SELECT role FROM members WHERE organization_id = $1 AND user_id = $2`, r.GetOrganizationId(), r.GetUserId()).Scan(&role)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return &orgv1.CheckMembershipResponse{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	ro := roleOf(role)
+	ok := len(r.GetRoles()) == 0 || slices.Contains(r.GetRoles(), ro)
+	return &orgv1.CheckMembershipResponse{Member: ok, Role: ro}, nil
+}
+
