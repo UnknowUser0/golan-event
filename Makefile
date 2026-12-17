@@ -12,7 +12,7 @@ ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
 KUSTOMIZE_VERSION := v5.8.0
 KUBECONFORM_VERSION := v0.7.0
 
-.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check check up down e2e e2e-fresh war-test war-chaos backup backup-test
+.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check check up down e2e web-e2e e2e-fresh war-test war-chaos backup backup-test
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
@@ -115,6 +115,17 @@ e2e:
 	docker compose --profile e2e run --rm e2e -test.run TestSignIn
 	docker compose exec -T user-svc /app grant-superadmin --email $(E2E_ADMIN_EMAIL)
 	docker compose --profile e2e run --rm e2e -test.run 'TestFlow|TestWaitingRoom|TestCheckin|TestAdmin'
+
+# Browser tests (spec §12) against the running web app, in the official
+# Playwright image so no browser is installed on the host. Needs the data
+# `make e2e` leaves behind. The image tag must match @playwright/test in
+# apps/web/package.json.
+PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.0-noble
+E2E_WEB_URL ?= http://localhost:3000
+web-e2e:
+	docker run --rm --network host --user $$(id -u):$$(id -g) -e HOME=/tmp \
+	  -e E2E_WEB_URL=$(E2E_WEB_URL) -v $(CURDIR):/work -w /work/apps/web \
+	  $(PLAYWRIGHT_IMAGE) npx playwright test
 
 # The required test: from empty volumes, twice. DESTROYS local data.
 e2e-fresh:

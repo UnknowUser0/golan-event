@@ -25,3 +25,7 @@ apps/mobile/src-tauri/gen/
 # Written by deploy/k8s/split-env.sh from a real .env: never commit.
 deploy/k8s/config.env
 deploy/k8s/secrets.env
+
+# Playwright output
+test-results/
+playwright-report/
