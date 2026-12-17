@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { api, friendly } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { User } from '#lib/types.ts';
+import type { User } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 type Kyc = { organizationId: string; organizationName: string; legalName: string; documentMediaId: string; submittedAt: string };

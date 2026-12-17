@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { qrSvg } from '#lib/server/qr.ts';
-import type { Order } from '#lib/types.ts';
+import type { Order } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

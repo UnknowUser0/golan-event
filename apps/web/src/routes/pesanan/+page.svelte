@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatPrice, formatShort, orderLabel } from '#lib/format.ts';
+	import { formatPrice, formatShort, orderLabel } from '@golan/ui/format';
 	let { data } = $props();
 </script>
 

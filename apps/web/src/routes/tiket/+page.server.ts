@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { api, friendly } from '#lib/server/api.ts';
-import type { Ticket } from '#lib/types.ts';
+import type { Ticket } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

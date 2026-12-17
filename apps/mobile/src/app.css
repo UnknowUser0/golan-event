@@ -1,0 +1,10 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@golan/ui/base.css';
+
+/* Touch: every control at least the token's tap size (44 px). */
+.btn, input, select { min-height: var(--tap-min); }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+/* The windowed scanner draws the camera behind the webview. */
+body.scanning, body.scanning .app { background: transparent; }

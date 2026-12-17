@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { EventHit, GolanEvent, Order, Organization } from '#lib/types.ts';
+import type { EventHit, GolanEvent, Order, Organization } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

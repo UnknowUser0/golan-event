@@ -1,6 +1,6 @@
 import { api } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { EventHit, GolanEvent, Ticket } from '#lib/types.ts';
+import type { EventHit, GolanEvent, Ticket } from '@golan/ui/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

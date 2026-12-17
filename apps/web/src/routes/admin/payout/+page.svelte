@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { batchLabel } from '#lib/admin.ts';
-	import { formatRupiah, formatShort } from '#lib/format.ts';
+	import { formatRupiah, formatShort } from '@golan/ui/format';
 	let { data, form } = $props();
 	const tzLabel = (z: string) => data.timezones.find(([v]) => v === z)?.[1] ?? z;
 	const name = (id: string) => data.names[id] ?? id.slice(0, 8);

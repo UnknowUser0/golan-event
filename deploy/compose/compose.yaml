@@ -663,6 +663,11 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Golan Event}
       FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-}
+      APNS_PRIVATE_KEY: ${APNS_PRIVATE_KEY:-}
+      APNS_PRODUCTION: ${APNS_PRODUCTION:-false}
 
   # Local stand-in for the Novu API (records triggers, sends nothing).
   # Same image as notification-svc; refuses APP_ENV=production.

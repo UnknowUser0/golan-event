@@ -16,3 +16,8 @@ coverage.out
 .idea/
 .vscode/
 .DS_Store
+
+# Tauri (Rust) build output
+apps/mobile/src-tauri/target/
+apps/mobile/build/
+apps/mobile/src-tauri/gen/

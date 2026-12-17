@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { CENTRIFUGO_PUBLIC_URL } from '$app/env/private';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
-import type { CheckinStats, GolanEvent, ScanResponse } from '#lib/types.ts';
+import type { CheckinStats, GolanEvent, ScanResponse } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 const base = (id: string) => `/api/v1/events/${encodeURIComponent(id)}/checkin`;

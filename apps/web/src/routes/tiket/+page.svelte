@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDate, formatTime } from '#lib/format.ts';
+	import { formatDate, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
 	const upcoming = $derived(data.tickets.filter((t) => Date.parse(t.eventEndsAt) > Date.now() && t.status !== 'TICKET_STATUS_VOID'));
 	const past = $derived(data.tickets.filter((t) => !upcoming.includes(t)));

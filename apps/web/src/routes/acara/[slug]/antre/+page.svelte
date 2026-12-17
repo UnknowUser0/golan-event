@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { Centrifuge } from 'centrifuge';
-	import { countdown, formatDate, formatPrice, formatTime } from '#lib/format.ts';
+	import { countdown, formatDate, formatPrice, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const st = $derived(data.status);

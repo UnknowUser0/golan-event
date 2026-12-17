@@ -20,7 +20,9 @@ type Fake struct {
 	Synced       map[string]string // workflowId → target environment
 	Integrations []map[string]any
 	Triggers     []map[string]any
-	seen         map[string]bool
+	// Subscribers: id → {"subscriberId", "email", "channels": [...]}.
+	Subscribers map[string]map[string]any
+	seen        map[string]bool
 }
 
 func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -32,6 +34,7 @@ func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer f.mu.Unlock()
 	if f.Workflows == nil {
 		f.Workflows, f.Synced, f.seen = map[string]map[string]any{}, map[string]string{}, map[string]bool{}
+		f.Subscribers = map[string]map[string]any{}
 	}
 	var in map[string]any
 	if r.Body != nil && r.Method != http.MethodGet {
@@ -111,6 +114,48 @@ func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			reply(201, map[string]any{"acknowledged": true, "status": "processed", "transactionId": tx})
 		}
 	})
+	// POST upserts, as Novu's does.
+	mux.HandleFunc("POST /v1/subscribers", func(w http.ResponseWriter, r *http.Request) {
+		id, _ := in["subscriberId"].(string)
+		if id == "" {
+			http.Error(w, `{"message":"subscriberId is required"}`, http.StatusBadRequest)
+			return
+		}
+		s := f.Subscribers[id]
+		if s == nil {
+			s = map[string]any{"channels": []any{}}
+			f.Subscribers[id] = s
+		}
+		for k, v := range in {
+			s[k] = v
+		}
+		reply(201, s)
+	})
+	mux.HandleFunc("GET /v1/subscribers/{id}", func(w http.ResponseWriter, r *http.Request) {
+		if s := f.Subscribers[r.PathValue("id")]; s != nil {
+			reply(200, s)
+			return
+		}
+		http.Error(w, `{"message":"subscriber not found"}`, http.StatusNotFound)
+	})
+	// PUT replaces the provider's device tokens, as Novu's does.
+	mux.HandleFunc("PUT /v1/subscribers/{id}/credentials", func(w http.ResponseWriter, r *http.Request) {
+		s := f.Subscribers[r.PathValue("id")]
+		pid, _ := in["providerId"].(string)
+		if s == nil || pid == "" {
+			http.Error(w, `{"message":"subscriber or providerId missing"}`, http.StatusNotFound)
+			return
+		}
+		chans := []any{map[string]any{"providerId": pid, "credentials": in["credentials"]}}
+		for _, c := range s["channels"].([]any) {
+			if c.(map[string]any)["providerId"] != pid {
+				chans = append(chans, c)
+			}
+		}
+		s["channels"] = chans
+		reply(200, s)
+	})
+	mux.HandleFunc("GET /fake/subscribers/{id}", func(w http.ResponseWriter, r *http.Request) { reply(200, f.Subscribers[r.PathValue("id")]) })
 	mux.HandleFunc("GET /fake/triggers", func(w http.ResponseWriter, r *http.Request) { reply(200, f.Triggers) })
 	mux.ServeHTTP(w, r)
 }

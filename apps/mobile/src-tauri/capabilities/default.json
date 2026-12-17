@@ -1,0 +1,14 @@
+{
+	"$schema": "../gen/schemas/mobile-schema.json",
+	"identifier": "default",
+	"description": "What the Golan webview may call. Nothing reads files or runs commands.",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		{ "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }, { "url": "http://*" }] },
+		"deep-link:default",
+		"os:default",
+		"haptics:default",
+		"notifications:default"
+	]
+}

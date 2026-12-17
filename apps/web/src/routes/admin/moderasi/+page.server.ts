@@ -1,6 +1,6 @@
 import { api, ApiError, formAction } from '#lib/server/api.ts';
 import { eventRef } from '#lib/admin.ts';
-import type { GolanEvent } from '#lib/types.ts';
+import type { GolanEvent } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

@@ -78,9 +78,8 @@ Ticket holders open their ticket page; the QR there changes every 30 s, so
 a screenshot is refused (`QR kedaluwarsa`). Owners and check-in staff open
 **Kelola acara → Check-in**: it scans with the phone camera where the
 browser supports it (Chrome on Android) or takes a USB/Bluetooth scanner as
-keyboard input, and shows live attendance. Offline scanning comes with the
-mobile app; the API for it (`GetManifest`, `SyncScans`) is already in
-`proto/golan/checkin`. Design and trade-offs: `docs/adr/0009`.
+keyboard input, and shows live attendance. Offline scanning is in the
+mobile app's **Mode panitia**. Design and trade-offs: `docs/adr/0009`.
 
 ## Search
 
@@ -98,10 +97,31 @@ tickets issued, order refunded, ticket transfer offered. Workflows live in
 `services/notification-svc/internal/notify/workflows/` and are pushed to
 Novu at startup (update, create on 404, then sync to
 `NOVU_SYNC_TARGET_ENVIRONMENT_ID`). Email goes out through the SMTP
-integration built from `SMTP_*`; push uses `FCM_SERVICE_ACCOUNT`. Locally
+integration built from `SMTP_*`; push uses `FCM_SERVICE_ACCOUNT` (Android) and `APNS_*` (iOS). Locally
 `--profile dev` runs `fake-novu`, which only records what would be sent:
 `curl -H "Authorization: ApiKey $NOVU_API_KEY" localhost:3011/fake/triggers`.
 Design: `docs/adr/0010`.
+
+## Mobile app
+
+`apps/mobile` is Tauri v2 + Svelte: tickets with the rotating QR (works
+offline), war-ticket reminders, push, and **Mode panitia** for scanning at
+the gate with or without signal. Buying opens the web checkout. Design and
+risks: `docs/adr/0012`.
+
+```sh
+cp apps/mobile/.env.example apps/mobile/.env   # your LAN IP, LOGTO_MOBILE_APP_ID
+npm test -w @golan/mobile
+npm run tauri -w @golan/mobile android init    # once, on a machine with the Android SDK
+npm run tauri -w @golan/mobile android dev     # or: ios init / ios dev (macOS + Xcode)
+```
+
+Before a store build: put Firebase's `google-services.json` in the
+generated Android project, enable Push Notifications and add
+`NSCameraUsageDescription` in the iOS project, and set `FCM_SERVICE_ACCOUNT`
+and `APNS_*` for notification-svc (APNs field names are still TODO
+verifikasi). `cargo check` in `apps/mobile/src-tauri` needs
+`libwebkit2gtk-4.1-dev` on Linux.
 
 ## Payouts and admin
 
@@ -119,8 +139,8 @@ money action lands in `audit.events` and on `/admin/audit`. Locally
 
 ```
 apps/web          SvelteKit (SSR + BFF)            — Phase 1
-apps/mobile       Tauri v2 + Svelte                — later phase
-packages/ui       design tokens (Ruang Tamu)
+apps/mobile       Tauri v2 + Svelte (adapter-static) — Phase 7
+packages/ui       tokens, types, QR, shared Svelte components
 services/<x>-svc  Go gRPC services                 — from Phase 1
 proto/            gRPC contracts (buf); gen/go is generated, committed
 pkg/              Go code shared by 2+ services

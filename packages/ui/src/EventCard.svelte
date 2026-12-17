@@ -1,15 +1,16 @@
 <script lang="ts">
-	import { formatShort, lowestPrice, formatPrice } from '#lib/format.ts';
-	import type { EventHit, GolanEvent } from '#lib/types.ts';
-	// Takes an event from event-svc or a search hit; both render the same card.
-	let { event, cover }: { event: GolanEvent | EventHit; cover?: string } = $props();
+	import { formatShort, lowestPrice, formatPrice } from '@golan/ui/format';
+	import type { EventHit, GolanEvent } from '@golan/ui/types';
+	// Takes an event from event-svc or a search hit; both render the same
+	// card, on the web and in the app (each passes its own link).
+	let { event, cover, href = `/acara/${event.slug}` }: { event: GolanEvent | EventHit; cover?: string; href?: string } = $props();
 	const city = $derived('tiers' in event ? event.venue?.city : event.city);
 	const price = $derived(
 		'tiers' in event ? lowestPrice(event.tiers ?? []) : event.minPrice ? (event.minPrice.idr === '0' ? 'Gratis' : `Mulai ${formatPrice(event.minPrice.idr)}`) : ''
 	);
 </script>
 
-<a class="card ev" href="/acara/{event.slug}">
+<a class="card ev" {href}>
 	{#if cover}
 		<img src={cover} alt="" width="800" height="450" loading="lazy" />
 	{:else}

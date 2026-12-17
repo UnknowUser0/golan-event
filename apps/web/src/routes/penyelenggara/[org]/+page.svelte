@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Upload from '#lib/components/Upload.svelte';
-	import { formatRupiah, formatShort } from '#lib/format.ts';
+	import { formatRupiah, formatShort } from '@golan/ui/format';
 	let { data, form } = $props();
 	const owner = $derived(data.role === 'ROLE_OWNER');
 	const kyc: Record<string, [string, string]> = {

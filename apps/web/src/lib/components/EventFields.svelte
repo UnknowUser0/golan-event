@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Upload from './Upload.svelte';
-	import { isoToLocal } from '#lib/format.ts';
-	import type { GolanEvent } from '#lib/types.ts';
+	import { isoToLocal } from '@golan/ui/format';
+	import type { GolanEvent } from '@golan/ui/types';
 	let { ev, cover = '' }: { ev?: Partial<GolanEvent>; cover?: string } = $props();
 	const tz = $derived(ev?.timezone || 'Asia/Jakarta');
 	// Seeded once; the checkbox owns it afterwards.

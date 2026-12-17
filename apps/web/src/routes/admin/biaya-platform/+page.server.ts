@@ -1,6 +1,6 @@
 import { api, formAction } from '#lib/server/api.ts';
 import { percentToBps, rupiahInput } from '#lib/admin.ts';
-import type { Money } from '#lib/types.ts';
+import type { Money } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 type Fee = { bps?: number; flat?: Money; updatedAt?: string; updatedBy?: string };

@@ -1,39 +1,18 @@
 <script lang="ts">
-	import QRCode from 'qrcode';
 	import { invalidateAll } from '$app/navigation';
-	import { formatDate, formatTime } from '#lib/format.ts';
-	import { importKey, payload, STEP_MS } from '#lib/ticketqr.ts';
+	import { formatDate, formatTime } from '@golan/ui/format';
+	import TicketQR from '@golan/ui/TicketQR.svelte';
 	let { data, form } = $props();
 	const t = $derived(data.t);
+	// The offset fixes a phone with a wrong clock.
+	const offsetMs = $derived(Date.parse(data.serverTime) - Date.now());
 
-	// Redraw the QR every step on server time (the offset fixes a phone
-	// with a wrong clock). Coming back to the tab reloads, so a ticket that
-	// was used or sent away meanwhile stops showing a code.
-	let live = $state('');
-	const qr = $derived(live || data.qr);
+	// Coming back to the tab reloads, so a ticket that was used or sent
+	// away meanwhile stops showing a code.
 	$effect(() => {
-		if (!data.qrKey) return;
-		const offset = Date.parse(data.serverTime) - Date.now();
-		let timer: ReturnType<typeof setTimeout>;
-		let stop = false;
-		const draw = async (key: CryptoKey) => {
-			const now = Date.now() + offset;
-			const svg = await QRCode.toString(await payload(key, t.id, now), {
-				type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#1E2433', light: '#FFFFFF' }
-			});
-			if (stop) return;
-			live = svg;
-			timer = setTimeout(() => draw(key), STEP_MS - (now % STEP_MS) + 50);
-		};
-		importKey(data.qrKey).then(draw);
 		const onVisible = () => document.visibilityState === 'visible' && invalidateAll();
 		document.addEventListener('visibilitychange', onVisible);
-		return () => {
-			stop = true;
-			clearTimeout(timer);
-			live = '';
-			document.removeEventListener('visibilitychange', onVisible);
-		};
+		return () => document.removeEventListener('visibilitychange', onVisible);
 	});
 </script>
 
@@ -48,12 +27,8 @@
 	{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 	{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
-	{#if qr}
-		<div class="card pass">
-			<div class="qr" role="img" aria-label="QR tiket {t.code}">{@html qr}</div>
-			<p class="code">{t.code}</p>
-			<p class="hint">QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai. Buka halaman ini di pintu masuk dan naikkan kecerahan layar.</p>
-		</div>
+	{#if data.qrKey}
+		<TicketQR ticketId={t.id} qrKey={data.qrKey} code={t.code} {offsetMs} initial={data.qr} />
 		<details class="card">
 			<summary>Kirim tiket ke teman</summary>
 			<form method="POST" action="?/transfer" class="stack">
@@ -79,8 +54,4 @@
 
 <style>
 	.narrow { max-width: 28rem; margin-inline: auto; }
-	.pass { text-align: center; }
-	.qr { width: min(300px, 100%); margin-inline: auto; }
-	.qr :global(svg) { display: block; width: 100%; height: auto; }
-	.code { font-family: ui-monospace, monospace; font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: 0.08em; margin: var(--space-2) 0; }
 </style>

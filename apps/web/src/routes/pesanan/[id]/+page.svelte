@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { countdown, formatPrice, orderLabel } from '#lib/format.ts';
+	import { countdown, formatPrice, orderLabel } from '@golan/ui/format';
 	let { data, form } = $props();
 	const o = $derived(data.order);
 	const pending = $derived(o.status === 'ORDER_STATUS_PENDING_PAYMENT');

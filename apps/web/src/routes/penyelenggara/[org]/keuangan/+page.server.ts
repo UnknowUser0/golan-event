@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { api, formAction } from '#lib/server/api.ts';
 import { rupiahInput } from '#lib/admin.ts';
-import type { Money, Organization, PayoutPolicy, Role, Withdrawal } from '#lib/types.ts';
+import type { Money, Organization, PayoutPolicy, Role, Withdrawal } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 type Overview = {

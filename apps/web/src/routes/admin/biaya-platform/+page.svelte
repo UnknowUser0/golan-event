@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { bpsToPercent, feeFor, percentToBps, rupiahInput } from '#lib/admin.ts';
-	import { formatRupiah, formatShort } from '#lib/format.ts';
+	import { formatRupiah, formatShort } from '@golan/ui/format';
 	let { data, form } = $props();
 	// svelte-ignore state_referenced_locally
 	let percent = $state(bpsToPercent(data.fee.bps ?? 0));

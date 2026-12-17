@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { api } from '#lib/server/api.ts';
-import type { Order } from '#lib/types.ts';
+import type { Order } from '@golan/ui/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

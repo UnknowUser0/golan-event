@@ -1,5 +1,5 @@
 import { api } from '#lib/server/api.ts';
-import type { User } from '#lib/types.ts';
+import type { User } from '@golan/ui/types';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async (event) => {

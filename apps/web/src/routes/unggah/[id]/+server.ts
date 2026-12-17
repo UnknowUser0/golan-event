@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { api, ApiError } from '#lib/server/api.ts';
-import type { Media } from '#lib/types.ts';
+import type { Media } from '@golan/ui/types';
 import type { RequestHandler } from './$types';
 
 const wrap = async (f: () => Promise<{ media: Media }>) => {

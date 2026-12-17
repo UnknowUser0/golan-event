@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { api, friendly } from '#lib/server/api.ts';
 import { eventFromForm } from '#lib/server/forms.ts';
-import type { GolanEvent } from '#lib/types.ts';
+import type { GolanEvent } from '@golan/ui/types';
 import type { Actions } from './$types';
 
 export const actions: Actions = {

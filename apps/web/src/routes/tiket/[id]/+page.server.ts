@@ -1,8 +1,8 @@
 import { error, fail } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { qrSvg } from '#lib/server/qr.ts';
-import { importKey, payload } from '#lib/ticketqr.ts';
-import type { Ticket } from '#lib/types.ts';
+import { importKey, payload } from '@golan/ui/ticketqr';
+import type { Ticket } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 const path = (id: string) => `/api/v1/tickets/${encodeURIComponent(id)}`;

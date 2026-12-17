@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import EventCard from '#lib/components/EventCard.svelte';
-	import { formatDate, formatPrice, formatTime } from '#lib/format.ts';
+	import EventCard from '@golan/ui/EventCard.svelte';
+	import { formatDate, formatPrice, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');

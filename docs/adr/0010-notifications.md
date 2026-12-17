@@ -42,6 +42,9 @@ dashboard.
 
 ## Push: FCM only (risk)
 
+Superseded by ADR 0012: iOS now uses Novu's APNs integration.
+
+
 Novu's FCM integration delivers to Android and, through Firebase, to iOS
 (APNs key uploaded in the Firebase console). We do not configure Novu's
 APNs provider: its credential fields were not verified and one provider is

@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import type { Media } from '#lib/types.ts';
+import type { Media } from '@golan/ui/types';
 import { api } from './api.ts';
 
 /**

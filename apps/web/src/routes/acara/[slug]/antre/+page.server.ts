@@ -1,7 +1,7 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { CENTRIFUGO_PUBLIC_URL, TURNSTILE_SITE_KEY } from '$app/env/private';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
-import type { GolanEvent, Order, QueueStatus } from '#lib/types.ts';
+import type { GolanEvent, Order, QueueStatus } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 async function loadEvent(event: RequestEvent<{ slug: string }>): Promise<GolanEvent> {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import EventFields from '#lib/components/EventFields.svelte';
-	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel } from '#lib/format.ts';
+	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel } from '@golan/ui/format';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');

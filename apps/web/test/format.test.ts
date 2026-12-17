@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPrice, isoToLocal, localToISO, lowestPrice } from '../src/lib/format';
+import { formatPrice, isoToLocal, localToISO, lowestPrice } from '@golan/ui/format';
 
 describe('format', () => {
 	it('shows free tickets as Gratis', () => {
@@ -19,7 +19,7 @@ describe('format', () => {
 
 describe('countdown', () => {
 	it('shows mm:ss and never goes negative', async () => {
-		const { countdown } = await import('../src/lib/format.ts');
+		const { countdown } = await import('@golan/ui/format');
 		expect(countdown(600_000)).toBe('10:00');
 		expect(countdown(61_500)).toBe('01:01');
 		expect(countdown(-5)).toBe('00:00');
@@ -28,7 +28,7 @@ describe('countdown', () => {
 
 describe('formatRupiah', () => {
 	it('prints zero as an amount, not as free', async () => {
-		const { formatRupiah } = await import('../src/lib/format.ts');
+		const { formatRupiah } = await import('@golan/ui/format');
 		expect(formatRupiah(0)).toMatch(/Rp\s?0/);
 		expect(formatRupiah('47500')).toMatch(/Rp\s?47\.500/);
 	});
@@ -36,7 +36,7 @@ describe('formatRupiah', () => {
 
 describe('formatTime', () => {
 	it('shows wall time with the zone name', async () => {
-		const { formatTime } = await import('../src/lib/format.ts');
+		const { formatTime } = await import('@golan/ui/format');
 		expect(formatTime('2026-12-31T12:00:00Z')).toBe('19.00 WIB');
 		expect(formatTime('2026-12-31T12:00:00Z', 'Asia/Jayapura')).toBe('21.00 WIT');
 	});

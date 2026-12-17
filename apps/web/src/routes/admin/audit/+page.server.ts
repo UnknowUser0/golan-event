@@ -1,5 +1,5 @@
 import { api } from '#lib/server/api.ts';
-import type { AuditEntry } from '#lib/types.ts';
+import type { AuditEntry } from '@golan/ui/types';
 import type { PageServerLoad } from './$types';
 
 const services = ['organizer-svc', 'user-svc', 'event-svc', 'order-svc', 'payout-svc'];

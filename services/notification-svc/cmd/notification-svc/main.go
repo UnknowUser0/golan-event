@@ -97,6 +97,7 @@ func run(ctx context.Context, args []string) error {
 		},
 	}
 	s := svc.New(name)
+	notificationv1.RegisterNotificationServiceServer(s.GRPC, &notify.Devices{Novu: novu})
 	return s.Run(ctx,
 		func(ctx context.Context) error {
 			return kafka.Consume(ctx, kc, name, []string{"order.events", "ticket.events"}, facts.Handle)
@@ -109,8 +110,8 @@ func run(ctx context.Context, args []string) error {
 
 // providers reads the delivery providers to provision. Each is optional:
 // leave it unset to manage that provider in the Novu dashboard instead.
-// FCM also delivers to iOS (through APNs), so there's no separate APNs
-// integration (docs/adr/0010).
+// Android tokens go to FCM and iOS tokens to APNs: the app's push plugin
+// returns a raw APNs token on iOS (docs/adr/0012).
 func providers(env *config.Env) []notify.Integration {
 	var out []notify.Integration
 	if host := env.Optional("SMTP_HOST", ""); host != "" {
@@ -132,6 +133,16 @@ func providers(env *config.Env) []notify.Integration {
 		}
 		out = append(out, notify.Integration{Identifier: "golan-fcm", Name: "Golan FCM", ProviderID: "fcm", Channel: "push",
 			Credentials: map[string]any{"serviceAccount": sa}})
+	}
+	if key := env.Optional("APNS_KEY_ID", ""); key != "" {
+		// Field names follow Novu's APNs provider form (Private Key, Key ID,
+		// Team ID, Bundle ID, Production). TODO verifikasi against a real
+		// Novu before the first iOS release (docs/adr/0012).
+		out = append(out, notify.Integration{Identifier: "golan-apns", Name: "Golan APNs", ProviderID: "apns", Channel: "push",
+			Credentials: map[string]any{
+				"secretKey": strings.ReplaceAll(env.Secret("APNS_PRIVATE_KEY"), `\n`, "\n"), "apiKey": key, "projectName": env.Required("APNS_TEAM_ID"),
+				"applicationId": env.Required("APNS_BUNDLE_ID"), "secure": env.Optional("APNS_PRODUCTION", "false") == "true",
+			}})
 	}
 	return out
 }

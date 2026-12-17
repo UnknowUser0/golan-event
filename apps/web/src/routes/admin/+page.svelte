@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatShort } from '#lib/format.ts';
+	import { formatShort } from '@golan/ui/format';
 	let { data, form } = $props();
 </script>
 

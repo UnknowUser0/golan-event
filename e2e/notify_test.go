@@ -14,6 +14,7 @@ import (
 
 	commonv1 "github.com/UnknowUser0/golan-event/gen/go/golan/common/v1"
 	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
+	notificationv1 "github.com/UnknowUser0/golan-event/gen/go/golan/notification/v1"
 	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	ticketv1 "github.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1"
@@ -127,5 +128,67 @@ func TestNotify(t *testing.T) {
 	// Give the ticket back so a rerun of other tests sees a clean state.
 	if _, err := tickets.CancelTransfer(as(buyer), &ticketv1.CancelTransferRequest{Id: ticketID}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestPushDevice: the phone's token reaches the user's Novu subscriber
+// through the gRPC service, and the public route needs a signed-in user.
+func TestPushDevice(t *testing.T) {
+	novu := env(t, "FAKE_NOVU_URL", "http://fake-novu:8080")
+	key := env(t, "NOVU_API_KEY", "")
+	gateway := env(t, "E2E_GATEWAY_URL", "http://envoy:8080")
+	svc := notificationv1.NewNotificationServiceClient(dial(t, env(t, "NOTIFICATION_SVC_ADDR", "notification-svc:9000")))
+
+	if code := httpStatus(t, http.MethodPost, gateway+"/api/v1/me/push-devices"); code != http.StatusUnauthorized {
+		t.Fatalf("anonymous register: %d, want 401", code)
+	}
+	token := fmt.Sprintf("e2e-fcm-%d", time.Now().UnixNano())
+	if _, err := svc.RegisterPushDevice(as(buyer), &notificationv1.RegisterPushDeviceRequest{Platform: notificationv1.PushPlatform_PUSH_PLATFORM_ANDROID, Token: token}); err != nil {
+		t.Fatal(err)
+	}
+	tokens := func() []any {
+		req, _ := http.NewRequestWithContext(base, http.MethodGet, novu+"/fake/subscribers/"+buyer.Sub, nil)
+		req.Header.Set("Authorization", "ApiKey "+key)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		var s struct {
+			Data struct {
+				Channels []struct {
+					ProviderID  string `json:"providerId"`
+					Credentials struct {
+						DeviceTokens []any `json:"deviceTokens"`
+					} `json:"credentials"`
+				} `json:"channels"`
+			} `json:"data"`
+		}
+		if err := json.NewDecoder(res.Body).Decode(&s); err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range s.Data.Channels {
+			if c.ProviderID == "fcm" {
+				return c.Credentials.DeviceTokens
+			}
+		}
+		return nil
+	}
+	has := func() bool {
+		for _, v := range tokens() {
+			if v == token {
+				return true
+			}
+		}
+		return false
+	}
+	if !has() {
+		t.Fatalf("token missing after register: %v", tokens())
+	}
+	if _, err := svc.UnregisterPushDevice(as(buyer), &notificationv1.UnregisterPushDeviceRequest{Platform: notificationv1.PushPlatform_PUSH_PLATFORM_ANDROID, Token: token}); err != nil {
+		t.Fatal(err)
+	}
+	if has() {
+		t.Fatal("token still there after unregister")
 	}
 }

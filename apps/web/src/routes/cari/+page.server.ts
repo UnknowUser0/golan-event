@@ -1,6 +1,6 @@
 import { api, ApiError } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { SearchResponse } from '#lib/types.ts';
+import type { SearchResponse } from '@golan/ui/types';
 import type { PageServerLoad } from './$types';
 
 // Indonesian query names in the address bar, API names on the wire.

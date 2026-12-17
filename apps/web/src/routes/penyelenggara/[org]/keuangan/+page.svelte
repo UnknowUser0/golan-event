@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { withdrawalLabel } from '#lib/admin.ts';
-	import { formatDate, formatRupiah, formatShort, formatTime } from '#lib/format.ts';
+	import { formatDate, formatRupiah, formatShort, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
 	const o = $derived(data.overview);
 	const tz = $derived(o.policy?.timezone ?? 'Asia/Jakarta');

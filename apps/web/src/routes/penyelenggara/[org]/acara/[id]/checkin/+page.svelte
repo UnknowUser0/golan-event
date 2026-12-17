@@ -2,8 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { Centrifuge } from 'centrifuge';
-	import { formatTime } from '#lib/format.ts';
-	import type { ScanResult } from '#lib/types.ts';
+	import { formatTime } from '@golan/ui/format';
+	import type { ScanResult } from '@golan/ui/types';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const st = $derived(data.stats);

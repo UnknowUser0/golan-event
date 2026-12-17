@@ -1,7 +1,7 @@
 import { api, formAction } from '#lib/server/api.ts';
 import { rupiahInput } from '#lib/admin.ts';
 import { timezones } from '#lib/server/forms.ts';
-import type { Batch, Organization, PayoutPolicy } from '#lib/types.ts';
+import type { Batch, Organization, PayoutPolicy } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 const statuses = ['BATCH_STATUS_PENDING_SUBMIT', 'BATCH_STATUS_SUBMIT_UNKNOWN', 'BATCH_STATUS_AWAITING_APPROVAL', 'BATCH_STATUS_PROCESSING', 'BATCH_STATUS_COMPLETED', 'BATCH_STATUS_FAILED'];

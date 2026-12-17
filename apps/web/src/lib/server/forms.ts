@@ -1,4 +1,4 @@
-import { localToISO } from '#lib/format.ts';
+import { localToISO } from '@golan/ui/format';
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 

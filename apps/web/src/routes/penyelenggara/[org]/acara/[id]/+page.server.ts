@@ -1,9 +1,9 @@
 import { error, fail } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
-import { localToISO } from '#lib/format.ts';
+import { localToISO } from '@golan/ui/format';
 import { eventFromForm, tierFromForm } from '#lib/server/forms.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { GolanEvent, Order, Promo } from '#lib/types.ts';
+import type { GolanEvent, Order, Promo } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 const load_event = async (event: Parameters<PageServerLoad>[0]) => {

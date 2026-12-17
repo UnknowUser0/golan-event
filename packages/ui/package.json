@@ -3,11 +3,26 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Golan Event design tokens (Ruang Tamu). Components come after the design is approved.",
+  "description": "Golan Event design tokens (Ruang Tamu) and the TypeScript both apps share: API types, formatting, the rotating ticket QR.",
   "exports": {
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./base.css": "./src/base.css",
+    "./types": "./src/types.ts",
+    "./format": "./src/format.ts",
+    "./ticketqr": "./src/ticketqr.ts",
+    "./EventCard.svelte": {
+      "svelte": "./src/EventCard.svelte",
+      "default": "./src/EventCard.svelte"
+    },
+    "./TicketQR.svelte": {
+      "svelte": "./src/TicketQR.svelte",
+      "default": "./src/TicketQR.svelte"
+    }
   },
   "scripts": {
     "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }
