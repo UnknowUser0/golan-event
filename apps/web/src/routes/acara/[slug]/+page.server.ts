@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { GolanEvent, Order, Organization } from '#lib/types.ts';
+import type { EventHit, GolanEvent, Order, Organization } from '#lib/types.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -26,6 +26,17 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		ev,
 		org,
+		// Streamed, and never on a war event: thousands of reloads must not
+		// turn into thousands of vector queries. Failure just hides the row.
+		similar:
+			ev.status === 'EVENT_STATUS_PUBLISHED' && !ev.waitingRoom
+				? api<{ hits?: EventHit[] }>(event, `/api/public/v1/events/${ev.id}/similar?limit=4`)
+						.then(async (r) => {
+							const hits = r.hits ?? [];
+							return { hits, covers: await mediaUrls(event, hits.map((h) => h.coverMediaId)) };
+						})
+						.catch(() => ({ hits: [] as EventHit[], covers: {} as Record<string, Record<string, string>> }))
+				: null,
 		cover: covers[ev.coverMediaId]?.full,
 		left,
 		now: Date.now(),

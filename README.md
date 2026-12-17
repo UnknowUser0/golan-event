@@ -13,8 +13,8 @@ make tools && make check          # lint, tests, design tokens, compose, envoy
 ```
 
 `COMPOSE_PROFILES` in `.env` picks containers: `core` (Postgres, Redis, Kafka,
-NATS, S3, Logto, Centrifugo, observability, Envoy) or `full` (adds
-Meilisearch, Qdrant, imgproxy, ClamAV, Novu). Single profiles are named after
+NATS, S3, Logto, Centrifugo, Meilisearch, Qdrant, observability, Envoy) or
+`full` (adds imgproxy, ClamAV, Novu). Single profiles are named after
 their dependency. To use a managed service instead, drop its profile and point
 its URL in `.env` at the provider.
 
@@ -81,6 +81,15 @@ browser supports it (Chrome on Android) or takes a USB/Bluetooth scanner as
 keyboard input, and shows live attendance. Offline scanning comes with the
 mobile app; the API for it (`GetManifest`, `SyncScans`) is already in
 `proto/golan/checkin`. Design and trade-offs: `docs/adr/0009`.
+
+## Search
+
+search-svc keeps Meilisearch (keyword search, filters, facets) and Qdrant
+(similar events, recommendations) in step with `event.events`. If either
+store is empty when it starts, it replays the topic from the beginning, so
+wiping both rebuilds the index. Embeddings come from any OpenAI-compatible
+endpoint: locally `--profile dev` runs a fake one, `--profile embeddings`
+runs the real model on CPU. Model choice: `docs/adr/0006`.
 
 ## Layout
 

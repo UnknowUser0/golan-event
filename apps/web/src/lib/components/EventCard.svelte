@@ -1,7 +1,12 @@
 <script lang="ts">
-	import { formatShort, lowestPrice } from '#lib/format.ts';
-	import type { GolanEvent } from '#lib/types.ts';
-	let { event, cover }: { event: GolanEvent; cover?: string } = $props();
+	import { formatShort, lowestPrice, formatPrice } from '#lib/format.ts';
+	import type { EventHit, GolanEvent } from '#lib/types.ts';
+	// Takes an event from event-svc or a search hit; both render the same card.
+	let { event, cover }: { event: GolanEvent | EventHit; cover?: string } = $props();
+	const city = $derived('tiers' in event ? event.venue?.city : event.city);
+	const price = $derived(
+		'tiers' in event ? lowestPrice(event.tiers ?? []) : event.minPrice ? (event.minPrice.idr === '0' ? 'Gratis' : `Mulai ${formatPrice(event.minPrice.idr)}`) : ''
+	);
 </script>
 
 <a class="card ev" href="/acara/{event.slug}">
@@ -11,9 +16,9 @@
 		<div class="ph" aria-hidden="true"></div>
 	{/if}
 	<div class="body">
-		<p class="muted when">{formatShort(event.startsAt, event.timezone)} · {event.venue?.city || 'Online'}</p>
+		<p class="muted when">{formatShort(event.startsAt, event.timezone)} · {city || 'Online'}</p>
 		<h2>{event.title}</h2>
-		{#if event.tiers?.length}<span class="badge">{lowestPrice(event.tiers)}</span>{/if}
+		{#if price}<span class="badge">{price}</span>{/if}
 	</div>
 </a>
 

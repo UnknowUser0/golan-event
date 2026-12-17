@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import EventCard from '#lib/components/EventCard.svelte';
 	import { formatDate, formatPrice, formatTime } from '#lib/format.ts';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
@@ -102,6 +103,20 @@
 			<p class="hint">Harga sudah final. Pembayaran lewat QRIS dari aplikasi bank atau e-wallet apa pun, tanpa biaya tambahan.</p>
 		</aside>
 	</div>
+	{#if data.similar}
+		{#await data.similar then s}
+			{#if s.hits.length}
+				<section aria-labelledby="serupa">
+					<h2 id="serupa">Acara serupa</h2>
+					<div class="grid">
+						{#each s.hits as h (h.id)}
+							<EventCard event={h} cover={s.covers[h.coverMediaId]?.card} />
+						{/each}
+					</div>
+				</section>
+			{/if}
+		{/await}
+	{/if}
 </article>
 
 <style>

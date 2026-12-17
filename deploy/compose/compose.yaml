@@ -254,6 +254,7 @@ services:
       ledger-svc: { condition: service_started, required: false }
       queue-svc: { condition: service_started, required: false }
       checkin-svc: { condition: service_started, required: false }
+      search-svc: { condition: service_started, required: false }
     entrypoint: ["/etc/envoy/entrypoint.sh"]
     environment:
       WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
@@ -520,6 +521,64 @@ services:
       CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
       CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
 
+  search-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: search-svc } }
+    image: golan/search-svc:dev
+    depends_on:
+      kafka: { condition: service_healthy, required: false }
+      meilisearch: { condition: service_healthy, required: false }
+      qdrant: { condition: service_healthy, required: false }
+      fake-embeddings: { condition: service_started, required: false }
+      embeddings: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: search-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MEILI_URL: ${MEILI_URL:?set in .env}
+      MEILI_API_KEY: ${MEILI_API_KEY:?set in .env}
+      QDRANT_URL: ${QDRANT_URL:?set in .env}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?set in .env}
+      EMBEDDING_URL: ${EMBEDDING_URL:?set in .env}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set in .env}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?set in .env}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:?set in .env}
+
+  # Local stand-in for the embedding model (hashes words; not semantic).
+  # Same image as search-svc; refuses APP_ENV=production.
+  fake-embeddings:
+    <<: *go-service
+    image: golan/search-svc:dev
+    profiles: [dev]
+    command: ["fake-embeddings"]
+    pull_policy: never
+    healthcheck: { disable: true }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set in .env}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:?set in .env}
+
+  # The real model, self-hosted on CPU (ADR 0006). Downloads the model from
+  # Hugging Face on first start into the volume; ~1 GB RAM.
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    profiles: [embeddings]
+    restart: unless-stopped
+    logging: *logging
+    command: ["--model-id", "${EMBEDDING_MODEL:?set in .env}", "--api-key", "${EMBEDDING_API_KEY:?set in .env}"]
+    volumes: [embeddings:/data]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 3s
+      retries: 60
+
   # War-ticket load test, run by `make war-test` (never by `docker compose up`).
   k6:
     image: grafana/k6:1.5.0
@@ -548,6 +607,7 @@ services:
       LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
       QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
       CHECKIN_SVC_ADDR: ${CHECKIN_SVC_ADDR:?set in .env}
+      SEARCH_SVC_ADDR: ${SEARCH_SVC_ADDR:?set in .env}
       CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
       CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
       E2E_GATEWAY_URL: http://envoy:8080
@@ -585,7 +645,7 @@ services:
 
   meilisearch:
     image: getmeili/meilisearch:v1.60.1
-    profiles: [meilisearch, full]
+    profiles: [meilisearch, core, full]
     restart: unless-stopped
     logging: *logging
     environment:
@@ -602,7 +662,7 @@ services:
 
   qdrant:
     image: qdrant/qdrant:v1.20.4
-    profiles: [qdrant, full]
+    profiles: [qdrant, core, full]
     restart: unless-stopped
     logging: *logging
     environment:
@@ -777,5 +837,6 @@ volumes:
   observability:
   meilisearch:
   qdrant:
+  embeddings:
   clamav:
   mongo:

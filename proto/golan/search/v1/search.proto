@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package golan.search.v1;
+
+import "golan/common/v1/money.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/search/v1;searchv1";
+
+// Discovery over published, not-yet-finished events. The index is a copy
+// built from event.events; event-svc stays the source of truth.
+service SearchService {
+  // Keyword search with typo tolerance, filters, facets and distance.
+  rpc SearchEvents(SearchEventsRequest) returns (SearchEventsResponse) {
+    option (google.api.http) = {get: "/api/public/v1/search/events"};
+  }
+  // "Acara serupa": nearest events by meaning (Qdrant).
+  rpc SimilarEvents(SimilarEventsRequest) returns (SimilarEventsResponse) {
+    option (google.api.http) = {get: "/api/public/v1/events/{event_id}/similar"};
+  }
+  // "Untukmu": events close to the seeds (e.g. events the person has
+  // tickets for; the web BFF picks them).
+  rpc RecommendEvents(RecommendEventsRequest) returns (RecommendEventsResponse) {
+    option (google.api.http) = {get: "/api/public/v1/recommendations"};
+  }
+}
+
+message EventHit {
+  string id = 1;
+  string slug = 2;
+  string title = 3;
+  string summary = 4;
+  string category = 5;
+  string city = 6;
+  string venue_name = 7;
+  google.protobuf.Timestamp starts_at = 8;
+  google.protobuf.Timestamp ends_at = 9;
+  string timezone = 10;
+  string cover_media_id = 11;
+  // Cheapest tier; 0 means at least one free tier.
+  golan.common.v1.Money min_price = 12;
+  bool online = 13;
+  bool waiting_room = 14;
+  string organization_id = 15;
+  // Set when the request had a location: metres from it.
+  int64 distance_m = 16;
+}
+
+enum Sort {
+  // Relevance to q, or soonest first when q is empty.
+  SORT_UNSPECIFIED = 0;
+  SORT_SOONEST = 1;
+  SORT_CHEAPEST = 2;
+  // Needs latitude/longitude.
+  SORT_NEAREST = 3;
+}
+
+message SearchEventsRequest {
+  string q = 1;
+  string category = 2;
+  string city = 3;
+  bool free_only = 4;
+  bool online_only = 5;
+  google.protobuf.Timestamp starts_after = 6;
+  google.protobuf.Timestamp starts_before = 7;
+  double latitude = 8;
+  double longitude = 9;
+  // With latitude/longitude: only events within this radius.
+  int32 radius_km = 10;
+  string organization_id = 11;
+  Sort sort = 12;
+  // 1-based.
+  int32 page = 13;
+  int32 page_size = 14;
+}
+
+message FacetValue {
+  string value = 1;
+  int64 count = 2;
+}
+
+message SearchEventsResponse {
+  repeated EventHit hits = 1;
+  int64 total = 2;
+  repeated FacetValue categories = 3;
+  repeated FacetValue cities = 4;
+  int32 page = 5;
+  int32 total_pages = 6;
+}
+
+message SimilarEventsRequest {
+  string event_id = 1;
+  int32 limit = 2;
+}
+
+message SimilarEventsResponse {
+  repeated EventHit hits = 1;
+}
+
+message RecommendEventsRequest {
+  repeated string seed_event_ids = 1;
+  int32 limit = 2;
+}
+
+message RecommendEventsResponse {
+  repeated EventHit hits = 1;
+}

@@ -180,3 +180,35 @@ export type CheckinStats = {
 	realtimeChannel: string;
 	serverTime: string;
 };
+
+/** One result from search-svc (a flattened, published event). */
+export type EventHit = {
+	id: string;
+	slug: string;
+	title: string;
+	summary: string;
+	category: string;
+	city: string;
+	venueName: string;
+	startsAt: string;
+	endsAt: string;
+	timezone: string;
+	coverMediaId: string;
+	/** Absent while the event has no tiers on sale. */
+	minPrice?: Money;
+	online: boolean;
+	waitingRoom: boolean;
+	organizationId: string;
+	distanceM: string;
+};
+
+export type FacetValue = { value: string; count: string };
+
+export type SearchResponse = {
+	hits?: EventHit[];
+	total: string;
+	categories?: FacetValue[];
+	cities?: FacetValue[];
+	page: number;
+	totalPages: number;
+};

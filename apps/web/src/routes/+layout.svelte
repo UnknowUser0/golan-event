@@ -10,6 +10,7 @@
 		<a class="brand" href="/">Golan</a>
 		<nav class="row" aria-label="Utama">
 			<a href="/">Jelajah</a>
+			<a href="/cari">Cari</a>
 			{#if data.me}
 				<a href="/tiket">Tiket</a>
 				<a href="/pesanan">Pesanan</a>

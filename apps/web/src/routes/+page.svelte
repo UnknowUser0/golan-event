@@ -7,12 +7,29 @@
 
 <section class="hero">
 	<h1>Temukan acara seru di dekatmu</h1>
-	<form class="row" method="GET">
-		<label class="sr-only" for="kota">Kota</label>
-		<input id="kota" name="kota" placeholder="Cari kota, misal Bandung" value={data.city} />
+	<form class="row" method="GET" action="/cari" role="search">
+		<label class="sr-only" for="q">Cari acara</label>
+		<input id="q" name="q" type="search" placeholder="Konser, workshop, atau kota" maxlength="200" />
 		<button class="btn">Cari</button>
 	</form>
 </section>
+
+{#if data.forYou}
+	{#await data.forYou then fy}
+		{#if fy.hits.length}
+			<section aria-labelledby="untukmu">
+				<h2 id="untukmu">Untukmu</h2>
+				<p class="muted">Mirip acara yang pernah kamu ikuti.</p>
+				<div class="grid">
+					{#each fy.hits as h (h.id)}
+						<EventCard event={h} cover={fy.covers[h.coverMediaId]?.card} />
+					{/each}
+				</div>
+			</section>
+			<h2>Semua acara</h2>
+		{/if}
+	{/await}
+{/if}
 
 {#if data.events.length}
 	<div class="grid">
