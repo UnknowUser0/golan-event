@@ -1,0 +1,45 @@
+# Prometheus alerting rules (spec §13). Load them into whatever evaluates
+# PromQL in production (Prometheus, Mimir ruler, Grafana alerting).
+# Check with: make alerts-check
+#
+# Metric names are what the OTel Go SDK exports through the collector:
+# otelgrpc's rpc_server_call_duration_seconds (labels service_name,
+# rpc_method, rpc_status_code) and payment-svc's own counter.
+groups:
+  - name: golan
+    rules:
+      # Server faults only: NotFound, InvalidArgument, FailedPrecondition and
+      # ResourceExhausted (sold out, queue full) are answers, not errors.
+      - alert: HighRPCErrorRate
+        expr: |
+          sum by (service_name) (rate(rpc_server_call_duration_seconds_count{rpc_status_code=~"INTERNAL|UNKNOWN|UNAVAILABLE|DEADLINE_EXCEEDED|DATA_LOSS"}[5m]))
+            / sum by (service_name) (rate(rpc_server_call_duration_seconds_count[5m]))
+            > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "{{ $labels.service_name }}: {{ $value | humanizePercentage }} of RPCs fail"
+          description: More than 2% of calls end in a server fault for 5 minutes. Check Sentry and the service's logs in Loki.
+
+      # The war path: CreateOrder holds stock and starts the payment. The load
+      # test (tests/load/war.js) holds p99 under 1.5s; alert a little above
+      # that so a normal peak does not page.
+      # ponytail: one fixed threshold — tune it from production traces.
+      - alert: SlowCheckout
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(rpc_server_call_duration_seconds_bucket{rpc_method="golan.order.v1.OrderService/CreateOrder"}[5m])))
+            > 2
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Checkout p99 is {{ $value | humanizeDuration }}"
+          description: CreateOrder p99 latency is over 2s. Look at inventory-svc, Redis and Postgres in Tempo traces.
+
+      # Any mismatch means our payment records and Midtrans disagree (missing
+      # charge, different status or amount). Money is involved, so one is enough.
+      - alert: PaymentReconcileMismatch
+        expr: sum by (kind) (increase(payment_reconcile_mismatches_total[30m])) > 0
+        labels: { severity: page }
+        annotations:
+          summary: "Payment reconciliation found {{ $value }} mismatch(es) of kind {{ $labels.kind }}"
+          description: payment-svc logs each order at Error level (also in Sentry). Compare with the Midtrans dashboard before touching anything.

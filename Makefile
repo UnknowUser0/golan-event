@@ -10,7 +10,7 @@ PROTOC_GEN_GO_VERSION := v1.36.12
 PROTOC_GEN_GO_GRPC_VERSION := v1.6.2
 ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
 
-.PHONY: tools gen lint test ui-test web-check compose-check envoy-check check up down e2e e2e-fresh war-test war-chaos
+.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check check up down e2e e2e-fresh war-test war-chaos backup backup-test
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
@@ -28,6 +28,15 @@ lint:
 	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt:"; echo "$$out"; exit 1; fi
 	go vet ./...
 
+# Contract test (spec §12): no proto change may break a client built
+# against main. Run before merging a branch that touches proto/. Until main
+# has protos (the first merge) there is nothing to break.
+BREAKING_AGAINST ?= main
+breaking:
+	@if git ls-tree -r --name-only $(BREAKING_AGAINST) -- proto | grep -q '\.proto$$'; then \
+	  buf breaking --against '.git#ref=$(BREAKING_AGAINST)'; \
+	else echo "breaking: $(BREAKING_AGAINST) has no .proto files yet, nothing to compare"; fi
+
 test:
 	go test -race ./...
 
@@ -37,10 +46,18 @@ ui-test:
 # Dummy env satisfies SvelteKit's build-time validators only; the real values
 # are validated again when the server starts.
 WEB_DUMMY_ENV := WEB_ORIGIN=x API_URL=x LOGTO_ENDPOINT=x LOGTO_APP_ID=x LOGTO_APP_SECRET=x \
-  LOGTO_API_RESOURCE=x LOGTO_COOKIE_ENCRYPTION_KEY=check-only-placeholder-0000000000000
+  LOGTO_API_RESOURCE=x LOGTO_COOKIE_ENCRYPTION_KEY=check-only-placeholder-0000000000000 \
+  TURNSTILE_SITE_KEY=x CENTRIFUGO_PUBLIC_URL=x
 web-check:
 	npm ci
 	cd apps/web && $(WEB_DUMMY_ENV) npm run check && npm test && $(WEB_DUMMY_ENV) npm run build
+
+# Placeholders only satisfy vite.config.ts; a store build bakes real values.
+MOBILE_DUMMY_ENV := VITE_API_URL=http://x VITE_WEB_ORIGIN=http://x VITE_LOGTO_ENDPOINT=http://x \
+  VITE_LOGTO_APP_ID=x VITE_LOGTO_API_RESOURCE=x
+mobile-check:
+	npm ci
+	cd apps/mobile && npm run check && npm test && $(MOBILE_DUMMY_ENV) npm run build
 
 # Uses .env.example so the check never depends on a developer's local .env.
 compose-check:
@@ -54,7 +71,12 @@ envoy-check:
 	  -e LOGTO_INTERNAL_PORT=3001 --entrypoint /etc/envoy/entrypoint.sh \
 	  $(ENVOY_IMAGE) --mode validate
 
-check: lint test ui-test web-check compose-check envoy-check
+PROM_IMAGE := prom/prometheus:v3.7.3
+alerts-check:
+	docker run --rm -v $(CURDIR)/deploy/observability:/rules:ro --entrypoint promtool \
+	  $(PROM_IMAGE) check rules /rules/alerts.yaml
+
+check: lint test ui-test web-check mobile-check compose-check envoy-check alerts-check
 
 up:
 	test -f .env || cp .env.example .env
@@ -98,3 +120,11 @@ war-test:
 war-chaos:
 	WAR_OPEN_IN_SECONDS=$(WAR_OPEN_IN_SECONDS) ./tests/load/chaos.sh \
 	  "$(MAKE) war-test WAR_VUS=$(WAR_VUS) WAR_QUOTA=$(WAR_QUOTA) WAR_OPEN_IN_SECONDS=$(WAR_OPEN_IN_SECONDS) WAR_ALLOW_ERRORS=1"
+
+# One backup now, then the restore test against it (spec §13). Dumps land in
+# the `backups` volume; production runs both on a schedule (deploy/k8s).
+backup:
+	docker compose --profile backup run --rm backup
+
+backup-test: backup
+	docker compose --profile backup run --rm backup /scripts/restore-test.sh

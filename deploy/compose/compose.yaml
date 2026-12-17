@@ -703,6 +703,27 @@ services:
       ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
 
   # End-to-end test, run by `make e2e` (never by `docker compose up`).
+  # PostgreSQL backup and restore test (spec §13): `make backup`,
+  # `make backup-test`. Production schedules the same scripts as a k3s
+  # CronJob (deploy/k8s). Same image as the server so pg_dump matches it.
+  backup:
+    image: postgres:18-alpine
+    profiles: [backup]
+    restart: "no"
+    logging: *logging
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      LOGTO_DB_URL: ${LOGTO_DB_URL:-}
+      BACKUP_DIR: /backups
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      # The local server doubles as the scratch server for the restore test.
+      RESTORE_TEST_URL: postgres://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@${POSTGRES_HOST:?set in .env}:${POSTGRES_PORT:?set in .env}/postgres?sslmode=disable
+    volumes:
+      - ../backup:/scripts:ro
+      - backups:/backups
+    entrypoint: ["/bin/sh"]
+    command: ["/scripts/backup.sh"]
+
   e2e:
     build: { context: ../.., target: e2e }
     image: golan/e2e:dev
@@ -945,6 +966,7 @@ services:
 
 volumes:
   postgres:
+  backups:
   redis:
   kafka:
   nats:
