@@ -48,8 +48,9 @@ func changed(ctx context.Context, tx pgx.Tx, id string) error {
 	var ev ticketv1.TicketChanged
 	var tid, eid, oid uuid.UUID
 	var st string
-	if err := tx.QueryRow(ctx, `SELECT id, event_id, organization_id, tier_name, holder_name, code, status, version
-		FROM tickets WHERE id = $1`, id).Scan(&tid, &eid, &oid, &ev.TierName, &ev.HolderName, &ev.Code, &st, &ev.Version); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT id, event_id, organization_id, tier_name, holder_name, code, status, version, transfer_to_email, event_title
+		FROM tickets WHERE id = $1`, id).Scan(&tid, &eid, &oid, &ev.TierName, &ev.HolderName, &ev.Code, &st, &ev.Version,
+		&ev.TransferToEmail, &ev.EventTitle); err != nil {
 		return err
 	}
 	ev.TicketId, ev.EventId, ev.OrganizationId, ev.Status = tid.String(), eid.String(), oid.String(), statusEnum[st]

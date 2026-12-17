@@ -149,13 +149,14 @@ func (s *Server) onRefunded(ctx context.Context, ev *paymentv1.PaymentRefunded) 
 		}
 	}
 	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		var user string
+		var user, email, buyer, title string
 		var tier, org uuid.UUID
 		var qty int32
 		var total, fee int64
 		var prev string
-		err := tx.QueryRow(ctx, `SELECT status, user_id, tier_id, organization_id, quantity, total, platform_fee FROM orders WHERE id = $1 FOR UPDATE`, id).
-			Scan(&prev, &user, &tier, &org, &qty, &total, &fee)
+		err := tx.QueryRow(ctx, `SELECT status, user_id, tier_id, organization_id, quantity, total, platform_fee, buyer_email, buyer_name, event_title
+			FROM orders WHERE id = $1 FOR UPDATE`, id).
+			Scan(&prev, &user, &tier, &org, &qty, &total, &fee, &email, &buyer, &title)
 		if err != nil || prev == "refunded" {
 			return err
 		}
@@ -169,7 +170,7 @@ func (s *Server) onRefunded(ctx context.Context, ev *paymentv1.PaymentRefunded) 
 			return err
 		}
 		return outbox.Add(ctx, tx, Topic, id.String(), &orderv1.OrderRefunded{OrderId: id.String(), OrganizationId: org.String(),
-			Total: money(total), PlatformFee: money(fee)})
+			Total: money(total), PlatformFee: money(fee), UserId: user, BuyerEmail: email, BuyerName: buyer, EventTitle: title})
 	})
 }
 

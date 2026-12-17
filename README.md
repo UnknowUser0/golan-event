@@ -91,6 +91,18 @@ wiping both rebuilds the index. Embeddings come from any OpenAI-compatible
 endpoint: locally `--profile dev` runs a fake one, `--profile embeddings`
 runs the real model on CPU. Model choice: `docs/adr/0006`.
 
+## Notifications
+
+notification-svc turns order and ticket facts into emails through Novu:
+tickets issued, order refunded, ticket transfer offered. Workflows live in
+`services/notification-svc/internal/notify/workflows/` and are pushed to
+Novu at startup (update, create on 404, then sync to
+`NOVU_SYNC_TARGET_ENVIRONMENT_ID`). Email goes out through the SMTP
+integration built from `SMTP_*`; push uses `FCM_SERVICE_ACCOUNT`. Locally
+`--profile dev` runs `fake-novu`, which only records what would be sent:
+`curl -H "Authorization: ApiKey $NOVU_API_KEY" localhost:3011/fake/triggers`.
+Design: `docs/adr/0010`.
+
 ## Layout
 
 ```

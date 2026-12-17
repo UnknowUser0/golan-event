@@ -21,4 +21,8 @@ message TicketChanged {
   string code = 6;
   TicketStatus status = 7;
   int64 version = 8;
+  // Set while status is TRANSFER_PENDING: notification-svc invites the
+  // recipient by email.
+  string transfer_to_email = 9;
+  string event_title = 10;
 }

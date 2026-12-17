@@ -1,0 +1,22 @@
+{
+  "workflowId": "ticket-transfer",
+  "name": "Kiriman tiket",
+  "description": "Seseorang mengirim tiket ke alamat email ini.",
+  "tags": [
+    "golan",
+    "transactional"
+  ],
+  "preferences": {},
+  "steps": [
+    {
+      "name": "Email",
+      "stepId": "email",
+      "type": "email",
+      "controlValues": {
+        "subject": "{{payload.fromName}} mengirimimu tiket {{payload.eventTitle}}",
+        "editorType": "html",
+        "body": "<div style=\"font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e2433;line-height:1.5;max-width:520px\"><p>Halo,</p><p>{{payload.fromName | escape}} mengirimimu tiket <strong>{{payload.tierName | escape}}</strong> untuk <strong>{{payload.eventTitle | escape}}</strong> ({{payload.when | escape}}).</p><p>Masuk ke Golan Event dengan alamat email ini, lalu terima tiketnya sebelum acara dimulai.</p><p><a href=\"{{payload.acceptUrl}}\" style=\"display:inline-block;background:#1f7a8c;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600\">Terima tiket</a></p><p>Kalau kamu tidak mengenal pengirimnya, abaikan saja email ini. Golan tidak pernah meminta kata sandi atau pembayaran lewat email.</p><p style=\"color:#5b6478;font-size:13px\">Email ini dikirim otomatis oleh Golan Event.</p></div>"
+      }
+    }
+  ]
+}

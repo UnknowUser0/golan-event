@@ -76,6 +76,11 @@ func (e *Env) Duration(key string, def time.Duration) time.Duration {
 	return d
 }
 
+// Invalid records a value that is set but unusable, reported with the rest.
+func (e *Env) Invalid(key, reason string) {
+	e.missing = append(e.missing, key+" ("+reason+")")
+}
+
 func (e *Env) Err() error {
 	if len(e.missing) == 0 {
 		return nil

@@ -32,11 +32,15 @@ type TicketChanged struct {
 	TierName       string                 `protobuf:"bytes,4,opt,name=tier_name,json=tierName,proto3" json:"tier_name,omitempty"`
 	HolderName     string                 `protobuf:"bytes,5,opt,name=holder_name,json=holderName,proto3" json:"holder_name,omitempty"`
 	// Changes on transfer; the gate derives the QR key from it.
-	Code          string       `protobuf:"bytes,6,opt,name=code,proto3" json:"code,omitempty"`
-	Status        TicketStatus `protobuf:"varint,7,opt,name=status,proto3,enum=golan.ticket.v1.TicketStatus" json:"status,omitempty"`
-	Version       int64        `protobuf:"varint,8,opt,name=version,proto3" json:"version,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Code    string       `protobuf:"bytes,6,opt,name=code,proto3" json:"code,omitempty"`
+	Status  TicketStatus `protobuf:"varint,7,opt,name=status,proto3,enum=golan.ticket.v1.TicketStatus" json:"status,omitempty"`
+	Version int64        `protobuf:"varint,8,opt,name=version,proto3" json:"version,omitempty"`
+	// Set while status is TRANSFER_PENDING: notification-svc invites the
+	// recipient by email.
+	TransferToEmail string `protobuf:"bytes,9,opt,name=transfer_to_email,json=transferToEmail,proto3" json:"transfer_to_email,omitempty"`
+	EventTitle      string `protobuf:"bytes,10,opt,name=event_title,json=eventTitle,proto3" json:"event_title,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TicketChanged) Reset() {
@@ -125,11 +129,25 @@ func (x *TicketChanged) GetVersion() int64 {
 	return 0
 }
 
+func (x *TicketChanged) GetTransferToEmail() string {
+	if x != nil {
+		return x.TransferToEmail
+	}
+	return ""
+}
+
+func (x *TicketChanged) GetEventTitle() string {
+	if x != nil {
+		return x.EventTitle
+	}
+	return ""
+}
+
 var File_golan_ticket_v1_events_proto protoreflect.FileDescriptor
 
 const file_golan_ticket_v1_events_proto_rawDesc = "" +
 	"\n" +
-	"\x1cgolan/ticket/v1/events.proto\x12\x0fgolan.ticket.v1\x1a\x1cgolan/ticket/v1/ticket.proto\"\x93\x02\n" +
+	"\x1cgolan/ticket/v1/events.proto\x12\x0fgolan.ticket.v1\x1a\x1cgolan/ticket/v1/ticket.proto\"\xe0\x02\n" +
 	"\rTicketChanged\x12\x1b\n" +
 	"\tticket_id\x18\x01 \x01(\tR\bticketId\x12\x19\n" +
 	"\bevent_id\x18\x02 \x01(\tR\aeventId\x12'\n" +
@@ -139,7 +157,11 @@ const file_golan_ticket_v1_events_proto_rawDesc = "" +
 	"holderName\x12\x12\n" +
 	"\x04code\x18\x06 \x01(\tR\x04code\x125\n" +
 	"\x06status\x18\a \x01(\x0e2\x1d.golan.ticket.v1.TicketStatusR\x06status\x12\x18\n" +
-	"\aversion\x18\b \x01(\x03R\aversionBDZBgithub.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1;ticketv1b\x06proto3"
+	"\aversion\x18\b \x01(\x03R\aversion\x12*\n" +
+	"\x11transfer_to_email\x18\t \x01(\tR\x0ftransferToEmail\x12\x1f\n" +
+	"\vevent_title\x18\n" +
+	" \x01(\tR\n" +
+	"eventTitleBDZBgithub.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1;ticketv1b\x06proto3"
 
 var (
 	file_golan_ticket_v1_events_proto_rawDescOnce sync.Once

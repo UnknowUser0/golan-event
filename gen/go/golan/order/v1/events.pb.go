@@ -187,8 +187,13 @@ type OrderRefunded struct {
 	OrganizationId string                 `protobuf:"bytes,2,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
 	Total          *v1.Money              `protobuf:"bytes,3,opt,name=total,proto3" json:"total,omitempty"`
 	PlatformFee    *v1.Money              `protobuf:"bytes,4,opt,name=platform_fee,json=platformFee,proto3" json:"platform_fee,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// For the buyer's refund email (notification-svc).
+	UserId        string `protobuf:"bytes,5,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	BuyerEmail    string `protobuf:"bytes,6,opt,name=buyer_email,json=buyerEmail,proto3" json:"buyer_email,omitempty"`
+	BuyerName     string `protobuf:"bytes,7,opt,name=buyer_name,json=buyerName,proto3" json:"buyer_name,omitempty"`
+	EventTitle    string `protobuf:"bytes,8,opt,name=event_title,json=eventTitle,proto3" json:"event_title,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OrderRefunded) Reset() {
@@ -249,6 +254,34 @@ func (x *OrderRefunded) GetPlatformFee() *v1.Money {
 	return nil
 }
 
+func (x *OrderRefunded) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *OrderRefunded) GetBuyerEmail() string {
+	if x != nil {
+		return x.BuyerEmail
+	}
+	return ""
+}
+
+func (x *OrderRefunded) GetBuyerName() string {
+	if x != nil {
+		return x.BuyerName
+	}
+	return ""
+}
+
+func (x *OrderRefunded) GetEventTitle() string {
+	if x != nil {
+		return x.EventTitle
+	}
+	return ""
+}
+
 var File_golan_order_v1_events_proto protoreflect.FileDescriptor
 
 const file_golan_order_v1_events_proto_rawDesc = "" +
@@ -273,12 +306,19 @@ const file_golan_order_v1_events_proto_rawDesc = "" +
 	"\fplatform_fee\x18\f \x01(\v2\x16.golan.common.v1.MoneyR\vplatformFee\x12B\n" +
 	"\x0fevent_starts_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\reventStartsAt\x12>\n" +
 	"\revent_ends_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\veventEndsAt\x127\n" +
-	"\tissued_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\"\xbc\x01\n" +
+	"\tissued_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\"\xb6\x02\n" +
 	"\rOrderRefunded\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12,\n" +
 	"\x05total\x18\x03 \x01(\v2\x16.golan.common.v1.MoneyR\x05total\x129\n" +
-	"\fplatform_fee\x18\x04 \x01(\v2\x16.golan.common.v1.MoneyR\vplatformFeeBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/order/v1;orderv1b\x06proto3"
+	"\fplatform_fee\x18\x04 \x01(\v2\x16.golan.common.v1.MoneyR\vplatformFee\x12\x17\n" +
+	"\auser_id\x18\x05 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vbuyer_email\x18\x06 \x01(\tR\n" +
+	"buyerEmail\x12\x1d\n" +
+	"\n" +
+	"buyer_name\x18\a \x01(\tR\tbuyerName\x12\x1f\n" +
+	"\vevent_title\x18\b \x01(\tR\n" +
+	"eventTitleBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/order/v1;orderv1b\x06proto3"
 
 var (
 	file_golan_order_v1_events_proto_rawDescOnce sync.Once

@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package golan.notification.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/notification/v1;notificationv1";
+
+// NATS subject "jobs.notify.send": trigger one Novu workflow for one
+// recipient. notification-svc turns Kafka facts into these jobs and its
+// worker sends them, retrying while Novu is down.
+message SendJob {
+  // Novu workflow id, one of the definitions in the repo.
+  string workflow_id = 1;
+  // Novu subscriber id: the Logto user id, or "email:<address>" for someone
+  // without an account (a ticket transfer recipient).
+  string subscriber_id = 2;
+  string email = 3;
+  string first_name = 4;
+  google.protobuf.Struct payload = 5;
+  // Novu deduplicates on it, so a redelivered job never sends twice.
+  string transaction_id = 6;
+}

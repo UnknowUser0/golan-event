@@ -1,0 +1,22 @@
+{
+  "workflowId": "order-refunded",
+  "name": "Dana dikembalikan",
+  "description": "Pesanan dibatalkan dan dananya dikembalikan.",
+  "tags": [
+    "golan",
+    "transactional"
+  ],
+  "preferences": {},
+  "steps": [
+    {
+      "name": "Email",
+      "stepId": "email",
+      "type": "email",
+      "controlValues": {
+        "subject": "Dana untuk {{payload.eventTitle}} dikembalikan",
+        "editorType": "html",
+        "body": "<div style=\"font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e2433;line-height:1.5;max-width:520px\"><p>Halo {{subscriber.firstName | default: \"kamu\" | escape}},</p><p>Pesananmu untuk <strong>{{payload.eventTitle | escape}}</strong> dibatalkan, jadi tiketnya tidak berlaku lagi. Dana {{payload.total | escape}} kami kembalikan ke metode pembayaran yang kamu pakai.</p><p><a href=\"{{payload.orderUrl}}\" style=\"display:inline-block;background:#1f7a8c;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600\">Lihat pesanan</a></p><p style=\"color:#5b6478;font-size:13px\">Email ini dikirim otomatis oleh Golan Event.</p></div>"
+      }
+    }
+  ]
+}

@@ -579,6 +579,62 @@ services:
       timeout: 3s
       retries: 60
 
+  notification-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: notification-svc } }
+    image: golan/notification-svc:dev
+    # No depends_on for Novu: startup provisioning retries for 3 min, and
+    # the real Novu may be cloud-hosted, not in this compose file.
+    depends_on:
+      kafka: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: notification-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      NOVU_API_URL: ${NOVU_API_URL:?set in .env}
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+      NOVU_SYNC_TARGET_ENVIRONMENT_ID: ${NOVU_SYNC_TARGET_ENVIRONMENT_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Golan Event}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
+
+  # Local stand-in for the Novu API (records triggers, sends nothing).
+  # Same image as notification-svc; refuses APP_ENV=production.
+  fake-novu:
+    <<: *go-service
+    image: golan/notification-svc:dev
+    profiles: [dev]
+    command: ["fake-novu"]
+    pull_policy: never
+    ports: ["127.0.0.1:3011:8080"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+
+  # Catches the real Novu's email locally: inbox at http://127.0.0.1:8025.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    ports: ["127.0.0.1:8025:8025"]
+
   # War-ticket load test, run by `make war-test` (never by `docker compose up`).
   k6:
     image: grafana/k6:1.5.0
@@ -608,6 +664,8 @@ services:
       QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
       CHECKIN_SVC_ADDR: ${CHECKIN_SVC_ADDR:?set in .env}
       SEARCH_SVC_ADDR: ${SEARCH_SVC_ADDR:?set in .env}
+      FAKE_NOVU_URL: http://fake-novu:8080
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
       CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
       CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
       E2E_GATEWAY_URL: http://envoy:8080

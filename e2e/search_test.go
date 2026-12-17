@@ -51,6 +51,16 @@ func TestSearch(t *testing.T) {
 		}
 		return id
 	}
+	// Meilisearch typo tolerance also matches earlier runs' zebra<unix>
+	// words, so only this run's organization counts.
+	mine := func(hits []*searchv1.EventHit) (out []*searchv1.EventHit) {
+		for _, h := range hits {
+			if h.GetOrganizationId() == o.GetOrganization().GetId() {
+				out = append(out, h)
+			}
+		}
+		return out
+	}
 	a := publish("Kelas Fotografi "+word, 72*time.Hour)
 	b := publish("Kelas Fotografi Lanjutan "+word, 96*time.Hour)
 
@@ -59,8 +69,8 @@ func TestSearch(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if len(r.GetHits()) != 2 || r.GetHits()[0].GetId() != a || r.GetHits()[1].GetId() != b {
-			return fmt.Errorf("hits %v", r.GetHits())
+		if h := mine(r.GetHits()); len(h) != 2 || h[0].GetId() != a || h[1].GetId() != b {
+			return fmt.Errorf("hits %v", h)
 		}
 		return nil
 	})
@@ -88,8 +98,8 @@ func TestSearch(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if len(r.GetHits()) != 1 {
-			return fmt.Errorf("%d hits", len(r.GetHits()))
+		if h := mine(r.GetHits()); len(h) != 1 {
+			return fmt.Errorf("%d hits", len(h))
 		}
 		return nil
 	})
