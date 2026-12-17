@@ -1,0 +1,368 @@
+# Public entry points: the SvelteKit web app (SSR + BFF) and the Envoy gateway
+# with its global rate limiter. Ingress (ingress.yaml) sends browsers here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: web
+        image: golan/web
+        ports:
+        - name: http
+          containerPort: 3000
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: WEB_ORIGIN
+        - name: WEB_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: WEB_ORIGIN
+        - name: API_URL
+          value: http://envoy:8080
+        - name: LOGTO_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_ENDPOINT
+        - name: LOGTO_APP_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_APP_ID
+              optional: true
+        - name: LOGTO_APP_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: LOGTO_APP_SECRET
+              optional: true
+        - name: LOGTO_API_RESOURCE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_API_RESOURCE
+        - name: LOGTO_COOKIE_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: LOGTO_COOKIE_ENCRYPTION_KEY
+        - name: TURNSTILE_SITE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: TURNSTILE_SITE_KEY
+        - name: CENTRIFUGO_PUBLIC_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: CENTRIFUGO_PUBLIC_URL
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        livenessProbe:
+          tcpSocket:
+            port: http
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: http
+          periodSeconds: 5
+        startupProbe:
+          tcpSocket:
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - name: http
+    port: 3000
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: envoy
+  labels:
+    app: envoy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: envoy
+  template:
+    metadata:
+      labels:
+        app: envoy
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: envoy
+        image: envoyproxy/envoy:v1.36-latest
+        command:
+        - /etc/envoy/entrypoint.sh
+        ports:
+        - name: http
+          containerPort: 8080
+        - name: admin
+          containerPort: 9901
+        env:
+        - name: WEB_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: WEB_ORIGIN
+        - name: LOGTO_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_ENDPOINT
+        - name: LOGTO_API_RESOURCE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_API_RESOURCE
+        - name: LOGTO_INTERNAL_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_INTERNAL_HOST
+        - name: LOGTO_INTERNAL_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_INTERNAL_PORT
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 200m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: envoy
+          mountPath: /etc/envoy
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: envoy
+        configMap:
+          name: envoy-config
+          defaultMode: 365
+      securityContext:
+        runAsUser: 101
+        runAsGroup: 101
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: envoy
+spec:
+  selector:
+    app: envoy
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ratelimit
+  labels:
+    app: ratelimit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ratelimit
+  template:
+    metadata:
+      labels:
+        app: ratelimit
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: ratelimit
+        image: envoyproxy/ratelimit:1a27121a
+        command:
+        - /bin/ratelimit
+        ports:
+        - name: grpc
+          containerPort: 8081
+        - name: http
+          containerPort: 8080
+        env:
+        - name: USE_STATSD
+          value: 'false'
+        - name: LOG_LEVEL
+          value: info
+        - name: REDIS_SOCKET_TYPE
+          value: tcp
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: REDIS_PORT
+        - name: REDIS_URL
+          value: $(REDIS_HOST):$(REDIS_PORT)
+        - name: REDIS_AUTH
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: REDIS_PASSWORD
+        - name: RUNTIME_ROOT
+          value: /data
+        - name: RUNTIME_SUBDIRECTORY
+          value: ratelimit
+        - name: RUNTIME_WATCH_ROOT
+          value: 'false'
+        - name: GRPC_PORT
+          value: '8081'
+        livenessProbe:
+          httpGet:
+            path: /healthcheck
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /healthcheck
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthcheck
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: rules
+          mountPath: /data/ratelimit/config
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: rules
+        configMap:
+          name: ratelimit-config
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ratelimit
+spec:
+  selector:
+    app: ratelimit
+  ports:
+  - name: grpc
+    port: 8081
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http

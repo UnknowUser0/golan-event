@@ -9,13 +9,17 @@ BUF_VERSION := v1.76.0
 PROTOC_GEN_GO_VERSION := v1.36.12
 PROTOC_GEN_GO_GRPC_VERSION := v1.6.2
 ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
+KUSTOMIZE_VERSION := v5.8.0
+KUBECONFORM_VERSION := v0.7.0
 
-.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check check up down e2e e2e-fresh war-test war-chaos backup backup-test
+.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check check up down e2e e2e-fresh war-test war-chaos backup backup-test
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@$(PROTOC_GEN_GO_VERSION)
 	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@$(PROTOC_GEN_GO_GRPC_VERSION)
+	go install sigs.k8s.io/kustomize/kustomize/v5@$(KUSTOMIZE_VERSION)
+	go install github.com/yannh/kubeconform/cmd/kubeconform@$(KUBECONFORM_VERSION)
 
 # buf.gen.yaml has clean: true, so stale generated files never linger.
 gen:
@@ -76,7 +80,24 @@ alerts-check:
 	docker run --rm -v $(CURDIR)/deploy/observability:/rules:ro --entrypoint promtool \
 	  $(PROM_IMAGE) check rules /rules/alerts.yaml
 
-check: lint test ui-test web-check mobile-check compose-check envoy-check alerts-check
+# Builds the k3s manifests from .env.example in a scratch copy (a real
+# deploy/k8s/*.env is never read), validates them against the Kubernetes
+# schema, and checks that every config/secret key a pod reads exists.
+k8s-check:
+	@command -v kustomize >/dev/null && command -v kubeconform >/dev/null || { echo "run: make tools"; exit 1; }
+	@set -e; tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
+	  mkdir -p "$$tmp/deploy"; cp -r deploy/envoy deploy/centrifugo deploy/backup "$$tmp/deploy/"; \
+	  mkdir "$$tmp/deploy/k8s"; cp deploy/k8s/*.yaml "$$tmp/deploy/k8s/"; \
+	  deploy/k8s/split-env.sh .env.example "$$tmp/deploy/k8s"; \
+	  kustomize build --load-restrictor LoadRestrictionsNone "$$tmp/deploy/k8s" >"$$tmp/all.yaml"; \
+	  kubeconform -strict -summary -kubernetes-version 1.33.0 "$$tmp/all.yaml"; \
+	  for pair in secretKeyRef:secrets configMapKeyRef:config; do \
+	    for k in $$(grep -A2 "$${pair%%:*}:" "$$tmp/all.yaml" | grep -oE 'key: [A-Z0-9_]+' | cut -d' ' -f2 | sort -u); do \
+	      grep -q "^$$k=" "$$tmp/deploy/k8s/$${pair##*:}.env" || { echo "k8s-check: $$k missing from .env.example"; exit 1; }; \
+	    done; \
+	  done; echo "k8s-check: every referenced key exists"
+
+check: lint test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check
 
 up:
 	test -f .env || cp .env.example .env

@@ -1,0 +1,486 @@
+# Stateless dependencies that ship with the platform: Logto (its data lives
+# in Postgres), the one-shot Logto bootstrap Job, Centrifugo, imgproxy and
+# ClamAV. Stateful ones (Postgres, Redis, Kafka, NATS, Meilisearch, Qdrant,
+# S3, Novu) are not here: see README.md.
+# ponytail: ClamAV keeps signatures in an emptyDir, so a restarted pod
+# downloads ~300 MB again — mount a PVC at /var/lib/clamav if that hurts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logto
+  labels:
+    app: logto
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logto
+  template:
+    metadata:
+      labels:
+        app: logto
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: logto
+        image: svhd/logto:1.47.0
+        command:
+        - sh
+        - -c
+        - npm run cli db seed -- --swe && npm start
+        ports:
+        - name: http
+          containerPort: 3001
+        - name: admin
+          containerPort: 3002
+        env:
+        - name: TRUST_PROXY_HEADER
+          value: '1'
+        - name: DB_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: LOGTO_DB_URL
+        - name: ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_ENDPOINT
+        - name: ADMIN_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_ADMIN_ENDPOINT
+        livenessProbe:
+          httpGet:
+            path: /api/status
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/status
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /api/status
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 768Mi
+        securityContext:
+          runAsNonRoot: false
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logto
+spec:
+  selector:
+    app: logto
+  ports:
+  - name: http
+    port: 3001
+    targetPort: http
+  - name: admin
+    port: 3002
+    targetPort: admin
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: logto-bootstrap
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      containers:
+      - name: bootstrap
+        image: golan/user-svc
+        args:
+        - logto-bootstrap
+        env:
+        - name: LOGTO_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_ENDPOINT
+        - name: LOGTO_INTERNAL_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_INTERNAL_HOST
+        - name: LOGTO_INTERNAL_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_INTERNAL_PORT
+        - name: LOGTO_INTERNAL_URL
+          value: http://$(LOGTO_INTERNAL_HOST):$(LOGTO_INTERNAL_PORT)
+        - name: LOGTO_API_RESOURCE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_API_RESOURCE
+        - name: WEB_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: WEB_ORIGIN
+        - name: LOGTO_M2M_APP_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LOGTO_M2M_APP_ID
+              optional: true
+        - name: LOGTO_M2M_APP_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: LOGTO_M2M_APP_SECRET
+              optional: true
+        - name: GOOGLE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: GOOGLE_CLIENT_ID
+              optional: true
+        - name: GOOGLE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: GOOGLE_CLIENT_SECRET
+              optional: true
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: centrifugo
+  labels:
+    app: centrifugo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: centrifugo
+  template:
+    metadata:
+      labels:
+        app: centrifugo
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: centrifugo
+        image: centrifugo/centrifugo:v6.10.6
+        command:
+        - centrifugo
+        - -c
+        - /centrifugo/config.json
+        ports:
+        - name: http
+          containerPort: 8000
+        env:
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: REDIS_PORT
+        - name: CENTRIFUGO_ENGINE_REDIS_ADDRESS
+          value: redis://$(REDIS_HOST):$(REDIS_PORT)/1
+        - name: CENTRIFUGO_ENGINE_REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: REDIS_PASSWORD
+        - name: CENTRIFUGO_HTTP_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_API_KEY
+        - name: CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_TOKEN_HMAC_SECRET
+        - name: CENTRIFUGO_CLIENT_ALLOWED_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: WEB_ORIGIN
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: conf
+          mountPath: /centrifugo
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: conf
+        configMap:
+          name: centrifugo-config
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: centrifugo
+spec:
+  selector:
+    app: centrifugo
+  ports:
+  - name: http
+    port: 8000
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imgproxy
+  labels:
+    app: imgproxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: imgproxy
+  template:
+    metadata:
+      labels:
+        app: imgproxy
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: imgproxy
+        image: darthsim/imgproxy:v4.0.27
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: IMGPROXY_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: IMGPROXY_KEY
+        - name: IMGPROXY_SALT
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: IMGPROXY_SALT
+        - name: IMGPROXY_USE_S3
+          value: 'true'
+        - name: IMGPROXY_S3_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_ENDPOINT
+        - name: IMGPROXY_S3_REGION
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_REGION
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: S3_ACCESS_KEY
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: S3_SECRET_KEY
+        - name: S3_BUCKET_PUBLIC
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_BUCKET_PUBLIC
+        - name: IMGPROXY_ALLOWED_SOURCES
+          value: s3://$(S3_BUCKET_PUBLIC)/
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: imgproxy
+spec:
+  selector:
+    app: imgproxy
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clamav
+  labels:
+    app: clamav
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clamav
+  template:
+    metadata:
+      labels:
+        app: clamav
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: clamav
+        image: clamav/clamav:1.5.5
+        ports:
+        - name: clamd
+          containerPort: 3310
+        livenessProbe:
+          tcpSocket:
+            port: clamd
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: clamd
+          periodSeconds: 5
+        startupProbe:
+          tcpSocket:
+            port: clamd
+          periodSeconds: 5
+          failureThreshold: 120
+        resources:
+          requests:
+            cpu: 200m
+            memory: 1536Mi
+          limits:
+            memory: 3Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: db
+          mountPath: /var/lib/clamav
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: db
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clamav
+spec:
+  selector:
+    app: clamav
+  ports:
+  - name: clamd
+    port: 3310
+    targetPort: clamd

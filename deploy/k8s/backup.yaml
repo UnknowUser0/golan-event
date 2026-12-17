@@ -1,0 +1,82 @@
+# Scheduled PostgreSQL backup and restore test (spec §13), the same scripts
+# as `make backup-test` (deploy/backup). Times are Asia/Jakarta.
+# ponytail: dumps live on this PVC, on the cluster — use a storage class that
+# replicates off the node (or add an S3 upload to backup.sh) before trusting it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: backups }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 20Gi } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: postgres-backup }
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Asia/Jakarta
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext: { runAsUser: 70, runAsGroup: 70, fsGroup: 70, runAsNonRoot: true }
+          containers:
+            - name: backup
+              image: postgres:18-alpine
+              command: ["/bin/sh", "/scripts/backup.sh"]
+              env:
+                - name: DATABASE_URL
+                  valueFrom: { secretKeyRef: { name: golan-secrets, key: DATABASE_URL } }
+                - name: LOGTO_DB_URL
+                  valueFrom: { secretKeyRef: { name: golan-secrets, key: LOGTO_DB_URL, optional: true } }
+                - name: BACKUP_KEEP
+                  valueFrom: { configMapKeyRef: { name: golan-config, key: BACKUP_KEEP, optional: true } }
+                - { name: BACKUP_DIR, value: /backups }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+              volumeMounts:
+                - { name: scripts, mountPath: /scripts, readOnly: true }
+                - { name: backups, mountPath: /backups }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - { name: scripts, configMap: { name: backup-scripts } }
+            - { name: backups, persistentVolumeClaim: { claimName: backups } }
+            - { name: tmp, emptyDir: {} }
+---
+# Weekly proof that the newest dumps restore with every row. RESTORE_TEST_URL
+# should point at a scratch server, not production.
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: postgres-restore-test }
+spec:
+  schedule: "0 4 * * 0"
+  timeZone: Asia/Jakarta
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsUser: 70, runAsGroup: 70, fsGroup: 70, runAsNonRoot: true }
+          containers:
+            - name: restore-test
+              image: postgres:18-alpine
+              command: ["/bin/sh", "/scripts/restore-test.sh"]
+              env:
+                - name: RESTORE_TEST_URL
+                  valueFrom: { secretKeyRef: { name: golan-secrets, key: RESTORE_TEST_URL } }
+                - { name: BACKUP_DIR, value: /backups }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+              volumeMounts:
+                - { name: scripts, mountPath: /scripts, readOnly: true }
+                - { name: backups, mountPath: /backups }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - { name: scripts, configMap: { name: backup-scripts } }
+            - { name: backups, persistentVolumeClaim: { claimName: backups } }
+            - { name: tmp, emptyDir: {} }

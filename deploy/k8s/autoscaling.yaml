@@ -1,0 +1,70 @@
+# The war path scales on CPU: queue-svc admits buyers, inventory-svc holds
+# stock, order-svc runs checkout, Envoy and the web take the first hit.
+# Needs metrics-server (bundled with k3s). Set maxReplicas from the load test
+# (make war-test) on the production nodes, not from a guess.
+# ponytail: CPU-based only — scale on queue depth (KEDA + Redis) if CPU lags
+# the rush.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: queue-svc }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: queue-svc }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: inventory-svc }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: inventory-svc }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: order-svc }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: order-svc }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: envoy }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: envoy }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: web }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+# A node drain never takes the whole war path down at once.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: war-path }
+spec:
+  maxUnavailable: 1
+  selector:
+    matchExpressions:
+      - { key: app, operator: In, values: [queue-svc, inventory-svc, order-svc, envoy, web] }

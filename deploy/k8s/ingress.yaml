@@ -1,0 +1,36 @@
+# Traefik (bundled with k3s) behind Cloudflare. Replace the example hosts
+# with the ones in WEB_ORIGIN, LOGTO_ENDPOINT, CENTRIFUGO_PUBLIC_URL,
+# IMGPROXY_URL and the API URL the apps use; golan-tls holds the certificate
+# (a Cloudflare origin certificate, or one from cert-manager).
+# Envoy is the only way into the services: gRPC ports are never exposed.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: golan
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: golan-tls
+      hosts: [golan.example.com, api.golan.example.com, auth.golan.example.com, rt.golan.example.com, img.golan.example.com]
+  rules:
+    - host: golan.example.com
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { name: http } } } }
+    - host: api.golan.example.com
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: envoy, port: { name: http } } } }
+    # Sign-in only: Logto's admin console (3002) stays internal.
+    - host: auth.golan.example.com
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: logto, port: { name: http } } } }
+    - host: rt.golan.example.com
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: centrifugo, port: { name: http } } } }
+    - host: img.golan.example.com
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: imgproxy, port: { name: http } } } }

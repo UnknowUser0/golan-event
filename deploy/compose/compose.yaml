@@ -716,8 +716,7 @@ services:
       LOGTO_DB_URL: ${LOGTO_DB_URL:-}
       BACKUP_DIR: /backups
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
-      # The local server doubles as the scratch server for the restore test.
-      RESTORE_TEST_URL: postgres://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@${POSTGRES_HOST:?set in .env}:${POSTGRES_PORT:?set in .env}/postgres?sslmode=disable
+      RESTORE_TEST_URL: ${RESTORE_TEST_URL:?set in .env}
     volumes:
       - ../backup:/scripts:ro
       - backups:/backups

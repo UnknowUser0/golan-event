@@ -1,0 +1,2189 @@
+# The Go services, one Deployment + Service each, generated from
+# deploy/compose/compose.yaml so every service reads exactly the variables it
+# reads under Compose: non-secrets from the golan-config ConfigMap, secrets
+# from the golan-secrets Secret (both built by kustomize from split-env.sh's
+# output). A service never sees another service's secrets.
+# Migrations run on start under an advisory lock, so replicas are safe and no
+# migration Job is needed. queue/inventory/order (the war path) start at 2
+# replicas and autoscale (autoscaling.yaml).
+# No CPU limit on purpose: throttling during a war costs more than a noisy
+# neighbour; memory is limited so a leak restarts one pod, not the node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-svc
+  labels:
+    app: user-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-svc
+  template:
+    metadata:
+      labels:
+        app: user-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: user-svc
+        image: golan/user-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: user-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: BOOTSTRAP_SUPERADMIN_EMAIL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: BOOTSTRAP_SUPERADMIN_EMAIL
+              optional: true
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-svc
+spec:
+  selector:
+    app: user-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: organizer-svc
+  labels:
+    app: organizer-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: organizer-svc
+  template:
+    metadata:
+      labels:
+        app: organizer-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: organizer-svc
+        image: golan/organizer-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: organizer-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: PAYOUT_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: PAYOUT_ENCRYPTION_KEY
+        - name: USER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: USER_SVC_ADDR
+        - name: MEDIA_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: MEDIA_SVC_ADDR
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: organizer-svc
+spec:
+  selector:
+    app: organizer-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-svc
+  labels:
+    app: event-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: event-svc
+  template:
+    metadata:
+      labels:
+        app: event-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: event-svc
+        image: golan/event-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: event-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: ORGANIZER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: ORGANIZER_SVC_ADDR
+        - name: USER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: USER_SVC_ADDR
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: event-svc
+spec:
+  selector:
+    app: event-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media-svc
+  labels:
+    app: media-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: media-svc
+  template:
+    metadata:
+      labels:
+        app: media-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: media-svc
+        image: golan/media-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: media-svc
+        - name: S3_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_ENDPOINT
+        - name: S3_PUBLIC_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_PUBLIC_ENDPOINT
+        - name: S3_REGION
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_REGION
+        - name: S3_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: S3_ACCESS_KEY
+        - name: S3_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: S3_SECRET_KEY
+        - name: S3_FORCE_PATH_STYLE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_FORCE_PATH_STYLE
+              optional: true
+        - name: S3_BUCKET_QUARANTINE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_BUCKET_QUARANTINE
+        - name: S3_BUCKET_PUBLIC
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_BUCKET_PUBLIC
+        - name: S3_BUCKET_PRIVATE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: S3_BUCKET_PRIVATE
+        - name: IMGPROXY_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: IMGPROXY_URL
+        - name: IMGPROXY_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: IMGPROXY_KEY
+        - name: IMGPROXY_SALT
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: IMGPROXY_SALT
+        - name: CLAMAV_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: CLAMAV_ADDR
+        - name: NATS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_URL
+        - name: NATS_USER
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_USER
+        - name: NATS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: NATS_PASSWORD
+        - name: USER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: USER_SVC_ADDR
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: media-svc
+spec:
+  selector:
+    app: media-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-svc
+  labels:
+    app: inventory-svc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: inventory-svc
+  template:
+    metadata:
+      labels:
+        app: inventory-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: inventory-svc
+        image: golan/inventory-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: inventory-svc
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: REDIS_URL
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: REDIS_PASSWORD
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-svc
+spec:
+  selector:
+    app: inventory-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-svc
+  labels:
+    app: payment-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-svc
+  template:
+    metadata:
+      labels:
+        app: payment-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: payment-svc
+        image: golan/payment-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: payment-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: NATS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_URL
+        - name: NATS_USER
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_USER
+        - name: NATS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: NATS_PASSWORD
+        - name: MIDTRANS_BASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: MIDTRANS_BASE_URL
+        - name: MIDTRANS_SERVER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: MIDTRANS_SERVER_KEY
+        - name: MIDTRANS_QRIS_ACQUIRER
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: MIDTRANS_QRIS_ACQUIRER
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-svc
+spec:
+  selector:
+    app: payment-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-svc
+  labels:
+    app: order-svc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order-svc
+  template:
+    metadata:
+      labels:
+        app: order-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: order-svc
+        image: golan/order-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: order-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: NATS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_URL
+        - name: NATS_USER
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_USER
+        - name: NATS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: NATS_PASSWORD
+        - name: EVENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EVENT_SVC_ADDR
+        - name: ORGANIZER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: ORGANIZER_SVC_ADDR
+        - name: INVENTORY_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: INVENTORY_SVC_ADDR
+        - name: PAYMENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: PAYMENT_SVC_ADDR
+        - name: USER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: USER_SVC_ADDR
+        - name: ORDER_PAYMENT_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: ORDER_PAYMENT_TTL
+              optional: true
+        - name: ADMISSION_TOKEN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: ADMISSION_TOKEN_KEY
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-svc
+spec:
+  selector:
+    app: order-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-svc
+  labels:
+    app: ticket-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ticket-svc
+  template:
+    metadata:
+      labels:
+        app: ticket-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: ticket-svc
+        image: golan/ticket-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: ticket-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: TICKET_QR_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: TICKET_QR_KEY
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-svc
+spec:
+  selector:
+    app: ticket-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-svc
+  labels:
+    app: ledger-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ledger-svc
+  template:
+    metadata:
+      labels:
+        app: ledger-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: ledger-svc
+        image: golan/ledger-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: ledger-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: ORGANIZER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: ORGANIZER_SVC_ADDR
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger-svc
+spec:
+  selector:
+    app: ledger-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payout-svc
+  labels:
+    app: payout-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payout-svc
+  template:
+    metadata:
+      labels:
+        app: payout-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: payout-svc
+        image: golan/payout-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: payout-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: ORGANIZER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: ORGANIZER_SVC_ADDR
+        - name: USER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: USER_SVC_ADDR
+        - name: LEDGER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: LEDGER_SVC_ADDR
+        - name: EVENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EVENT_SVC_ADDR
+        - name: MIDTRANS_PAYOUT_BASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: MIDTRANS_PAYOUT_BASE_URL
+        - name: MIDTRANS_PAYOUT_CREATOR_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: MIDTRANS_PAYOUT_CREATOR_KEY
+        - name: MIDTRANS_PAYOUT_APPROVER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: MIDTRANS_PAYOUT_APPROVER_KEY
+        - name: MIDTRANS_PAYOUT_NOTIFICATION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: MIDTRANS_PAYOUT_NOTIFICATION_KEY
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payout-svc
+spec:
+  selector:
+    app: payout-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: queue-svc
+  labels:
+    app: queue-svc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: queue-svc
+  template:
+    metadata:
+      labels:
+        app: queue-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: queue-svc
+        image: golan/queue-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: queue-svc
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: REDIS_URL
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: REDIS_PASSWORD
+        - name: EVENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EVENT_SVC_ADDR
+        - name: ADMISSION_TOKEN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: ADMISSION_TOKEN_KEY
+        - name: CENTRIFUGO_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: CENTRIFUGO_URL
+        - name: CENTRIFUGO_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_API_KEY
+        - name: CENTRIFUGO_TOKEN_HMAC_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_TOKEN_HMAC_SECRET
+        - name: TURNSTILE_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: TURNSTILE_SECRET_KEY
+        - name: QUEUE_ADMIT_PER_SECOND
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: QUEUE_ADMIT_PER_SECOND
+              optional: true
+        - name: QUEUE_ADMISSION_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: QUEUE_ADMISSION_TTL
+              optional: true
+        - name: QUEUE_OPENS_BEFORE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: QUEUE_OPENS_BEFORE
+              optional: true
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: queue-svc
+spec:
+  selector:
+    app: queue-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkin-svc
+  labels:
+    app: checkin-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkin-svc
+  template:
+    metadata:
+      labels:
+        app: checkin-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: checkin-svc
+        image: golan/checkin-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: DATABASE_URL
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: checkin-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: EVENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EVENT_SVC_ADDR
+        - name: ORGANIZER_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: ORGANIZER_SVC_ADDR
+        - name: TICKET_QR_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: TICKET_QR_KEY
+        - name: CENTRIFUGO_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: CENTRIFUGO_URL
+        - name: CENTRIFUGO_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_API_KEY
+        - name: CENTRIFUGO_TOKEN_HMAC_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_TOKEN_HMAC_SECRET
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkin-svc
+spec:
+  selector:
+    app: checkin-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-svc
+  labels:
+    app: search-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: search-svc
+  template:
+    metadata:
+      labels:
+        app: search-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: search-svc
+        image: golan/search-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: search-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: EVENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EVENT_SVC_ADDR
+        - name: MEILI_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: MEILI_URL
+        - name: MEILI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: MEILI_API_KEY
+        - name: QDRANT_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: QDRANT_URL
+        - name: QDRANT_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: QDRANT_API_KEY
+        - name: EMBEDDING_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EMBEDDING_URL
+        - name: EMBEDDING_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: EMBEDDING_API_KEY
+        - name: EMBEDDING_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EMBEDDING_MODEL
+        - name: EMBEDDING_DIMENSIONS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EMBEDDING_DIMENSIONS
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-svc
+spec:
+  selector:
+    app: search-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-svc
+  labels:
+    app: notification-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-svc
+  template:
+    metadata:
+      labels:
+        app: notification-svc
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: notification-svc
+        image: golan/notification-svc
+        ports:
+        - name: grpc
+          containerPort: 9000
+        - name: http
+          containerPort: 8080
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APP_ENV
+              optional: true
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+              optional: true
+        - name: SENTRY_DSN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SENTRY_DSN
+              optional: true
+        - name: OTEL_SERVICE_NAME
+          value: notification-svc
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: KAFKA_SASL_USERNAME
+              optional: true
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: KAFKA_SASL_PASSWORD
+              optional: true
+        - name: NATS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_URL
+        - name: NATS_USER
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NATS_USER
+        - name: NATS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: NATS_PASSWORD
+        - name: EVENT_SVC_ADDR
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: EVENT_SVC_ADDR
+        - name: WEB_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: WEB_ORIGIN
+        - name: NOVU_API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NOVU_API_URL
+        - name: NOVU_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: NOVU_API_KEY
+        - name: NOVU_SYNC_TARGET_ENVIRONMENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: NOVU_SYNC_TARGET_ENVIRONMENT_ID
+              optional: true
+        - name: SMTP_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SMTP_HOST
+              optional: true
+        - name: SMTP_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SMTP_PORT
+              optional: true
+        - name: SMTP_SECURE
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SMTP_SECURE
+              optional: true
+        - name: SMTP_USER
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SMTP_USER
+              optional: true
+        - name: SMTP_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: SMTP_PASSWORD
+              optional: true
+        - name: SMTP_FROM
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SMTP_FROM
+              optional: true
+        - name: SMTP_SENDER_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: SMTP_SENDER_NAME
+              optional: true
+        - name: FCM_SERVICE_ACCOUNT
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: FCM_SERVICE_ACCOUNT
+              optional: true
+        - name: APNS_KEY_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APNS_KEY_ID
+              optional: true
+        - name: APNS_TEAM_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APNS_TEAM_ID
+              optional: true
+        - name: APNS_BUNDLE_ID
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APNS_BUNDLE_ID
+              optional: true
+        - name: APNS_PRIVATE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: APNS_PRIVATE_KEY
+              optional: true
+        - name: APNS_PRODUCTION
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: APNS_PRODUCTION
+              optional: true
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-svc
+spec:
+  selector:
+    app: notification-svc
+  ports:
+  - name: grpc
+    port: 9000
+    targetPort: grpc
+  - name: http
+    port: 8080
+    targetPort: http

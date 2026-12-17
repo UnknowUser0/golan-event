@@ -1,0 +1,54 @@
+# Production on k3s (spec §13). Build and apply from the repo root:
+#   deploy/k8s/split-env.sh .env.production
+#   kustomize build --load-restrictor LoadRestrictionsNone deploy/k8s | kubectl apply --server-side -f -
+# The config files live next to Compose's, outside this folder, hence the
+# load restrictor. Server-side apply because envoy-config carries the 220 KB
+# proto descriptor, too big for client-side apply's last-applied annotation.
+# See README.md for images, hosts and dependencies.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: golan
+resources:
+  - namespace.yaml
+  - services.yaml
+  - gateway.yaml
+  - platform.yaml
+  - autoscaling.yaml
+  - backup.yaml
+  - ingress.yaml
+
+# Written by split-env.sh, gitignored. The hash suffix kustomize adds to
+# their names rolls every pod that reads them when a value changes.
+configMapGenerator:
+  - name: golan-config
+    envs: [config.env]
+  - name: envoy-config
+    files: [../envoy/entrypoint.sh, ../envoy/envoy.tmpl.yaml, ../envoy/descriptor.pb]
+  - name: ratelimit-config
+    files: [../envoy/ratelimit/config.yaml]
+  - name: centrifugo-config
+    files: [../centrifugo/config.json]
+  - name: backup-scripts
+    files: [../backup/backup.sh, ../backup/restore-test.sh, ../backup/counts.sql]
+secretGenerator:
+  - name: golan-secrets
+    envs: [secrets.env]
+
+# Point these at your registry and the tag you built (the Dockerfiles at the
+# repo root and apps/web): `kustomize edit set image golan/web=ghcr.io/you/golan-web:1.0.0`.
+images:
+  - { name: golan/user-svc, newTag: CHANGE-ME }
+  - { name: golan/organizer-svc, newTag: CHANGE-ME }
+  - { name: golan/event-svc, newTag: CHANGE-ME }
+  - { name: golan/media-svc, newTag: CHANGE-ME }
+  - { name: golan/inventory-svc, newTag: CHANGE-ME }
+  - { name: golan/payment-svc, newTag: CHANGE-ME }
+  - { name: golan/order-svc, newTag: CHANGE-ME }
+  - { name: golan/ticket-svc, newTag: CHANGE-ME }
+  - { name: golan/ledger-svc, newTag: CHANGE-ME }
+  - { name: golan/payout-svc, newTag: CHANGE-ME }
+  - { name: golan/queue-svc, newTag: CHANGE-ME }
+  - { name: golan/checkin-svc, newTag: CHANGE-ME }
+  - { name: golan/search-svc, newTag: CHANGE-ME }
+  - { name: golan/notification-svc, newTag: CHANGE-ME }
+  - { name: golan/web, newTag: CHANGE-ME }
