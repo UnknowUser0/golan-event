@@ -25,6 +25,7 @@ import (
 const name, schema = "event-svc", "event_svc"
 
 func main() {
+	svc.Healthcheck(os.Args[1:])
 	if err := run(context.Background(), os.Args[1:]); err != nil {
 		slog.Error(name+" failed", "err", err)
 		os.Exit(1)

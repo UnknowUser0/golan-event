@@ -20,6 +20,7 @@ tools:
 # buf.gen.yaml has clean: true, so stale generated files never linger.
 gen:
 	buf generate
+	buf build -o deploy/envoy/descriptor.pb
 
 lint:
 	buf lint

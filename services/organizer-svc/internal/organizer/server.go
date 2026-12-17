@@ -505,4 +505,3 @@ func (s *Server) CheckMembership(ctx context.Context, r *orgv1.CheckMembershipRe
 	ok := len(r.GetRoles()) == 0 || slices.Contains(r.GetRoles(), ro)
 	return &orgv1.CheckMembershipResponse{Member: ok, Role: ro}, nil
 }
-
