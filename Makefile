@@ -12,7 +12,7 @@ ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
 KUSTOMIZE_VERSION := v5.8.0
 KUBECONFORM_VERSION := v0.7.0
 
-.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check check up down e2e web-e2e e2e-fresh war-test war-chaos backup backup-test
+.PHONY: tools gen lint breaking test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check env-doc-check check up down e2e web-e2e e2e-fresh war-test war-chaos backup backup-test
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
@@ -97,7 +97,12 @@ k8s-check:
 	    done; \
 	  done; echo "k8s-check: every referenced key exists"
 
-check: lint test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check
+# Every variable in .env.example is named in the README table (spec §15).
+env-doc-check:
+	@missing=$$(grep -oE '^[A-Z0-9_]+=' .env.example | tr -d = | while read -r v; do grep -q "\`$$v\`" README.md || echo "$$v"; done); \
+	  if [ -n "$$missing" ]; then echo "env-doc-check: not in README.md: $$missing"; exit 1; fi; echo "env-doc-check: OK"
+
+check: lint test ui-test web-check mobile-check compose-check envoy-check alerts-check k8s-check env-doc-check
 
 up:
 	test -f .env || cp .env.example .env

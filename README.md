@@ -8,20 +8,47 @@ tickets; the platform takes a fee per paid ticket. Payments: Midtrans QRIS.
 
 ```bash
 cp .env.example .env
-docker compose up -d --wait      # profile "core" by default
-make tools && make check          # lint, tests, design tokens, compose, envoy
+docker compose up -d --wait      # COMPOSE_PROFILES=core,dev by default
+make tools && make check          # every lint, test and config check, see below
 ```
 
 `COMPOSE_PROFILES` in `.env` picks containers: `core` (Postgres, Redis, Kafka,
 NATS, S3, Logto, Centrifugo, Meilisearch, Qdrant, observability, Envoy) or
 `full` (adds imgproxy, ClamAV, Novu). Single profiles are named after
 their dependency. To use a managed service instead, drop its profile and point
-its URL in `.env` at the provider.
+its URL in `.env` at the provider. There is no "cloud mode" switch: services
+only ever see a URL.
 
 Local ports (127.0.0.1 only): Envoy 8080 · Logto 3001 / admin 3002 ·
 Grafana 3300 · Centrifugo 8000 · Postgres 5432 · Redis 6379 · Kafka 29092 ·
 NATS 4222 · S3 8333 · Meilisearch 7700 · Qdrant 6333 · imgproxy 8088 ·
 Novu API 3010 / dashboard 4000.
+
+## Architecture
+
+```
+browser / mobile app
+   │  HTTPS (Cloudflare in front in production)
+   ├── web (SvelteKit SSR + BFF) ──┐
+   └── Envoy gateway ◄─────────────┘  gRPC-Web + JSON, Logto JWT check,
+         │                             per-user and per-IP rate limits
+         ▼  gRPC
+   14 Go services, each owning one Postgres schema:
+   user · organizer · event · media · inventory · payment · order · ticket
+   ledger · queue · checkin · search · notification · payout
+         │
+         ├── Kafka: domain events through a transactional outbox
+         ├── NATS JetStream: jobs (virus scan, payment cancel/refund, sends)
+         ├── Redis: seat counters (Lua), waiting room, rate limits
+         └── Centrifugo: live queue position and gate attendance
+```
+
+War-ticket safety rests on three layers: the waiting room admits buyers at
+`QUEUE_ADMIT_PER_SECOND` with signed admission tokens, inventory reserves
+seats atomically in Redis and again under a Postgres constraint, and order
+holds the saga (reserve, pay by QRIS, issue, or release on timeout) so a
+crash at any step never sells a seat twice. The why behind each choice is in
+`docs/adr/` (0001 architecture, 0002 Kafka vs NATS, 0008 waiting room).
 
 ## Signing in locally (Logto + Google)
 
@@ -135,6 +162,93 @@ money action lands in `audit.events` and on `/admin/audit`. Locally
 `--profile dev` runs `fake-iris` on `127.0.0.1:8091`. Design:
 `docs/adr/0011`.
 
+## Environment variables
+
+One file, `.env`, configures the whole stack; Compose passes it to every
+container and the k3s manifests read the same names (spec §8). Every variable
+below is in `.env.example` with a comment on what it does and how to fill it.
+Values marked `dev-only` are placeholders so a fresh clone boots: services
+refuse them when `APP_ENV=production`, and no secret has a silent default.
+`make env-doc-check` fails if a variable is missing from this table.
+
+| Group | Variables | What for |
+|---|---|---|
+| App | `APP_ENV`, `WEB_ORIGIN` | `production` turns on the dev-only value check; public web URL for CORS and OAuth redirects. |
+| Compose | `COMPOSE_PROJECT_NAME`, `COMPOSE_PROFILES` | Which containers run locally (see Quick start). |
+| PostgreSQL | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`, `DATABASE_URL` | One database, one schema per service. |
+| Redis | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_URL` | Seat counters, waiting room, rate limits. |
+| Kafka | `KAFKA_BROKERS`, `KAFKA_SASL_USERNAME`, `KAFKA_SASL_PASSWORD` | Domain events. SASL only for a managed cluster. |
+| NATS | `NATS_URL`, `NATS_USER`, `NATS_PASSWORD` | Jobs (virus scan, payment cancel and refund, notification sends). |
+| Object storage | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_FORCE_PATH_STYLE`, `S3_BUCKET_QUARANTINE`, `S3_BUCKET_PUBLIC`, `S3_BUCKET_PRIVATE`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET_NOVU` | Any S3-compatible store. Uploads land in quarantine until ClamAV clears them; KYC documents stay private. |
+| Logto (sign-in) | `LOGTO_ENDPOINT`, `LOGTO_ADMIN_ENDPOINT`, `LOGTO_DB_URL`, `LOGTO_INTERNAL_HOST`, `LOGTO_INTERNAL_PORT`, `LOGTO_API_RESOURCE`, `LOGTO_APP_ID`, `LOGTO_MOBILE_APP_ID`, `LOGTO_APP_SECRET`, `LOGTO_COOKIE_ENCRYPTION_KEY`, `LOGTO_M2M_APP_ID`, `LOGTO_M2M_APP_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BOOTSTRAP_SUPERADMIN_EMAIL` | Google-only sign-in. App ids and secrets come from `logto-bootstrap`. |
+| Web | `API_URL` | The Envoy gateway as the SvelteKit server sees it. |
+| Service addresses | `USER_SVC_ADDR`, `ORGANIZER_SVC_ADDR`, `EVENT_SVC_ADDR`, `MEDIA_SVC_ADDR`, `INVENTORY_SVC_ADDR`, `PAYMENT_SVC_ADDR`, `ORDER_SVC_ADDR`, `TICKET_SVC_ADDR`, `LEDGER_SVC_ADDR`, `QUEUE_SVC_ADDR`, `CHECKIN_SVC_ADDR`, `SEARCH_SVC_ADDR`, `PAYOUT_SVC_ADDR` | gRPC `host:port` for calls between services. |
+| Payout keys | `PAYOUT_ENCRYPTION_KEY` | Seals organizer bank account numbers. Losing it makes them unreadable: back it up. |
+| Centrifugo | `CENTRIFUGO_URL`, `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET`, `CENTRIFUGO_PUBLIC_URL` | Live updates; the public URL is what browsers connect to. |
+| Search | `MEILI_URL`, `MEILI_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` | Keyword search and similar-event vectors. |
+| Embeddings | `EMBEDDING_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | Any OpenAI-compatible embeddings API (ADR 0006). |
+| Images and uploads | `IMGPROXY_URL`, `IMGPROXY_KEY`, `IMGPROXY_SALT`, `CLAMAV_ADDR` | Signed resized images; virus scan of uploads. |
+| Novu | `NOVU_API_URL`, `NOVU_API_KEY`, `NOVU_JWT_SECRET`, `NOVU_STORE_ENCRYPTION_KEY`, `NOVU_MONGO_USER`, `NOVU_MONGO_PASSWORD`, `NOVU_SYNC_TARGET_ENVIRONMENT_ID` | Notification workflows (ADR 0010). |
+| Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SENDER_NAME` | The email provider notification-svc sets up in Novu. |
+| Push | `FCM_SERVICE_ACCOUNT`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID`, `APNS_PRIVATE_KEY`, `APNS_PRODUCTION` | Android and iOS push. Empty means off. APNs field names are TODO verifikasi. |
+| Observability | `OTEL_EXPORTER_OTLP_ENDPOINT`, `SENTRY_DSN` | Traces, metrics and logs; Sentry is optional. |
+| Backup | `BACKUP_KEEP`, `RESTORE_TEST_URL` | Dumps kept, and where the restore test may create a scratch database. |
+| Midtrans QRIS | `MIDTRANS_BASE_URL`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_QRIS_ACQUIRER`, `MIDTRANS_WEBHOOK_URL` | Ticket payments. Fees are TODO verifikasi with Midtrans, never hardcoded. |
+| Midtrans Iris | `MIDTRANS_PAYOUT_BASE_URL`, `MIDTRANS_PAYOUT_CREATOR_KEY`, `MIDTRANS_PAYOUT_APPROVER_KEY`, `MIDTRANS_PAYOUT_NOTIFICATION_KEY`, `MIDTRANS_PAYOUT_NOTIFICATION_URL` | Organizer payouts, with separate create and approve keys. |
+| Orders | `ORDER_PAYMENT_TTL`, `ADMISSION_TOKEN_KEY`, `TICKET_QR_KEY` | How long a QRIS stays payable; waiting-room token key; rotating QR key. The platform fee is set on `/admin/biaya-platform`, not here. |
+| Waiting room | `QUEUE_ADMIT_PER_SECOND`, `QUEUE_ADMISSION_TTL`, `QUEUE_OPENS_BEFORE` | Admission rate (set from the war test), time to order, when the room opens. |
+| Cloudflare | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot check on joining the waiting room. |
+
+The mobile app has its own `apps/mobile/.env.example` (`VITE_*`, build time).
+
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `make check` | buf lint, Go tests with `-race`, UI, web and mobile checks and unit tests, Compose, Envoy, alert rules, k8s manifests, env docs |
+| `make breaking` | `buf breaking` against `main` (skipped while `main` has no protos) |
+| `make e2e` | Go end-to-end suite on the running stack: sign-in, organizer KYC, event, payment, ticket, check-in, waiting room, admin |
+| `make web-e2e` | Playwright in the browser, desktop and phone: search, event page, sign-in gates. Needs the web app on `E2E_WEB_URL` (default `http://localhost:3000`) and the data `make e2e` leaves |
+| `make e2e-fresh` | `e2e` twice from empty volumes. Destroys local data |
+| `make war-test`, `make war-chaos` | k6 war tests, see below |
+
+Google sign-in can't be scripted, so the browser tests stop at the Google
+button; paying, the ticket QR and gate check-in are covered by the Go suite
+against the same services.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on manual
+dispatch only, so nothing spends Actions minutes on its own.
+
+## Errors, alerts and backups
+
+Sentry is optional: set `SENTRY_DSN` (and `VITE_SENTRY_DSN` for the mobile
+app). Go services report Error-level logs and Internal or Unknown RPC
+failures; the web app reports server and browser errors. Personal data is
+not sent (no user info, cookies, headers, bodies or query strings).
+
+Alert rules for Prometheus are in `deploy/observability/alerts.yaml`: RPC
+error rate above 2%, checkout p99 above 2 s, and any payment reconciliation
+mismatch. `make alerts-check` validates them. Details:
+`deploy/observability/README.md`.
+
+`make backup` dumps the golan and logto databases with per-table row counts;
+`make backup-test` restores the latest dump into a scratch database and
+fails if any count differs. On k3s the same scripts run as CronJobs.
+
+## Deploy (k3s)
+
+Production runs on k3s from `deploy/k8s`: the Go services, web, Envoy,
+Logto, Centrifugo, imgproxy and ClamAV, with autoscaling on the war path and
+backup CronJobs. Stateful dependencies (Postgres, Redis, Kafka, NATS,
+Meilisearch, Qdrant, S3, Novu) come from managed services or operators.
+
+```sh
+deploy/k8s/split-env.sh .env.production
+kustomize build --load-restrictor LoadRestrictionsNone deploy/k8s | kubectl apply --server-side -f -
+```
+
+Image tags, hosts, TLS and the first-run steps are in `deploy/k8s/README.md`.
+
 ## Layout
 
 ```
@@ -154,6 +268,6 @@ docs/adr/         architecture decisions
   placeholders only; services refuse them when `APP_ENV=production`.
 - Services touch only their own schema; cross-service changes go through the
   transactional outbox (Kafka events) or NATS jobs, never both for one type.
-- Run `make check` before pushing; CI runs the same targets.
+- Run `make check` before pushing; CI runs the same targets when started by hand.
 
 See `docs/adr/` for why things are the way they are.
