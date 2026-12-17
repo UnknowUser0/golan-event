@@ -247,6 +247,11 @@ services:
       organizer-svc: { condition: service_started, required: false }
       event-svc: { condition: service_started, required: false }
       media-svc: { condition: service_started, required: false }
+      inventory-svc: { condition: service_started, required: false }
+      payment-svc: { condition: service_started, required: false }
+      order-svc: { condition: service_started, required: false }
+      ticket-svc: { condition: service_started, required: false }
+      ledger-svc: { condition: service_started, required: false }
     entrypoint: ["/etc/envoy/entrypoint.sh"]
     environment:
       WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
@@ -354,6 +359,134 @@ services:
       NATS_USER: ${NATS_USER:?set in .env}
       NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
       USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+
+  inventory-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: inventory-svc } }
+    image: golan/inventory-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      redis: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: inventory-svc
+      REDIS_URL: ${REDIS_URL:?set in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+
+  payment-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: payment-svc } }
+    image: golan/payment-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: payment-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      MIDTRANS_BASE_URL: ${MIDTRANS_BASE_URL:?set in .env}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?set in .env}
+      MIDTRANS_QRIS_ACQUIRER: ${MIDTRANS_QRIS_ACQUIRER:?set in .env}
+
+  # Local Midtrans simulator: same API shape, signed notifications, plus
+  # /_sim/pay/<order_id> to "scan" a QR. Refuses APP_ENV=production.
+  fake-midtrans:
+    <<: *go-service
+    image: golan/payment-svc:dev
+    profiles: [dev]
+    command: ["fake-midtrans"]
+    pull_policy: never  # same image as payment-svc, built locally
+    depends_on:
+      payment-svc: { condition: service_started, required: false }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?set in .env}
+      MIDTRANS_WEBHOOK_URL: ${MIDTRANS_WEBHOOK_URL:?set in .env}
+    ports: ["127.0.0.1:8090:8080"]
+
+  order-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: order-svc } }
+    image: golan/order-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+      inventory-svc: { condition: service_healthy }
+      payment-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: order-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      INVENTORY_SVC_ADDR: ${INVENTORY_SVC_ADDR:?set in .env}
+      PAYMENT_SVC_ADDR: ${PAYMENT_SVC_ADDR:?set in .env}
+      PLATFORM_FEE_BPS: ${PLATFORM_FEE_BPS:?set in .env}
+      PLATFORM_FEE_FLAT_IDR: ${PLATFORM_FEE_FLAT_IDR:?set in .env}
+      ORDER_PAYMENT_TTL: ${ORDER_PAYMENT_TTL:-10m}
+      ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+
+  ticket-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: ticket-svc } }
+    image: golan/ticket-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: ticket-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+
+  ledger-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: ledger-svc } }
+    image: golan/ledger-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      organizer-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: ledger-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+
+  # End-to-end test, run by `make e2e` (never by `docker compose up`).
+  e2e:
+    build: { context: ../.., target: e2e }
+    image: golan/e2e:dev
+    profiles: [e2e]
+    restart: "no"
+    environment:
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MEDIA_SVC_ADDR: ${MEDIA_SVC_ADDR:?set in .env}
+      ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
+      TICKET_SVC_ADDR: ${TICKET_SVC_ADDR:?set in .env}
+      LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      E2E_GATEWAY_URL: http://envoy:8080
+      E2E_FAKE_MIDTRANS_URL: http://fake-midtrans:8080
+      # Presigned S3 URLs name the host the browser uses; dial the container.
+      E2E_S3_INTERNAL_HOST: s3:8333
 
   # SvelteKit SSR + BFF. For day-to-day work run `npm run dev -w apps/web` on
   # the host instead (WEB_ORIGIN=http://localhost:5173). In a container the

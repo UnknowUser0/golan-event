@@ -10,7 +10,7 @@ PROTOC_GEN_GO_VERSION := v1.36.12
 PROTOC_GEN_GO_GRPC_VERSION := v1.6.2
 ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
 
-.PHONY: tools gen lint test ui-test web-check compose-check envoy-check check up down
+.PHONY: tools gen lint test ui-test web-check compose-check envoy-check check up down e2e e2e-fresh
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
@@ -61,3 +61,22 @@ up:
 
 down:
 	docker compose down
+
+# End-to-end flow on the running stack (spec §8a). Google sign-in can't be
+# scripted, so TestSignIn stands in for the first login, then the admin is
+# granted exactly as an operator would, then the full flow runs.
+E2E_ADMIN_EMAIL := admin@e2e.golan.test
+e2e:
+	docker compose --profile e2e build e2e
+	docker compose --profile e2e run --rm e2e -test.run TestSignIn
+	docker compose exec -T user-svc /app grant-superadmin --email $(E2E_ADMIN_EMAIL)
+	docker compose --profile e2e run --rm e2e -test.run TestFlow
+
+# The required test: from empty volumes, twice. DESTROYS local data.
+e2e-fresh:
+	@for i in 1 2; do \
+	  echo "== fresh run $$i"; \
+	  docker compose down -v --remove-orphans && \
+	  docker compose up -d --build --wait && \
+	  $(MAKE) e2e || exit 1; \
+	done

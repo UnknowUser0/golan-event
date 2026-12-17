@@ -3,7 +3,7 @@
 #   1. header_mutation drops any client-sent x-jwt-payload, so the only way
 #      to get that header is a token verified below.
 #   2. CORS answers preflight before auth.
-#   3. RBAC allows only /api/* and /healthz, and never raw gRPC: internal
+#   3. RBAC allows only /api/*, /healthz and the Midtrans webhook, and never raw gRPC: internal
 #      methods (no google.api.http rule) are unreachable from outside.
 #   4. Local limit sheds load cheaply before the global limit pays a Redis
 #      round trip.
@@ -64,6 +64,20 @@ static_resources:
                             envoy.filters.http.grpc_json_transcoder:
                               "@type": type.googleapis.com/envoy.config.route.v3.FilterConfig
                               disabled: true
+                        # Midtrans payment notifications: plain HTTP to
+                        # payment-svc, no JWT (Midtrans can't send one). The
+                        # signature is checked and then the status API is
+                        # asked, so a forged body can't mark anything paid.
+                        # No per-IP limit: Midtrans posts from a few IPs.
+                        - match: { path: "/webhooks/midtrans" }
+                          route: { cluster: payment-http, timeout: 15s }
+                          typed_per_filter_config:
+                            envoy.filters.http.ratelimit:
+                              "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute
+                              vh_rate_limits: IGNORE
+                            envoy.filters.http.grpc_json_transcoder:
+                              "@type": type.googleapis.com/envoy.config.route.v3.FilterConfig
+                              disabled: true
                         # After transcoding: one prefix per gRPC service.
                         # Retries only on failures where the request never
                         # ran (connect/refused/UNAVAILABLE), so writes are
@@ -77,6 +91,14 @@ static_resources:
                           route: { cluster: event-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
                         - match: { prefix: "/golan.media.v1.MediaService/" }
                           route: { cluster: media-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
+                        - match: { prefix: "/golan.inventory.v1.InventoryService/" }
+                          route: { cluster: inventory-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
+                        - match: { prefix: "/golan.order.v1.OrderService/" }
+                          route: { cluster: order-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
+                        - match: { prefix: "/golan.ticket.v1.TicketService/" }
+                          route: { cluster: ticket-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
+                        - match: { prefix: "/golan.ledger.v1.LedgerService/" }
+                          route: { cluster: ledger-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
                         # GENERATED-ROUTES-END
                         # Before transcoding, /api/* needs a route with a
                         # cluster so CORS and rate limits apply (both skip
@@ -118,6 +140,7 @@ static_resources:
                                           rules:
                                             - url_path: { path: { prefix: "/api/" } }
                                             - url_path: { path: { exact: "/healthz" } }
+                                            - url_path: { path: { exact: "/webhooks/midtrans" } }
                             principals: [{ any: true }]
                   - name: envoy.filters.http.local_ratelimit
                     typed_config:
@@ -191,6 +214,10 @@ static_resources:
                         - golan.organizer.v1.OrganizerService
                         - golan.event.v1.EventService
                         - golan.media.v1.MediaService
+                        - golan.inventory.v1.InventoryService
+                        - golan.order.v1.OrderService
+                        - golan.ticket.v1.TicketService
+                        - golan.ledger.v1.LedgerService
                       convert_grpc_status: true
                       case_insensitive_enum_parsing: true
                       print_options:
@@ -266,6 +293,76 @@ static_resources:
       load_assignment:
         cluster_name: media-svc
         endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: media-svc, port_value: 9000 } } } }] }]
+    - name: inventory-svc
+      type: STRICT_DNS
+      connect_timeout: 1s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      circuit_breakers:
+        thresholds:
+          - { max_connections: 2048, max_pending_requests: 1024, max_requests: 4096, max_retries: 64 }
+      outlier_detection: { consecutive_5xx: 5, consecutive_gateway_failure: 5, interval: 5s, base_ejection_time: 15s, max_ejection_percent: 50 }
+      load_assignment:
+        cluster_name: inventory-svc
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: inventory-svc, port_value: 9000 } } } }] }]
+    - name: order-svc
+      type: STRICT_DNS
+      connect_timeout: 1s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      circuit_breakers:
+        thresholds:
+          - { max_connections: 2048, max_pending_requests: 1024, max_requests: 4096, max_retries: 64 }
+      outlier_detection: { consecutive_5xx: 5, consecutive_gateway_failure: 5, interval: 5s, base_ejection_time: 15s, max_ejection_percent: 50 }
+      load_assignment:
+        cluster_name: order-svc
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: order-svc, port_value: 9000 } } } }] }]
+    - name: ticket-svc
+      type: STRICT_DNS
+      connect_timeout: 1s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      circuit_breakers:
+        thresholds:
+          - { max_connections: 2048, max_pending_requests: 1024, max_requests: 4096, max_retries: 64 }
+      outlier_detection: { consecutive_5xx: 5, consecutive_gateway_failure: 5, interval: 5s, base_ejection_time: 15s, max_ejection_percent: 50 }
+      load_assignment:
+        cluster_name: ticket-svc
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: ticket-svc, port_value: 9000 } } } }] }]
+    - name: ledger-svc
+      type: STRICT_DNS
+      connect_timeout: 1s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      circuit_breakers:
+        thresholds:
+          - { max_connections: 2048, max_pending_requests: 1024, max_requests: 4096, max_retries: 64 }
+      outlier_detection: { consecutive_5xx: 5, consecutive_gateway_failure: 5, interval: 5s, base_ejection_time: 15s, max_ejection_percent: 50 }
+      load_assignment:
+        cluster_name: ledger-svc
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: ledger-svc, port_value: 9000 } } } }] }]
+    # payment-svc's plain HTTP port (webhooks only).
+    - name: payment-http
+      type: STRICT_DNS
+      connect_timeout: 1s
+      circuit_breakers:
+        thresholds:
+          - { max_connections: 512, max_pending_requests: 256, max_requests: 1024, max_retries: 16 }
+      load_assignment:
+        cluster_name: payment-http
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: payment-svc, port_value: 8080 } } } }] }]
     - name: ratelimit
       type: STRICT_DNS
       connect_timeout: 1s
