@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package golan.media.v1;
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/media/v1;mediav1";
+
+// NATS subject "jobs.media.scan": virus-scan an upload and publish it.
+message ScanJob {
+  string media_id = 1;
+}
