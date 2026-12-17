@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import EventFields from '#lib/components/EventFields.svelte';
-	import { formatPrice, isoToLocal } from '#lib/format.ts';
+	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel } from '#lib/format.ts';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
@@ -29,6 +29,61 @@
 		</form>
 	{/if}
 </div>
+
+{#if data.sales}
+	<section class="card stack">
+		<h2>Penjualan</h2>
+		<div class="row stats">
+			<div><p class="muted">Tiket terjual</p><strong>{data.sales.ticketsSold ?? 0}</strong></div>
+			<div><p class="muted">Pendapatan kotor</p><strong>{formatRupiah(data.sales.gross?.idr)}</strong></div>
+		</div>
+		{#if data.sales.orders?.length}
+			<div class="scroll">
+				<table>
+					<thead><tr><th>Pembeli</th><th>Tiket</th><th>Total</th><th>Status</th><th>Tanggal</th></tr></thead>
+					<tbody>
+						{#each data.sales.orders as o (o.id)}
+							<tr>
+								<td>{o.buyerName}<br /><span class="muted">{o.buyerEmail}</span></td>
+								<td>{o.quantity}× {o.tierName}</td>
+								<td>{formatRupiah(o.total?.idr)}</td>
+								<td>{orderLabel(o.status).text}</td>
+								<td>{formatShort(o.createdAt, tz)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			{#if data.sales.nextPageToken}<a href="?halaman={encodeURIComponent(data.sales.nextPageToken)}">Pesanan sebelumnya →</a>{/if}
+		{:else}
+			<p class="muted">Belum ada pesanan.</p>
+		{/if}
+	</section>
+{/if}
+
+{#if data.promos}
+	<section class="card stack">
+		<h2>Kode promo</h2>
+		{#each data.promos as p (p.id)}
+			<p class="row spread"><strong>{p.code}</strong><span>{p.percentBps ? `${p.percentBps / 100}%` : formatRupiah(p.amountOff?.idr)} · terpakai {p.used}/{p.maxUses}</span></p>
+		{:else}
+			<p class="muted">Belum ada kode promo.</p>
+		{/each}
+		<form method="POST" action="?/promo" use:enhance class="cols">
+			<div class="field"><label for="pcode">Kode</label><input id="pcode" name="code" required pattern="[A-Za-z0-9_\-]{'{3,32}'}" placeholder="HEMAT10" /></div>
+			<div class="field">
+				<label for="pkind">Jenis</label>
+				<select id="pkind" name="kind"><option value="percent">Persen (%)</option><option value="amount">Potongan (Rp)</option></select>
+			</div>
+			<div class="field"><label for="pvalue">Nilai</label><input id="pvalue" name="value" type="number" min="1" required /></div>
+			<div class="field"><label for="pmax">Kuota pemakaian</label><input id="pmax" name="maxUses" type="number" min="1" required /></div>
+			<div class="field"><label for="pstart">Mulai</label><input id="pstart" name="startsAt" type="datetime-local" required /></div>
+			<div class="field"><label for="pend">Selesai</label><input id="pend" name="endsAt" type="datetime-local" required /></div>
+			<button class="btn">Buat kode promo</button>
+		</form>
+		<p class="hint">Waktu mengikuti zona acara. Potongan tidak bisa melebihi harga pesanan.</p>
+	</section>
+{/if}
 
 <section class="card">
 	<h2>Tiket</h2>
@@ -77,11 +132,16 @@
 {/snippet}
 
 <style>
+	.stats > div { min-width: 10rem; }
+	.stats p { margin: 0; font-size: var(--text-xs); }
+	.stats strong { font-size: var(--text-lg); }
+	.scroll { overflow-x: auto; }
 	.head { justify-content: space-between; }
 	section { margin-top: var(--space-4); }
 	.row form { margin: 0; }
 	.tier { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
 	summary { cursor: pointer; min-height: var(--tap-min); display: flex; align-items: center; gap: var(--space-2); }
+	.spread { justify-content: space-between; }
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-block: var(--space-3); }
 	.cols :global(.field) { margin: 0; }
 	.wide { grid-column: 1 / -1; }

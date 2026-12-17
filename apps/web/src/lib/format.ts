@@ -13,7 +13,8 @@ export function formatDate(iso: string, timeZone = 'Asia/Jakarta'): string {
 }
 
 export function formatTime(iso: string, timeZone = 'Asia/Jakarta'): string {
-	return new Intl.DateTimeFormat('id-ID', { timeStyle: 'short', timeZone, timeZoneName: 'short' }).format(new Date(iso));
+	// timeStyle can't be combined with timeZoneName (RangeError), so spell it out.
+	return new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone, timeZoneName: 'short' }).format(new Date(iso));
 }
 
 export function formatShort(iso: string, timeZone = 'Asia/Jakarta'): string {
@@ -56,4 +57,28 @@ export function isoToLocal(iso: string | undefined, timeZone: string): string {
 	}).formatToParts(new Date(iso));
 	const g = (k: string) => p.find((x) => x.type === k)?.value;
 	return `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;
+}
+
+const orderLabels: Record<string, { text: string; tone: '' | 'good' | 'urgent' }> = {
+	ORDER_STATUS_PENDING_PAYMENT: { text: 'Menunggu pembayaran', tone: '' },
+	ORDER_STATUS_ISSUED: { text: 'Lunas, tiket terbit', tone: 'good' },
+	ORDER_STATUS_EXPIRED: { text: 'Kedaluwarsa', tone: 'urgent' },
+	ORDER_STATUS_CANCELLED: { text: 'Dibatalkan', tone: 'urgent' },
+	ORDER_STATUS_REFUND_PENDING: { text: 'Dana sedang dikembalikan', tone: '' },
+	ORDER_STATUS_REFUNDED: { text: 'Dana sudah dikembalikan', tone: '' }
+};
+
+export function orderLabel(status: string) {
+	return orderLabels[status] ?? { text: status, tone: '' };
+}
+
+/** "09:41" left until deadline, measured on the server's clock. */
+export function countdown(msLeft: number): string {
+	const s = Math.max(0, Math.floor(msLeft / 1000));
+	return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Always an amount (Rp0, not "Gratis"): for balances and totals. */
+export function formatRupiah(idr: string | number | undefined): string {
+	return rupiah.format(Number(idr ?? 0));
 }

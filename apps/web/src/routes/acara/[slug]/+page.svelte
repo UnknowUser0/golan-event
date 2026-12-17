@@ -1,16 +1,23 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { formatDate, formatPrice, formatTime } from '#lib/format.ts';
-	let { data } = $props();
+	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
+	let busy = $state(false);
 
-	function saleState(t: { saleStartsAt?: string; saleEndsAt?: string }) {
+	function saleState(t: { id: string; saleStartsAt?: string; saleEndsAt?: string }) {
 		const start = t.saleStartsAt ? Date.parse(t.saleStartsAt) : 0;
 		const end = t.saleEndsAt ? Date.parse(t.saleEndsAt) : Infinity;
+		if (ev.status !== 'EVENT_STATUS_PUBLISHED') return { label: 'Belum dijual', open: false };
 		if (data.now < start) return { label: `Dibuka ${formatDate(t.saleStartsAt!, tz)}, ${formatTime(t.saleStartsAt!, tz)}`, open: false };
 		if (data.now > end) return { label: 'Penjualan ditutup', open: false };
-		return { label: 'Tersedia', open: true };
+		if (data.left[t.id] === 0) return { label: 'Habis', open: false };
+		const n = data.left[t.id];
+		return { label: n !== undefined && n <= 20 ? `Sisa ${n}` : 'Tersedia', open: true };
 	}
+	// Never offer more than the account limit, the order cap or what's left.
+	const maxQty = (t: { id: string; perAccountLimit: number }) => Math.max(1, Math.min(t.perAccountLimit || 10, 10, data.left[t.id] ?? 10));
 </script>
 
 <svelte:head>
@@ -50,21 +57,48 @@
 			{/if}
 		</div>
 
-		<aside class="card">
-			<h2>Tiket</h2>
+		<aside class="card" aria-labelledby="tiket">
+			<h2 id="tiket">Tiket</h2>
+			{#if ev.waitingRoom}
+				<p class="hint">Acara ini ramai peminat. Saat penjualan dibuka, kamu masuk ruang tunggu dulu supaya semua dapat giliran yang adil.</p>
+			{/if}
 			{#each ev.tiers ?? [] as t (t.id)}
 				{@const s = saleState(t)}
 				<div class="tier">
-					<div>
-						<strong>{t.name}</strong>
-						{#if t.description}<p class="muted">{t.description}</p>{/if}
-						<span class="badge {s.open ? '' : 'urgent'}">{s.label}</span>
+					<div class="row head">
+						<div>
+							<strong>{t.name}</strong>
+							{#if t.description}<p class="muted">{t.description}</p>{/if}
+							<span class="badge {s.open ? 'good' : 'urgent'}">{s.label}</span>
+						</div>
+						<strong>{formatPrice(t.price?.idr)}</strong>
 					</div>
-					<strong>{formatPrice(t.price?.idr)}</strong>
+					{#if s.open && !ev.waitingRoom}
+						<form method="POST" action="?/beli" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
+							<input type="hidden" name="tierId" value={t.id} />
+							<input type="hidden" name="key" value={data.buyKey} />
+							<div class="row buy">
+								<label class="sr-only" for="qty-{t.id}">Jumlah tiket {t.name}</label>
+								<select id="qty-{t.id}" name="quantity">
+									{#each Array.from({ length: maxQty(t) }, (_, i) => i + 1) as n}<option value={n}>{n} tiket</option>{/each}
+								</select>
+								<button class="btn" disabled={busy}>{data.signedIn ? 'Beli' : 'Masuk untuk beli'}</button>
+							</div>
+							{#if Number(t.price?.idr ?? 0) > 0}
+								<details>
+									<summary class="hint">Punya kode promo?</summary>
+									<label class="sr-only" for="promo-{t.id}">Kode promo</label>
+									<input id="promo-{t.id}" name="promoCode" autocomplete="off" maxlength="32" />
+								</details>
+							{/if}
+							{#if form?.error && form.tierId === t.id}<p class="alert error" role="alert">{form.error}</p>{/if}
+						</form>
+					{/if}
 				</div>
 			{:else}
 				<p class="muted">Tiket belum tersedia.</p>
 			{/each}
+			<p class="hint">Harga sudah final. Pembayaran lewat QRIS dari aplikasi bank atau e-wallet apa pun, tanpa biaya tambahan.</p>
 		</aside>
 	</div>
 </article>
@@ -73,6 +107,9 @@
 	.cover { border-radius: var(--radius); aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
 	.layout { display: grid; gap: var(--space-4); }
 	@media (min-width: 860px) { .layout { grid-template-columns: 2fr 1fr; align-items: start; } }
-	.tier { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+	.tier { padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+	.head { justify-content: space-between; align-items: start; flex-wrap: nowrap; }
+	.buy { margin-top: var(--space-2); }
+	.buy select { width: auto; flex: 1; }
 	.desc p { white-space: pre-line; }
 </style>

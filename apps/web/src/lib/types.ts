@@ -73,3 +73,62 @@ export type User = {
 	picture: string;
 	roles: string[];
 };
+
+export type OrderStatus =
+	| 'ORDER_STATUS_PENDING_PAYMENT'
+	| 'ORDER_STATUS_ISSUED'
+	| 'ORDER_STATUS_EXPIRED'
+	| 'ORDER_STATUS_CANCELLED'
+	| 'ORDER_STATUS_REFUND_PENDING'
+	| 'ORDER_STATUS_REFUNDED';
+
+export type Charge = { orderId: string; status: string; amount?: Money; qrString: string; qrUrl: string; expiresAt?: string };
+
+export type Order = {
+	id: string;
+	eventId: string;
+	organizationId: string;
+	tierId: string;
+	eventTitle: string;
+	tierName: string;
+	quantity: number;
+	unitPrice?: Money;
+	discount?: Money;
+	total?: Money;
+	platformFee?: Money;
+	status: OrderStatus;
+	promoCode: string;
+	expiresAt?: string;
+	createdAt: string;
+	paidAt?: string;
+	charge?: Charge;
+	buyerEmail: string;
+	buyerName: string;
+};
+
+export type TicketStatus = 'TICKET_STATUS_VALID' | 'TICKET_STATUS_USED' | 'TICKET_STATUS_VOID' | 'TICKET_STATUS_TRANSFER_PENDING';
+
+export type Ticket = {
+	id: string;
+	orderId: string;
+	eventId: string;
+	eventTitle: string;
+	tierName: string;
+	holderName: string;
+	status: TicketStatus;
+	eventStartsAt: string;
+	eventEndsAt: string;
+	code: string;
+	transferToEmail: string;
+};
+
+export type Promo = {
+	id: string;
+	code: string;
+	percentBps: number;
+	amountOff?: Money;
+	maxUses: number;
+	used: number;
+	startsAt?: string;
+	endsAt?: string;
+};

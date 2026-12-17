@@ -1,8 +1,8 @@
-import { error } from '@sveltejs/kit';
-import { api, ApiError } from '#lib/server/api.ts';
+import { error, fail, redirect } from '@sveltejs/kit';
+import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { GolanEvent, Organization } from '#lib/types.ts';
-import type { PageServerLoad } from './$types';
+import type { GolanEvent, Order, Organization } from '#lib/types.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	let ev: GolanEvent;
@@ -12,9 +12,51 @@ export const load: PageServerLoad = async (event) => {
 		if (e instanceof ApiError && e.status === 404) error(404, 'Acara tidak ditemukan');
 		throw e;
 	}
-	const [org, covers] = await Promise.all([
+	const ids = (ev.tiers ?? []).map((t) => `tier_ids=${encodeURIComponent(t.id)}`).join('&');
+	const [org, covers, left] = await Promise.all([
 		api<{ organization: Organization }>(event, `/api/public/v1/organizations/${ev.organizationId}`).then((r) => r.organization),
-		mediaUrls(event, [ev.coverMediaId])
+		mediaUrls(event, [ev.coverMediaId]),
+		// Seats left is a nice-to-have: the page still sells if it fails.
+		ids
+			? api<{ tiers?: { tierId: string; remaining: number }[] }>(event, `/api/public/v1/availability?${ids}`)
+					.then((r) => Object.fromEntries((r.tiers ?? []).map((a) => [a.tierId, a.remaining ?? 0])))
+					.catch(() => ({}) as Record<string, number>)
+			: ({} as Record<string, number>)
 	]);
-	return { ev, org, cover: covers[ev.coverMediaId]?.full, now: Date.now() };
+	return {
+		ev,
+		org,
+		cover: covers[ev.coverMediaId]?.full,
+		left,
+		now: Date.now(),
+		signedIn: await event.locals.logtoClient.isAuthenticated(),
+		// One key per page view: a double-tapped "Beli" returns the same order.
+		buyKey: crypto.randomUUID()
+	};
+};
+
+export const actions: Actions = {
+	beli: async (event) => {
+		if (!(await event.locals.logtoClient.isAuthenticated())) {
+			redirect(303, `/masuk?kembali=${encodeURIComponent(event.url.pathname)}`);
+		}
+		const f = await event.request.formData();
+		let order: Order;
+		try {
+			order = (
+				await api<{ order: Order }>(event, '/api/v1/orders', {
+					method: 'POST',
+					body: {
+						tierId: String(f.get('tierId') ?? ''),
+						quantity: Math.trunc(Number(f.get('quantity') ?? 1)),
+						promoCode: String(f.get('promoCode') ?? '').trim().toUpperCase(),
+						idempotencyKey: String(f.get('key') ?? '')
+					}
+				})
+			).order;
+		} catch (e) {
+			return fail(400, { error: friendly(e), tierId: String(f.get('tierId') ?? '') });
+		}
+		redirect(303, `/pesanan/${order.id}`);
+	}
 };

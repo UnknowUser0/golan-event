@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Upload from '#lib/components/Upload.svelte';
-	import { formatShort } from '#lib/format.ts';
+	import { formatRupiah, formatShort } from '#lib/format.ts';
 	let { data, form } = $props();
 	const owner = $derived(data.role === 'ROLE_OWNER');
 	const kyc: Record<string, [string, string]> = {
@@ -56,6 +56,18 @@
 			<Upload name="documentMediaId" label="KTP atau akta badan usaha" purpose="dokumen" />
 			<button class="btn">Ajukan verifikasi</button>
 		</form>
+	</section>
+{/if}
+
+{#if data.balance}
+	<section class="card">
+		<h2>Saldo</h2>
+		<div class="money">
+			<div><p class="muted">Tertahan sampai acara selesai</p><strong>{formatRupiah(data.balance.pending?.idr ?? 0)}</strong></div>
+			<div><p class="muted">Siap dicairkan</p><strong>{formatRupiah(data.balance.available?.idr ?? 0)}</strong></div>
+			<div><p class="muted">Sudah dicairkan</p><strong>{formatRupiah(data.balance.paidOut?.idr ?? 0)}</strong></div>
+		</div>
+		<p class="hint">Sudah dipotong biaya platform. Pembeli tidak dikenai biaya tambahan.</p>
 	</section>
 {/if}
 
@@ -116,6 +128,9 @@
 </section>
 
 <style>
+	.money { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+	.money p { margin: 0; font-size: var(--text-xs); }
+	.money strong { font-size: var(--text-lg); }
 	.head { justify-content: space-between; }
 	.spread { justify-content: space-between; }
 	section { margin-top: var(--space-4); }

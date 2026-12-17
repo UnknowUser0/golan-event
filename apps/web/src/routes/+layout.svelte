@@ -11,6 +11,8 @@
 		<nav class="row" aria-label="Utama">
 			<a href="/">Jelajah</a>
 			{#if data.me}
+				<a href="/tiket">Tiket</a>
+				<a href="/pesanan">Pesanan</a>
 				<a href="/penyelenggara">Penyelenggara</a>
 				{#if data.me.roles?.includes('super_admin')}<a href="/admin">Admin</a>{/if}
 				<form method="POST" action="/keluar"><button class="btn ghost">Keluar</button></form>

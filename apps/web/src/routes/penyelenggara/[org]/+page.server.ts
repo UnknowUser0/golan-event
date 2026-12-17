@@ -15,12 +15,16 @@ export const load: PageServerLoad = async (event) => {
 		api<{ events?: GolanEvent[] }>(event, `/api/v1/organizations/${id}/events`).then((r) => r.events ?? [])
 	]);
 	let payout = null;
+	let balance = null;
 	if (role === 'ROLE_OWNER' || role === 'ROLE_FINANCE') {
+		balance = await api<{ pending?: { idr: string }; available?: { idr: string }; paidOut?: { idr: string } }>(
+			event, `/api/v1/organizations/${id}/balance`
+		).catch(() => null); // the dashboard still loads if the ledger is down
 		payout = await api<{ account?: { bankCode: string; accountHolder: string; accountNumberLast4: string } }>(
 			event, `/api/v1/organizations/${id}/payout-account`
 		).then((r) => r.account ?? null).catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e)));
 	}
-	return { org: mine.organizations![i], role, members, events, payout };
+	return { org: mine.organizations![i], role, members, events, payout, balance };
 };
 
 const act = (fn: (f: FormData, org: string, event: Parameters<Actions[string]>[0]) => Promise<unknown>) =>
