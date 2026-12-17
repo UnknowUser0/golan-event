@@ -1,0 +1,148 @@
+# Envoy gateway — Phase 0 base.
+# Filter order matters: CORS answers preflight before auth; the local limit
+# sheds load cheaply before the global limit pays a Redis round trip; JWT is
+# checked before anything reaches a service.
+# Service routes, the gRPC-JSON transcoder (needs a proto descriptor set),
+# per-route retry and per-cluster circuit breakers arrive with the first
+# services in Phase 1.
+admin:
+  address:
+    socket_address: { address: 0.0.0.0, port_value: 9901 }
+
+static_resources:
+  listeners:
+    - name: public
+      address:
+        socket_address: { address: 0.0.0.0, port_value: 8080 }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: public
+                use_remote_address: true
+                # Cloudflare sits in front: trust exactly one proxy hop for the client IP.
+                xff_num_trusted_hops: 1
+                common_http_protocol_options:
+                  idle_timeout: 60s
+                request_timeout: 30s
+                route_config:
+                  name: public
+                  virtual_hosts:
+                    - name: api
+                      domains: ["*"]
+                      # CORS applies to routes with a backend cluster. The
+                      # direct_response routes below are skipped by the CORS
+                      # filter, so preflight is verifiable from Phase 1 on.
+                      typed_per_filter_config:
+                        envoy.filters.http.cors:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.CorsPolicy
+                          allow_origin_string_match:
+                            - exact: "${WEB_ORIGIN}"
+                          allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+                          allow_headers: "authorization,content-type,x-request-id,idempotency-key,cf-turnstile-response"
+                          allow_credentials: true
+                          max_age: "600"
+                      routes:
+                        - match: { path: "/healthz" }
+                          direct_response: { status: 200, body: { inline_string: "ok" } }
+                          typed_per_filter_config:
+                            envoy.filters.http.ratelimit:
+                              "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute
+                              vh_rate_limits: IGNORE
+                        - match: { prefix: "/" }
+                          direct_response: { status: 404, body: { inline_string: "not found" } }
+                      rate_limits:
+                        # Per client IP. Per-user limits for the war flow are
+                        # keyed on the JWT subject once services exist.
+                        - actions:
+                            - remote_address: {}
+                http_filters:
+                  - name: envoy.filters.http.cors
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.Cors
+                  - name: envoy.filters.http.local_ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: local_rl
+                      # Per-Envoy-instance ceiling: protects this pod even if Redis is down.
+                      # ponytail: fixed 5000 rps per instance — tune from k6 results (Phase 7).
+                      token_bucket:
+                        max_tokens: 10000
+                        tokens_per_fill: 5000
+                        fill_interval: 1s
+                      filter_enabled:
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                      filter_enforced:
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                  - name: envoy.filters.http.ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimit
+                      domain: golan
+                      timeout: 0.05s
+                      # If the limiter is down we keep serving: the local limit
+                      # above still caps load, and downtime is worse than a few
+                      # unthrottled requests.
+                      failure_mode_deny: false
+                      enable_x_ratelimit_headers: DRAFT_VERSION_03
+                      rate_limit_service:
+                        transport_api_version: V3
+                        grpc_service:
+                          envoy_grpc: { cluster_name: ratelimit }
+                  - name: envoy.filters.http.jwt_authn
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+                      # Browsers send preflight without the token.
+                      bypass_cors_preflight: true
+                      providers:
+                        logto:
+                          issuer: "${LOGTO_ENDPOINT}/oidc"
+                          audiences: ["${LOGTO_API_RESOURCE}"]
+                          remote_jwks:
+                            http_uri:
+                              uri: "http://${LOGTO_INTERNAL_HOST}:${LOGTO_INTERNAL_PORT}/oidc/jwks"
+                              cluster: logto
+                              timeout: 2s
+                            cache_duration: 300s
+                            async_fetch: { fast_listener: true }
+                            retry_policy: { num_retries: 3 }
+                          forward: true
+                          # Services read the verified claims from this header
+                          # instead of re-validating the token.
+                          forward_payload_header: x-jwt-payload
+                      rules:
+                        - match: { path: "/healthz" }
+                        # Public reads (event pages, search) stay anonymous.
+                        - match: { prefix: "/api/public/" }
+                        - match: { prefix: "/api/" }
+                          requires: { provider_name: logto }
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: ratelimit
+      type: STRICT_DNS
+      connect_timeout: 1s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: ratelimit
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: ratelimit, port_value: 8081 }
+    - name: logto
+      type: STRICT_DNS
+      connect_timeout: 2s
+      load_assignment:
+        cluster_name: logto
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: "${LOGTO_INTERNAL_HOST}", port_value: ${LOGTO_INTERNAL_PORT} }

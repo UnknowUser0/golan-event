@@ -1,0 +1,6 @@
+# Entry point so `docker compose up` works from the repo root.
+# The real file lives in deploy/compose/ (spec §9 layout); paths inside it
+# resolve relative to that directory, while variables and COMPOSE_PROFILES
+# come from the root .env (the project's env file).
+include:
+  - path: deploy/compose/compose.yaml

@@ -1,0 +1,107 @@
+/*
+ * Golan Event design tokens — direction "Ruang Tamu": light, calm, friendly.
+ * Approved direction: docs/adr/0007-design-direction.md.
+ *
+ * Rules the palette encodes:
+ * - Laguna (teal) is the one action color. Buttons are Laguna with white text.
+ * - Mentari (sun) is for good news only; Koral (coral) for urgent only.
+ *   Status colors always pair a tinted background with a dark text tone,
+ *   never colored text on white, so status text passes WCAG AA.
+ * - Every text/background pair below is checked by test/contrast.test.js.
+ */
+
+:root {
+  /* palette */
+  --laguna: #1f7a8c;
+  --laguna-muda: #e2f1f3;
+  --mentari: #ffc857;
+  --koral: #ee6a50;
+  --kabut: #f6f7fb;
+  --putih: #ffffff;
+  --abu: #5b6478;
+  --tinta: #1e2433;
+
+  /* roles */
+  --color-bg: var(--kabut);
+  --color-surface: var(--putih);
+  --color-text: var(--tinta);
+  --color-text-strong: #3a4256;
+  --color-text-muted: var(--abu);
+  --color-border: #e3e6ee;
+  --color-primary: var(--laguna);
+  --color-on-primary: #ffffff;
+  --color-primary-soft: var(--laguna-muda);
+  --color-on-primary-soft: #135563;
+  --color-good-bg: #fff1cc;
+  --color-good-text: #6b4a00;
+  --color-urgent-bg: #fde8e3;
+  --color-urgent-text: #b43a24;
+  --color-focus: var(--laguna);
+
+  /* type: Plus Jakarta Sans only */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --text-xs: 0.8125rem; /* 13 */
+  --text-base: 1rem;    /* 16 */
+  --text-lg: 1.25rem;   /* 20 */
+  --text-xl: 1.75rem;   /* 28 */
+  --text-2xl: 2.5rem;   /* 40 */
+  --text-3xl: 4rem;     /* 64 */
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+
+  /* space: multiples of 4 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* shape and depth */
+  --radius: 14px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(30 36 51 / 0.06), 0 4px 16px rgb(30 36 51 / 0.06);
+
+  /* motion: calm by default; components must honour reduced motion */
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* touch targets: WCAG 2.5.8 asks 24px, we use 44 for thumbs on phones */
+  --tap-min: 44px;
+}
+
+/* Dark variant: same roles, lifted tones so contrast still holds. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #141821;
+    --color-surface: #1c2130;
+    --color-text: #eef1f7;
+    --color-text-strong: #d5dae6;
+    --color-text-muted: #a4acbe;
+    --color-border: #2c3344;
+    --color-primary: #5fb8c7;
+    --color-on-primary: #0b2a30;
+    --color-primary-soft: #183840;
+    --color-on-primary-soft: #bfe6ec;
+    --color-good-bg: #3a2f10;
+    --color-good-text: #ffd98a;
+    --color-urgent-bg: #3d1e18;
+    --color-urgent-text: #ffb4a3;
+    --color-focus: #5fb8c7;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

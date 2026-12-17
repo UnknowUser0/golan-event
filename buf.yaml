@@ -1,0 +1,16 @@
+version: v2
+modules:
+  - path: proto
+    # Vendored from googleapis (buf.build is unreachable from our CI/dev
+    # proxies, so no BSR deps). Their Go types come from google.golang.org/genproto.
+    excludes: []
+lint:
+  use:
+    - STANDARD
+  ignore:
+    - proto/google
+breaking:
+  use:
+    - FILE
+  ignore:
+    - proto/google

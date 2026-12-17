@@ -1,0 +1,18 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# build output
+/bin/
+dist/
+build/
+.svelte-kit/
+node_modules/
+coverage.out
+*.test
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store

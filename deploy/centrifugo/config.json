@@ -1,0 +1,28 @@
+{
+  "log": { "level": "info" },
+  "health": { "enabled": true },
+  "engine": { "type": "redis" },
+  "client": {
+    "user_connection_limit": 5
+  },
+  "channel": {
+    "namespaces": [
+      {
+        "name": "event",
+        "allow_subscribe_for_client": true,
+        "allow_subscribe_for_anonymous": true,
+        "history_size": 1,
+        "history_ttl": "60s",
+        "force_recovery": true
+      },
+      {
+        "name": "queue",
+        "allow_user_limited_channels": true,
+        "allow_subscribe_for_client": true,
+        "history_size": 1,
+        "history_ttl": "300s",
+        "force_recovery": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package golan.common.v1;
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/common/v1;commonv1";
+
+// Money is an amount in Indonesian rupiah.
+//
+// Whole rupiah only: IDR has no minor unit in practice and Midtrans QRIS
+// charges whole rupiah, so an int64 avoids float rounding entirely.
+// ponytail: IDR only — add a currency_code field if a second currency ever ships.
+message Money {
+  int64 idr = 1;
+}

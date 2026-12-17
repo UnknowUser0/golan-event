@@ -1,0 +1,15 @@
+version: v2
+# clean: generated output is rebuilt from scratch, so deleted protos leave no stale files.
+clean: true
+# Local plugins only (no remote BSR plugins): versions pinned in Makefile `tools`.
+inputs:
+  - directory: proto
+    paths:
+      - proto/golan
+plugins:
+  - local: protoc-gen-go
+    out: gen/go
+    opt: paths=source_relative
+  - local: protoc-gen-go-grpc
+    out: gen/go
+    opt: paths=source_relative

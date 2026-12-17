@@ -1,0 +1,10 @@
+# envoyproxy/ratelimit rules, backed by Redis so every Envoy replica shares
+# one counter (the local limit in envoy.tmpl.yaml is per instance).
+domain: golan
+descriptors:
+  # ponytail: one flat per-IP limit — add per-user and per-route rules
+  # (queue join, checkout) when those routes exist (Phase 2–3).
+  - key: remote_address
+    rate_limit:
+      unit: minute
+      requests_per_unit: 600

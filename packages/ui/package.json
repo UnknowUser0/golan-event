@@ -1,0 +1,13 @@
+{
+  "name": "@golan/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Golan Event design tokens (Ruang Tamu). Components come after the design is approved.",
+  "exports": {
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

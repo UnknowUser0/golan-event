@@ -1,0 +1,54 @@
+# Golan Event — one entry point for local checks. CI runs the same targets,
+# so "it passed locally" means it passes in CI (no paid re-runs to find out).
+SHELL := /bin/bash
+GOBIN ?= $(shell go env GOPATH)/bin
+export PATH := $(GOBIN):$(PATH)
+
+# Pinned so generated code is byte-identical everywhere.
+BUF_VERSION := v1.76.0
+PROTOC_GEN_GO_VERSION := v1.36.12
+PROTOC_GEN_GO_GRPC_VERSION := v1.6.2
+ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
+
+.PHONY: tools gen lint test ui-test compose-check envoy-check check up down
+
+tools:
+	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
+	go install google.golang.org/protobuf/cmd/protoc-gen-go@$(PROTOC_GEN_GO_VERSION)
+	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@$(PROTOC_GEN_GO_GRPC_VERSION)
+
+# buf.gen.yaml has clean: true, so stale generated files never linger.
+gen:
+	buf generate
+
+lint:
+	buf lint
+	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt:"; echo "$$out"; exit 1; fi
+	go vet ./...
+
+test:
+	go test -race ./...
+
+ui-test:
+	cd packages/ui && npm test
+
+# Uses .env.example so the check never depends on a developer's local .env.
+compose-check:
+	docker compose --env-file .env.example config -q
+	COMPOSE_PROFILES=full docker compose --env-file .env.example config -q
+
+envoy-check:
+	docker run --rm -v $(CURDIR)/deploy/envoy:/etc/envoy:ro \
+	  -e WEB_ORIGIN=http://localhost:5173 -e LOGTO_ENDPOINT=http://localhost:3001 \
+	  -e LOGTO_API_RESOURCE=https://api.golan.local -e LOGTO_INTERNAL_HOST=logto \
+	  -e LOGTO_INTERNAL_PORT=3001 --entrypoint /etc/envoy/entrypoint.sh \
+	  $(ENVOY_IMAGE) --mode validate
+
+check: lint test ui-test compose-check envoy-check
+
+up:
+	test -f .env || cp .env.example .env
+	docker compose up -d --wait
+
+down:
+	docker compose down
