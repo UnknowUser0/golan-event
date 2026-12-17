@@ -43,7 +43,7 @@ const (
 var (
 	meter       = otel.Meter("payment-svc")
 	webhooks, _ = meter.Int64Counter("payment_webhooks_total", metric.WithDescription("Midtrans notifications by result"))
-	// Alerted on (deploy/observability): any mismatch means money and records disagree.
+	// Alerted on (config/observability): any mismatch means money and records disagree.
 	mismatches, _ = meter.Int64Counter("payment_reconcile_mismatches_total")
 )
 

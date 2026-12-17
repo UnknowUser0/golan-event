@@ -17,16 +17,4 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
-    networks: [default, dokploy-network]
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: dokploy-network
-      traefik.http.routers.gevent-img.rule: Host(`${IMG_HOST:?set}`)
-      traefik.http.routers.gevent-img.entrypoints: websecure
-      traefik.http.routers.gevent-img.tls.certresolver: letsencrypt
-      traefik.http.routers.gevent-img.service: gevent-img
-      traefik.http.services.gevent-img.loadbalancer.server.port: "8080"
 
-networks:
-  dokploy-network:
-    external: true

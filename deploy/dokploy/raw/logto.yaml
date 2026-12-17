@@ -17,21 +17,4 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
-    networks: [default, dokploy-network]
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: dokploy-network
-      traefik.http.routers.gevent-auth.rule: Host(`${AUTH_HOST:?set}`)
-      traefik.http.routers.gevent-auth.entrypoints: websecure
-      traefik.http.routers.gevent-auth.tls.certresolver: letsencrypt
-      traefik.http.routers.gevent-auth.service: gevent-auth
-      traefik.http.services.gevent-auth.loadbalancer.server.port: "3001"
-      traefik.http.routers.gevent-authadmin.rule: Host(`${AUTHADMIN_HOST:?set}`)
-      traefik.http.routers.gevent-authadmin.entrypoints: websecure
-      traefik.http.routers.gevent-authadmin.tls.certresolver: letsencrypt
-      traefik.http.routers.gevent-authadmin.service: gevent-authadmin
-      traefik.http.services.gevent-authadmin.loadbalancer.server.port: "3002"
 
-networks:
-  dokploy-network:
-    external: true

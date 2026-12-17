@@ -23,13 +23,13 @@ configMapGenerator:
   - name: golan-config
     envs: [config.env]
   - name: envoy-config
-    files: [../envoy/entrypoint.sh, ../envoy/envoy.tmpl.yaml, ../envoy/descriptor.pb]
+    files: [../../config/envoy/entrypoint.sh, ../../config/envoy/envoy.tmpl.yaml, ../../config/envoy/descriptor.pb]
   - name: ratelimit-config
-    files: [../envoy/ratelimit/config.yaml]
+    files: [../../config/envoy/ratelimit/config.yaml]
   - name: centrifugo-config
-    files: [../centrifugo/config.json]
+    files: [../../config/centrifugo/config.json]
   - name: backup-scripts
-    files: [../backup/backup.sh, ../backup/restore-test.sh, ../backup/counts.sql]
+    files: [../../config/backup/backup.sh, ../../config/backup/restore-test.sh, ../../config/backup/counts.sql]
 secretGenerator:
   - name: golan-secrets
     envs: [secrets.env]

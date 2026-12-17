@@ -24,7 +24,7 @@ tools:
 # buf.gen.yaml has clean: true, so stale generated files never linger.
 gen:
 	buf generate
-	buf build -o deploy/envoy/descriptor.pb
+	buf build -o config/envoy/descriptor.pb
 	buf build --exclude-source-info --path proto/golan/queue --path proto/golan/order --path proto/golan/event --path proto/golan/organizer -o tests/load/war.pb
 
 lint:
@@ -69,7 +69,7 @@ compose-check:
 	COMPOSE_PROFILES=full docker compose --env-file .env.example config -q
 
 envoy-check:
-	docker run --rm -v $(CURDIR)/deploy/envoy:/etc/envoy:ro \
+	docker run --rm -v $(CURDIR)/config/envoy:/etc/envoy:ro \
 	  -e WEB_ORIGIN=http://localhost:5173 -e LOGTO_ENDPOINT=http://localhost:3001 \
 	  -e LOGTO_API_RESOURCE=https://api.golan.local -e LOGTO_INTERNAL_HOST=logto \
 	  -e LOGTO_INTERNAL_PORT=3001 --entrypoint /etc/envoy/entrypoint.sh \
@@ -77,7 +77,7 @@ envoy-check:
 
 PROM_IMAGE := prom/prometheus:v3.7.3
 alerts-check:
-	docker run --rm -v $(CURDIR)/deploy/observability:/rules:ro --entrypoint promtool \
+	docker run --rm -v $(CURDIR)/config/observability:/rules:ro --entrypoint promtool \
 	  $(PROM_IMAGE) check rules /rules/alerts.yaml
 
 # Builds the k3s manifests from .env.example in a scratch copy (a real
@@ -86,7 +86,7 @@ alerts-check:
 k8s-check:
 	@command -v kustomize >/dev/null && command -v kubeconform >/dev/null || { echo "run: make tools"; exit 1; }
 	@set -e; tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
-	  mkdir -p "$$tmp/deploy"; cp -r deploy/envoy deploy/centrifugo deploy/backup "$$tmp/deploy/"; \
+	  mkdir -p "$$tmp/deploy" "$$tmp/config"; cp -r config/envoy config/centrifugo config/backup "$$tmp/config/"; \
 	  mkdir "$$tmp/deploy/k8s"; cp deploy/k8s/*.yaml "$$tmp/deploy/k8s/"; \
 	  deploy/k8s/split-env.sh .env.example "$$tmp/deploy/k8s"; \
 	  kustomize build --load-restrictor LoadRestrictionsNone "$$tmp/deploy/k8s" >"$$tmp/all.yaml"; \

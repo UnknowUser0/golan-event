@@ -1,6 +1,978 @@
-# Entry point so `docker compose up` works from the repo root.
-# The real file lives in deploy/compose/ (spec §9 layout); paths inside it
-# resolve relative to that directory, while variables and COMPOSE_PROFILES
-# come from the root .env (the project's env file).
-include:
-  - path: deploy/compose/compose.yaml
+# Local dependencies for Golan Event. Start from the repo root:
+#   cp .env.example .env && docker compose up
+#
+# Every container has its own profile (named after the dependency) plus the
+# presets `core` and/or `full`; COMPOSE_PROFILES in .env picks which run.
+# A dependency served by a cloud provider is simply left out: its URL in .env
+# points elsewhere, and `required: false` lets dependents start without it.
+#
+# Host ports bind to 127.0.0.1 only: these are dev containers with dev-only
+# credentials and must never be reachable from the LAN.
+#
+# ${VAR:?} makes Compose refuse to start when a secret is missing, instead of
+# silently booting with an empty password (spec §8).
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "3" }
+
+# Shared by every Go service. Each lists only the env it reads (least
+# privilege: a service never sees another service's secrets).
+x-go-service: &go-service
+  restart: unless-stopped
+  logging: *logging
+  profiles: [app, core, full]
+  healthcheck:
+    test: ["CMD", "/app", "healthcheck"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+    start_period: 10s
+
+x-go-common-env: &go-env
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: ${DATABASE_URL:?set in .env}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    profiles: [postgres, core, full]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: golan
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./config/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d golan"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.6-alpine
+    profiles: [redis, core, full]
+    restart: unless-stopped
+    logging: *logging
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set in .env}
+    volumes: [redis:/data]
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:4.3.2
+    profiles: [kafka, core, full]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      # Single-node KRaft (no ZooKeeper). Replication factor 1 is dev-only;
+      # production uses a 3-broker cluster (docs/adr/0002).
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Topics are created by each service's ensure step (§8a), so a typo in a
+      # topic name fails loudly instead of creating a ghost topic.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes: [kafka:/var/lib/kafka/data]
+    ports: ["127.0.0.1:29092:29092"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
+
+  nats:
+    image: nats:2.15.4-alpine
+    profiles: [nats, core, full]
+    restart: unless-stopped
+    logging: *logging
+    command: ["-js", "-sd", "/data", "-m", "8222", "--user", "${NATS_USER:?set in .env}", "--pass", "${NATS_PASSWORD:?set in .env}"]
+    volumes: [nats:/data]
+    ports: ["127.0.0.1:4222:4222"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8222/healthz?js-enabled-only=true"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible object storage. MinIO stopped publishing community images,
+  # so local dev uses SeaweedFS (docs/adr/0003). Services only see S3_ENDPOINT.
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    profiles: [s3, core, full]
+    restart: unless-stopped
+    logging: *logging
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-master.volumeSizeLimitMB=1024"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set in .env}
+    volumes: [s3:/data]
+    ports: ["127.0.0.1:8333:8333"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Novu needs its bucket before it starts. Golan's own buckets are ensured
+  # by media-svc at startup (§8a); this one-shot only covers the third party.
+  s3-init:
+    image: chrislusf/seaweedfs:4.58
+    profiles: [novu, full]
+    restart: "no"
+    logging: *logging
+    depends_on:
+      s3: { condition: service_healthy, required: false }
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        b="$$S3_BUCKET_NOVU"
+        if echo "s3.bucket.list" | weed shell -master=s3:9333 | grep -qw "$$b"; then
+          echo "bucket $$b exists"
+        else
+          echo "s3.bucket.create -name $$b" | weed shell -master=s3:9333
+        fi
+    environment:
+      S3_BUCKET_NOVU: ${S3_BUCKET_NOVU:?set in .env}
+
+  logto:
+    image: svhd/logto:1.47.0
+    profiles: [logto, core, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+    # --swe = skip when exists: seeding is idempotent across restarts.
+    entrypoint: ["sh", "-c", "npm run cli db seed -- --swe && npm start"]
+    environment:
+      TRUST_PROXY_HEADER: 1
+      DB_URL: ${LOGTO_DB_URL:?set in .env}
+      ENDPOINT: ${LOGTO_ENDPOINT:?set in .env}
+      ADMIN_ENDPOINT: ${LOGTO_ADMIN_ENDPOINT:?set in .env}
+    ports: ["127.0.0.1:3001:3001", "127.0.0.1:3002:3002"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3001/api/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.6
+    profiles: [centrifugo, core, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      redis: { condition: service_healthy, required: false }
+    command: ["centrifugo", "-c", "/centrifugo/config.json"]
+    environment:
+      CENTRIFUGO_ENGINE_REDIS_ADDRESS: redis://${REDIS_HOST:?set in .env}:${REDIS_PORT:?set in .env}/1
+      CENTRIFUGO_ENGINE_REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      CENTRIFUGO_HTTP_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: ${WEB_ORIGIN:?set in .env}
+    volumes: [./config/centrifugo/config.json:/centrifugo/config.json:ro]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  observability:
+    # Grafana + Loki + Tempo + Mimir + OTel collector in one dev image.
+    # Production runs the LGTM components separately (deploy/observability).
+    image: grafana/otel-lgtm:0.43.0
+    profiles: [observability, core, full]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [observability:/data]
+    ports: ["127.0.0.1:3300:3000", "127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+
+  ratelimit:
+    image: envoyproxy/ratelimit:1a27121a
+    profiles: [gateway, core, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      redis: { condition: service_healthy, required: false }
+    command: /bin/ratelimit
+    environment:
+      USE_STATSD: "false"
+      LOG_LEVEL: info
+      REDIS_SOCKET_TYPE: tcp
+      REDIS_URL: ${REDIS_HOST:?set in .env}:${REDIS_PORT:?set in .env}
+      REDIS_AUTH: ${REDIS_PASSWORD:?set in .env}
+      RUNTIME_ROOT: /data
+      RUNTIME_SUBDIRECTORY: ratelimit
+      RUNTIME_WATCH_ROOT: "false"
+      GRPC_PORT: 8081
+    volumes: [./config/envoy/ratelimit/config.yaml:/data/ratelimit/config/config.yaml:ro]
+    # Distroless image: no shell for a healthcheck. Envoy fails open if it
+    # is not up yet (failure_mode_deny: false).
+
+  envoy:
+    image: envoyproxy/envoy:v1.36-latest
+    profiles: [gateway, core, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      ratelimit: { condition: service_started, required: false }
+      # Not required: the gateway starts (and fails requests fast through its
+      # circuit breakers) even if a service is down.
+      user-svc: { condition: service_started, required: false }
+      organizer-svc: { condition: service_started, required: false }
+      event-svc: { condition: service_started, required: false }
+      media-svc: { condition: service_started, required: false }
+      inventory-svc: { condition: service_started, required: false }
+      payment-svc: { condition: service_started, required: false }
+      order-svc: { condition: service_started, required: false }
+      ticket-svc: { condition: service_started, required: false }
+      ledger-svc: { condition: service_started, required: false }
+      queue-svc: { condition: service_started, required: false }
+      checkin-svc: { condition: service_started, required: false }
+      search-svc: { condition: service_started, required: false }
+    entrypoint: ["/etc/envoy/entrypoint.sh"]
+    environment:
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?set in .env}
+      LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set in .env}
+      LOGTO_INTERNAL_HOST: ${LOGTO_INTERNAL_HOST:?set in .env}
+      LOGTO_INTERNAL_PORT: ${LOGTO_INTERNAL_PORT:?set in .env}
+    volumes: [./config/envoy:/etc/envoy:ro]
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:9901:9901"]
+    healthcheck:
+      # Image has no curl/wget; bash's /dev/tcp hits the gateway's own /healthz.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /healthz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ------------------------------------------------------- Golan services
+  user-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: user-svc } }
+    image: golan/user-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: user-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      BOOTSTRAP_SUPERADMIN_EMAIL: ${BOOTSTRAP_SUPERADMIN_EMAIL:-}
+
+  # One-shot, run by hand: docker compose run --rm logto-bootstrap
+  # Prints the exact manual checklist when something can't be automated.
+  logto-bootstrap:
+    image: golan/user-svc:dev
+    profiles: [bootstrap]
+    restart: "no"
+    command: ["logto-bootstrap"]
+    depends_on:
+      logto: { condition: service_healthy, required: false }
+    environment:
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?set in .env}
+      LOGTO_INTERNAL_URL: http://${LOGTO_INTERNAL_HOST}:${LOGTO_INTERNAL_PORT}
+      LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      LOGTO_M2M_APP_ID: ${LOGTO_M2M_APP_ID:-}
+      LOGTO_M2M_APP_SECRET: ${LOGTO_M2M_APP_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+
+  organizer-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: organizer-svc } }
+    image: golan/organizer-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      user-svc: { condition: service_healthy }
+      media-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: organizer-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      PAYOUT_ENCRYPTION_KEY: ${PAYOUT_ENCRYPTION_KEY:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      MEDIA_SVC_ADDR: ${MEDIA_SVC_ADDR:?set in .env}
+
+  event-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: event-svc } }
+    image: golan/event-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      organizer-svc: { condition: service_healthy }
+      user-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: event-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+
+  media-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: media-svc } }
+    image: golan/media-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+      s3: { condition: service_healthy, required: false }
+      user-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: media-svc
+      S3_ENDPOINT: ${S3_ENDPOINT:?set in .env}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?set in .env}
+      S3_REGION: ${S3_REGION:?set in .env}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set in .env}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:?set in .env}
+      S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:?set in .env}
+      S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:?set in .env}
+      IMGPROXY_URL: ${IMGPROXY_URL:?set in .env}
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?set in .env}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?set in .env}
+      CLAMAV_ADDR: ${CLAMAV_ADDR:?set in .env}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+
+  inventory-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: inventory-svc } }
+    image: golan/inventory-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      redis: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: inventory-svc
+      REDIS_URL: ${REDIS_URL:?set in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+
+  payment-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: payment-svc } }
+    image: golan/payment-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: payment-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      MIDTRANS_BASE_URL: ${MIDTRANS_BASE_URL:?set in .env}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?set in .env}
+      MIDTRANS_QRIS_ACQUIRER: ${MIDTRANS_QRIS_ACQUIRER:?set in .env}
+
+  # Local Midtrans simulator: same API shape, signed notifications, plus
+  # /_sim/pay/<order_id> to "scan" a QR. Refuses APP_ENV=production.
+  fake-midtrans:
+    <<: *go-service
+    image: golan/payment-svc:dev
+    profiles: [dev]
+    command: ["fake-midtrans"]
+    pull_policy: never  # same image as payment-svc, built locally
+    depends_on:
+      payment-svc: { condition: service_started, required: false }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?set in .env}
+      MIDTRANS_WEBHOOK_URL: ${MIDTRANS_WEBHOOK_URL:?set in .env}
+    ports: ["127.0.0.1:8090:8080"]
+
+  order-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: order-svc } }
+    image: golan/order-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+      inventory-svc: { condition: service_healthy }
+      payment-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: order-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      INVENTORY_SVC_ADDR: ${INVENTORY_SVC_ADDR:?set in .env}
+      PAYMENT_SVC_ADDR: ${PAYMENT_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      ORDER_PAYMENT_TTL: ${ORDER_PAYMENT_TTL:-10m}
+      ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+
+  ticket-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: ticket-svc } }
+    image: golan/ticket-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: ticket-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      TICKET_QR_KEY: ${TICKET_QR_KEY:?set in .env}
+
+  ledger-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: ledger-svc } }
+    image: golan/ledger-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      organizer-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: ledger-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+
+  payout-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: payout-svc } }
+    image: golan/payout-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      organizer-svc: { condition: service_healthy }
+      ledger-svc: { condition: service_healthy }
+      event-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: payout-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MIDTRANS_PAYOUT_BASE_URL: ${MIDTRANS_PAYOUT_BASE_URL:?set in .env}
+      MIDTRANS_PAYOUT_CREATOR_KEY: ${MIDTRANS_PAYOUT_CREATOR_KEY:?set in .env}
+      MIDTRANS_PAYOUT_APPROVER_KEY: ${MIDTRANS_PAYOUT_APPROVER_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_KEY: ${MIDTRANS_PAYOUT_NOTIFICATION_KEY:?set in .env}
+
+  # Local Iris (Midtrans Payouts) simulator: same API shape and signed
+  # notifications; account 0000000000 fails on approval. Refuses production.
+  fake-iris:
+    <<: *go-service
+    image: golan/payout-svc:dev
+    profiles: [dev]
+    command: ["fake-iris"]
+    pull_policy: never  # same image as payout-svc, built locally
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      MIDTRANS_PAYOUT_CREATOR_KEY: ${MIDTRANS_PAYOUT_CREATOR_KEY:?set in .env}
+      MIDTRANS_PAYOUT_APPROVER_KEY: ${MIDTRANS_PAYOUT_APPROVER_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_KEY: ${MIDTRANS_PAYOUT_NOTIFICATION_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_URL: ${MIDTRANS_PAYOUT_NOTIFICATION_URL:?set in .env}
+    ports: ["127.0.0.1:8091:8080"]
+
+  queue-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: queue-svc } }
+    image: golan/queue-svc:dev
+    depends_on:
+      redis: { condition: service_healthy, required: false }
+      centrifugo: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: queue-svc
+      REDIS_URL: ${REDIS_URL:?set in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set in .env}
+      QUEUE_ADMIT_PER_SECOND: ${QUEUE_ADMIT_PER_SECOND:-200}
+      QUEUE_ADMISSION_TTL: ${QUEUE_ADMISSION_TTL:-5m}
+      QUEUE_OPENS_BEFORE: ${QUEUE_OPENS_BEFORE:-30m}
+
+  checkin-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: checkin-svc } }
+    image: golan/checkin-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      centrifugo: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+      organizer-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: checkin-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      TICKET_QR_KEY: ${TICKET_QR_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+
+  search-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: search-svc } }
+    image: golan/search-svc:dev
+    depends_on:
+      kafka: { condition: service_healthy, required: false }
+      meilisearch: { condition: service_healthy, required: false }
+      qdrant: { condition: service_healthy, required: false }
+      fake-embeddings: { condition: service_started, required: false }
+      embeddings: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: search-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MEILI_URL: ${MEILI_URL:?set in .env}
+      MEILI_API_KEY: ${MEILI_API_KEY:?set in .env}
+      QDRANT_URL: ${QDRANT_URL:?set in .env}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?set in .env}
+      EMBEDDING_URL: ${EMBEDDING_URL:?set in .env}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set in .env}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?set in .env}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:?set in .env}
+
+  # Local stand-in for the embedding model (hashes words; not semantic).
+  # Same image as search-svc; refuses APP_ENV=production.
+  fake-embeddings:
+    <<: *go-service
+    image: golan/search-svc:dev
+    profiles: [dev]
+    command: ["fake-embeddings"]
+    pull_policy: never
+    healthcheck: { disable: true }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set in .env}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:?set in .env}
+
+  # The real model, self-hosted on CPU (ADR 0006). Downloads the model from
+  # Hugging Face on first start into the volume; ~1 GB RAM.
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    profiles: [embeddings]
+    restart: unless-stopped
+    logging: *logging
+    command: ["--model-id", "${EMBEDDING_MODEL:?set in .env}", "--api-key", "${EMBEDDING_API_KEY:?set in .env}"]
+    volumes: [embeddings:/data]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 3s
+      retries: 60
+
+  notification-svc:
+    <<: *go-service
+    build: { context: ., args: { SVC: notification-svc } }
+    image: golan/notification-svc:dev
+    # No depends_on for Novu: startup provisioning retries for 3 min, and
+    # the real Novu may be cloud-hosted, not in this compose file.
+    depends_on:
+      kafka: { condition: service_healthy, required: false }
+      nats: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: notification-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      NATS_URL: ${NATS_URL:?set in .env}
+      NATS_USER: ${NATS_USER:?set in .env}
+      NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      NOVU_API_URL: ${NOVU_API_URL:?set in .env}
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+      NOVU_SYNC_TARGET_ENVIRONMENT_ID: ${NOVU_SYNC_TARGET_ENVIRONMENT_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Golan Event}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-}
+      APNS_PRIVATE_KEY: ${APNS_PRIVATE_KEY:-}
+      APNS_PRODUCTION: ${APNS_PRODUCTION:-false}
+
+  # Local stand-in for the Novu API (records triggers, sends nothing).
+  # Same image as notification-svc; refuses APP_ENV=production.
+  fake-novu:
+    <<: *go-service
+    image: golan/notification-svc:dev
+    profiles: [dev]
+    command: ["fake-novu"]
+    pull_policy: never
+    ports: ["127.0.0.1:3011:8080"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+
+  # Catches the real Novu's email locally: inbox at http://127.0.0.1:8025.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    ports: ["127.0.0.1:8025:8025"]
+
+  # War-ticket load test, run by `make war-test` (never by `docker compose up`).
+  k6:
+    image: grafana/k6:1.5.0
+    profiles: [load]
+    restart: "no"
+    volumes: [./tests/load:/scripts:ro]
+    environment:
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
+      ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
+
+  # End-to-end test, run by `make e2e` (never by `docker compose up`).
+  # PostgreSQL backup and restore test (spec §13): `make backup`,
+  # `make backup-test`. Production schedules the same scripts as a k3s
+  # CronJob (deploy/k8s). Same image as the server so pg_dump matches it.
+  backup:
+    image: postgres:18-alpine
+    profiles: [backup]
+    restart: "no"
+    logging: *logging
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set in .env}
+      LOGTO_DB_URL: ${LOGTO_DB_URL:-}
+      BACKUP_DIR: /backups
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      RESTORE_TEST_URL: ${RESTORE_TEST_URL:?set in .env}
+    volumes:
+      - ./config/backup:/scripts:ro
+      - backups:/backups
+    entrypoint: ["/bin/sh"]
+    command: ["/scripts/backup.sh"]
+
+  e2e:
+    build: { context: ., target: e2e }
+    image: golan/e2e:dev
+    profiles: [e2e]
+    restart: "no"
+    environment:
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MEDIA_SVC_ADDR: ${MEDIA_SVC_ADDR:?set in .env}
+      ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
+      TICKET_SVC_ADDR: ${TICKET_SVC_ADDR:?set in .env}
+      LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      PAYOUT_SVC_ADDR: ${PAYOUT_SVC_ADDR:?set in .env}
+      QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
+      CHECKIN_SVC_ADDR: ${CHECKIN_SVC_ADDR:?set in .env}
+      SEARCH_SVC_ADDR: ${SEARCH_SVC_ADDR:?set in .env}
+      FAKE_NOVU_URL: http://fake-novu:8080
+      NOVU_API_KEY: ${NOVU_API_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      E2E_GATEWAY_URL: http://envoy:8080
+      E2E_FAKE_MIDTRANS_URL: http://fake-midtrans:8080
+      E2E_FAKE_IRIS_URL: http://fake-iris:8080
+      # Presigned S3 URLs name the host the browser uses; dial the container.
+      E2E_S3_INTERNAL_HOST: s3:8333
+
+  # SvelteKit SSR + BFF. For day-to-day work run `npm run dev -w apps/web` on
+  # the host instead (WEB_ORIGIN=http://localhost:5173). In a container the
+  # Logto issuer must resolve the same from the browser and from inside the
+  # network, which `localhost` can't, so this service targets deployments
+  # where LOGTO_ENDPOINT is a real hostname.
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: golan/web:dev
+    profiles: [web, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      envoy: { condition: service_healthy, required: false }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      ORIGIN: ${WEB_ORIGIN:?set in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      API_URL: http://envoy:8080
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?set in .env}
+      LOGTO_APP_ID: ${LOGTO_APP_ID:-}  # empty: the web refuses to start
+      LOGTO_APP_SECRET: ${LOGTO_APP_SECRET:-}
+      LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set in .env}
+      LOGTO_COOKIE_ENCRYPTION_KEY: ${LOGTO_COOKIE_ENCRYPTION_KEY:?set in .env}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set in .env}
+      CENTRIFUGO_PUBLIC_URL: ${CENTRIFUGO_PUBLIC_URL:?set in .env}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports: ["127.0.0.1:3000:3000"]
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.1
+    profiles: [meilisearch, core, full]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_API_KEY:?set in .env}
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    volumes: [meilisearch:/meili_data]
+    ports: ["127.0.0.1:7700:7700"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7700/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    profiles: [qdrant, core, full]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?set in .env}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes: [qdrant:/qdrant/storage]
+    ports: ["127.0.0.1:6333:6333"]
+    healthcheck:
+      # Image ships no curl/wget; bash's /dev/tcp is enough for /readyz.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  imgproxy:
+    image: darthsim/imgproxy:v4.0.27
+    profiles: [imgproxy, core, full]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      # Signed URLs only: an unsigned request is rejected, so nobody can make
+      # us resize arbitrary images on our bill.
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?set in .env}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?set in .env}
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_ENDPOINT: ${S3_ENDPOINT:?set in .env}
+      IMGPROXY_S3_REGION: ${S3_REGION:?set in .env}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set in .env}
+      # Only the public bucket: quarantined (unscanned) uploads are never served.
+      IMGPROXY_ALLOWED_SOURCES: s3://${S3_BUCKET_PUBLIC:?set in .env}/
+    ports: ["127.0.0.1:8088:8080"]
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  clamav:
+    image: clamav/clamav:1.5.5
+    profiles: [clamav, core, full]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [clamav:/var/lib/clamav]
+    healthcheck:
+      # First start downloads signatures (~300 MB), hence the long start period.
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s
+
+  mongo:
+    image: mongo:8.0.40
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${NOVU_MONGO_USER:?set in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${NOVU_MONGO_PASSWORD:?set in .env}
+    volumes: [mongo:/data/db]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet -u \"$$MONGO_INITDB_ROOT_USERNAME\" -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --eval \"db.adminCommand('ping').ok\""]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  novu-api:
+    image: ghcr.io/novuhq/novu/api:3.21.0
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on: &novu-deps
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy, required: false }
+      s3-init: { condition: service_completed_successfully, required: false }
+    environment: &novu-env
+      NODE_ENV: production
+      PORT: 3000
+      API_ROOT_URL: http://localhost:3010
+      FRONT_BASE_URL: http://localhost:4000
+      MONGO_URL: mongodb://${NOVU_MONGO_USER}:${NOVU_MONGO_PASSWORD}@mongo:27017/novu-db?authSource=admin
+      MONGO_MIN_POOL_SIZE: 2
+      MONGO_MAX_POOL_SIZE: 10
+      MONGO_AUTO_CREATE_INDEXES: "true"
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # DB 2 keeps Novu's keys apart from ours (0) and Centrifugo's (1).
+      REDIS_DB_INDEX: 2
+      REDIS_CACHE_SERVICE_HOST: ${REDIS_HOST}
+      REDIS_CACHE_SERVICE_PORT: ${REDIS_PORT}
+      S3_LOCAL_STACK: ${S3_ENDPOINT}
+      S3_BUCKET_NAME: ${S3_BUCKET_NOVU}
+      S3_REGION: ${S3_REGION}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      JWT_SECRET: ${NOVU_JWT_SECRET:?set in .env}
+      STORE_ENCRYPTION_KEY: ${NOVU_STORE_ENCRYPTION_KEY:?set in .env}
+      NOVU_SECRET_KEY: ${NOVU_API_KEY:?set in .env}
+      SUBSCRIBER_WIDGET_JWT_EXPIRATION_TIME: 15d
+      IS_SELF_HOSTED: "true"
+      IS_V2_ENABLED: "true"
+      IS_NEW_MESSAGES_API_RESPONSE_ENABLED: "true"
+      IS_API_IDEMPOTENCY_ENABLED: "false"
+      IS_API_RATE_LIMITING_ENABLED: "false"
+      NEW_RELIC_ENABLED: "false"
+    ports: ["127.0.0.1:3010:3000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/v1/health-check"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  novu-worker:
+    image: ghcr.io/novuhq/novu/worker:3.21.0
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on: *novu-deps
+    environment:
+      <<: *novu-env
+      PORT: 3004
+      API_ROOT_URL: http://novu-api:3000
+      BROADCAST_QUEUE_CHUNK_SIZE: 100
+      MULTICAST_QUEUE_CHUNK_SIZE: 100
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3004/v1/health-check"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  novu-ws:
+    image: ghcr.io/novuhq/novu/ws:3.21.0
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on: *novu-deps
+    environment:
+      <<: *novu-env
+      PORT: 3002
+      API_ROOT_URL: http://novu-api:3000
+    ports: ["127.0.0.1:3012:3002"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3002/v1/health-check"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  novu-dashboard:
+    image: ghcr.io/novuhq/novu/dashboard:3.21.0
+    profiles: [novu, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      novu-api: { condition: service_healthy }
+    environment:
+      VITE_API_HOSTNAME: http://localhost:3010
+      VITE_WEBSOCKET_HOSTNAME: http://localhost:3012
+    ports: ["127.0.0.1:4000:4000"]
+
+volumes:
+  postgres:
+  backups:
+  redis:
+  kafka:
+  nats:
+  s3:
+  observability:
+  meilisearch:
+  qdrant:
+  embeddings:
+  clamav:
+  mongo:

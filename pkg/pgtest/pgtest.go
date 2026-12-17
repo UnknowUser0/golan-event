@@ -23,7 +23,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/pg"
 )
 
-// Image matches deploy/compose so tests run on the production major version.
+// Image matches the dev compose.yaml so tests run on the production major version.
 const Image = "postgres:18-alpine"
 
 var (

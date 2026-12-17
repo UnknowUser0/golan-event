@@ -13,18 +13,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-    networks: [default, dokploy-network]
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: dokploy-network
-      traefik.http.routers.gevent-meili.rule: Host(`${MEILI_HOST:?set}`)
-      traefik.http.routers.gevent-meili.entrypoints: websecure
-      traefik.http.routers.gevent-meili.tls.certresolver: letsencrypt
-      traefik.http.routers.gevent-meili.service: gevent-meili
-      traefik.http.services.gevent-meili.loadbalancer.server.port: "7700"
 volumes:
   meilisearch:
 
-networks:
-  dokploy-network:
-    external: true

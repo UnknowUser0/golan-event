@@ -226,10 +226,10 @@ app). Go services report Error-level logs and Internal or Unknown RPC
 failures; the web app reports server and browser errors. Personal data is
 not sent (no user info, cookies, headers, bodies or query strings).
 
-Alert rules for Prometheus are in `deploy/observability/alerts.yaml`: RPC
+Alert rules for Prometheus are in `config/observability/alerts.yaml`: RPC
 error rate above 2%, checkout p99 above 2 s, and any payment reconciliation
 mismatch. `make alerts-check` validates them. Details:
-`deploy/observability/README.md`.
+`config/observability/README.md`.
 
 `make backup` dumps the golan and logto databases with per-table row counts;
 `make backup-test` restores the latest dump into a scratch database and

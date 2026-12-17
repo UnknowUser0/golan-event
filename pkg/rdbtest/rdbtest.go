@@ -15,7 +15,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/rdb"
 )
 
-// Image matches deploy/compose.
+// Image matches the dev compose.yaml.
 const Image = "redis:8.6-alpine"
 
 var (

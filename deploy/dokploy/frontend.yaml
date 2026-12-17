@@ -2,7 +2,7 @@
 services:
   golan-web:
     build:
-      context: .
+      context: ../..
       dockerfile: apps/web/Dockerfile
     image: golan/web:dev
     restart: unless-stopped
@@ -24,9 +24,6 @@ services:
       LOGTO_APP_ID: ${LOGTO_APP_ID:-}
       LOGTO_APP_SECRET: ${LOGTO_APP_SECRET:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
-    networks:
-    - default
-    - dokploy-network
     healthcheck:
       test:
       - CMD
@@ -37,14 +34,3 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
-    labels:
-      traefik.enable: 'true'
-      traefik.docker.network: dokploy-network
-      traefik.http.routers.gevent-web.rule: Host(`${WEB_HOST:?set}`)
-      traefik.http.routers.gevent-web.entrypoints: websecure
-      traefik.http.routers.gevent-web.tls.certresolver: letsencrypt
-      traefik.http.routers.gevent-web.service: gevent-web
-      traefik.http.services.gevent-web.loadbalancer.server.port: '3000'
-networks:
-  dokploy-network:
-    external: true

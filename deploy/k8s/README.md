@@ -1,7 +1,7 @@
 # k3s manifests
 
 Production runs on k3s (spec §13). Local development uses Compose
-(`deploy/compose`); both read the same variable names (spec §8).
+(`compose.yaml`); both read the same variable names (spec §8).
 
 ## What is here
 

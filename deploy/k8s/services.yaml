@@ -1,5 +1,5 @@
 # The Go services, one Deployment + Service each, generated from
-# deploy/compose/compose.yaml so every service reads exactly the variables it
+# compose.yaml so every service reads exactly the variables it
 # reads under Compose: non-secrets from the golan-config ConfigMap, secrets
 # from the golan-secrets Secret (both built by kustomize from split-env.sh's
 # output). A service never sees another service's secrets.

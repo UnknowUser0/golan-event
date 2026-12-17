@@ -1,7 +1,7 @@
 # Centrifugo
 
 Config here is structure only; every secret and URL comes from `.env` via
-`CENTRIFUGO_*` variables mapped in `deploy/compose/compose.yaml`.
+`CENTRIFUGO_*` variables mapped in `compose.yaml`.
 
 Namespaces:
 

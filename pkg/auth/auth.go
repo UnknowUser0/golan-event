@@ -2,7 +2,7 @@
 //
 // Envoy validates the Logto JWT (signature, issuer, audience, expiry) and
 // forwards the verified payload in x-jwt-payload; Envoy also strips any
-// client-sent copy first (deploy/envoy). Services are only reachable from
+// client-sent copy first (config/envoy). Services are only reachable from
 // Envoy and each other, so they trust this header instead of re-validating.
 package auth
 

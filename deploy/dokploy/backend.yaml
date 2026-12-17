@@ -1,5 +1,6 @@
-# Backend: Golan services + API gateway (Envoy). Deployed by Dokploy from GitHub.
-# Variables come from the service's Environment tab; infra is reached by domain or IP:port.
+# Backend: the 14 Go services plus the API gateway (Envoy), built from this repo by Dokploy (GitHub provider).
+# Variables come from the service's Environment tab. Infra is reached by domain or host IP:port.
+# Domains are set in the Dokploy Domains tab (envoy -> port 8080), not as labels here.
 services:
   user-svc:
     restart: unless-stopped
@@ -18,7 +19,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: user-svc
     image: golan/user-svc:dev
@@ -51,7 +52,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: organizer-svc
     image: golan/organizer-svc:dev
@@ -91,7 +92,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: event-svc
     image: golan/event-svc:dev
@@ -130,7 +131,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: media-svc
     image: golan/media-svc:dev
@@ -179,7 +180,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: inventory-svc
     image: golan/inventory-svc:dev
@@ -210,7 +211,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: payment-svc
     image: golan/payment-svc:dev
@@ -249,7 +250,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: order-svc
     image: golan/order-svc:dev
@@ -298,7 +299,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: ticket-svc
     image: golan/ticket-svc:dev
@@ -331,7 +332,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: ledger-svc
     image: golan/ledger-svc:dev
@@ -367,7 +368,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: payout-svc
     image: golan/payout-svc:dev
@@ -415,7 +416,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: queue-svc
     image: golan/queue-svc:dev
@@ -457,7 +458,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: checkin-svc
     image: golan/checkin-svc:dev
@@ -500,7 +501,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: search-svc
     image: golan/search-svc:dev
@@ -545,7 +546,7 @@ services:
       retries: 30
       start_period: 10s
     build:
-      context: .
+      context: ../..
       args:
         SVC: notification-svc
     image: golan/notification-svc:dev
@@ -692,7 +693,7 @@ services:
       RUNTIME_WATCH_ROOT: 'false'
       GRPC_PORT: 8081
     volumes:
-    - ./deploy/envoy/ratelimit/config.yaml:/data/ratelimit/config/config.yaml:ro
+    - ../../config/envoy/ratelimit/config.yaml:/data/ratelimit/config/config.yaml:ro
   envoy:
     image: envoyproxy/envoy:v1.36-latest
     restart: unless-stopped
@@ -737,8 +738,8 @@ services:
       LOGTO_INTERNAL_HOST: ${LOGTO_INTERNAL_HOST:?set in .env}
       LOGTO_INTERNAL_PORT: ${LOGTO_INTERNAL_PORT:?set in .env}
     volumes:
-    - ./deploy/envoy:/etc/envoy:ro
-    - ./deploy/dokploy/envoy.tmpl.yaml:/etc/envoy/envoy.tmpl.yaml:ro
+    - ../../config/envoy:/etc/envoy:ro
+    - ./envoy.tmpl.yaml:/etc/envoy/envoy.tmpl.yaml:ro
     healthcheck:
       test:
       - CMD
@@ -750,17 +751,3 @@ services:
       retries: 20
     ports:
     - 18080:8080
-    networks:
-    - default
-    - dokploy-network
-    labels:
-      traefik.enable: 'true'
-      traefik.docker.network: dokploy-network
-      traefik.http.routers.gevent-api.rule: Host(`${API_HOST:?set}`)
-      traefik.http.routers.gevent-api.entrypoints: websecure
-      traefik.http.routers.gevent-api.tls.certresolver: letsencrypt
-      traefik.http.routers.gevent-api.service: gevent-api
-      traefik.http.services.gevent-api.loadbalancer.server.port: '8080'
-networks:
-  dokploy-network:
-    external: true
