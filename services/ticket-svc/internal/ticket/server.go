@@ -22,15 +22,38 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	checkinv1 "github.com/UnknowUser0/golan-event/gen/go/golan/checkin/v1"
 	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
 	ticketv1 "github.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
+	"github.com/UnknowUser0/golan-event/pkg/outbox"
+	"github.com/UnknowUser0/golan-event/pkg/ticketqr"
 )
+
+// Topic carries TicketChanged for checkin-svc's gate copy.
+const Topic = "ticket.events"
 
 type Server struct {
 	ticketv1.UnimplementedTicketServiceServer
 	DB *pgxpool.Pool
+	// QRKey is the master secret for rotating QR keys (pkg/ticketqr),
+	// shared with checkin-svc.
+	QRKey []byte
+	Now   func() time.Time
+}
+
+// changed stages the ticket's new state for ticket.events in tx.
+func changed(ctx context.Context, tx pgx.Tx, id string) error {
+	var ev ticketv1.TicketChanged
+	var tid, eid, oid uuid.UUID
+	var st string
+	if err := tx.QueryRow(ctx, `SELECT id, event_id, organization_id, tier_name, holder_name, code, status, version
+		FROM tickets WHERE id = $1`, id).Scan(&tid, &eid, &oid, &ev.TierName, &ev.HolderName, &ev.Code, &st, &ev.Version); err != nil {
+		return err
+	}
+	ev.TicketId, ev.EventId, ev.OrganizationId, ev.Status = tid.String(), eid.String(), oid.String(), statusEnum[st]
+	return outbox.Add(ctx, tx, Topic, ev.TicketId, &ev)
 }
 
 const cols = `id, order_id, event_id, tier_id, event_title, tier_name, holder_user_id, holder_name, status,
@@ -92,25 +115,74 @@ func (s *Server) HandleOrder(ctx context.Context, r *kgo.Record) error {
 			slog.Error("ticket: undecodable OrderRefunded skipped", "err", err)
 			return nil
 		}
-		tag, err := s.DB.Exec(ctx, `UPDATE tickets SET status = 'void', transfer_to_email = '', updated_at = now()
-			WHERE order_id = $1 AND status <> 'void'`, ev.GetOrderId())
-		if err == nil && tag.RowsAffected() > 0 {
-			slog.Info("ticket: voided after refund", "order", ev.GetOrderId(), "tickets", tag.RowsAffected())
-		}
-		return err
+		return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+			rows, err := tx.Query(ctx, `UPDATE tickets SET status = 'void', transfer_to_email = '', updated_at = now(), version = version + 1
+				WHERE order_id = $1 AND status <> 'void' RETURNING id::text`, ev.GetOrderId())
+			if err != nil {
+				return err
+			}
+			ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+			if err != nil {
+				return err
+			}
+			for _, id := range ids {
+				if err := changed(ctx, tx, id); err != nil {
+					return err
+				}
+			}
+			if len(ids) > 0 {
+				slog.Info("ticket: voided after refund", "order", ev.GetOrderId(), "tickets", len(ids))
+			}
+			return nil
+		})
 	}
 	return nil
+}
+
+// HandleCheckin consumes checkin.events: a checked-in ticket shows as used
+// in the holder's app and can no longer be transferred. Idempotent.
+func (s *Server) HandleCheckin(ctx context.Context, r *kgo.Record) error {
+	if kafka.TypeOf(r) != string(proto.MessageName(&checkinv1.TicketCheckedIn{})) {
+		return nil
+	}
+	var ev checkinv1.TicketCheckedIn
+	if err := proto.Unmarshal(r.Value, &ev); err != nil {
+		slog.Error("ticket: undecodable TicketCheckedIn skipped", "err", err)
+		return nil
+	}
+	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		var id string
+		err := tx.QueryRow(ctx, `UPDATE tickets SET status = 'used', updated_at = now(), version = version + 1
+			WHERE id = $1 AND status = 'valid' RETURNING id::text`, ev.GetTicketId()).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil // already used, or void/transferring: the gate decided on its own copy
+		}
+		if err != nil {
+			return err
+		}
+		return changed(ctx, tx, id)
+	})
 }
 
 func (s *Server) issue(ctx context.Context, ev *orderv1.OrderIssued) error {
 	for seq := int32(1); seq <= ev.GetQuantity(); seq++ {
 		for attempt := 0; ; attempt++ {
-			_, err := s.DB.Exec(ctx, `INSERT INTO tickets (id, order_id, seq, event_id, tier_id, organization_id, event_title, tier_name,
+			err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+				var id string
+				err := tx.QueryRow(ctx, `INSERT INTO tickets (id, order_id, seq, event_id, tier_id, organization_id, event_title, tier_name,
 				event_starts_at, event_ends_at, holder_user_id, holder_name, holder_email, status, code)
-				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'valid',$14) ON CONFLICT (order_id, seq) DO NOTHING`,
-				uuid.New(), ev.GetOrderId(), seq, ev.GetEventId(), ev.GetTierId(), ev.GetOrganizationId(), ev.GetEventTitle(), ev.GetTierName(),
-				ev.GetEventStartsAt().AsTime(), ev.GetEventEndsAt().AsTime(), ev.GetUserId(), ev.GetBuyerName(),
-				strings.ToLower(ev.GetBuyerEmail()), newCode())
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'valid',$14) ON CONFLICT (order_id, seq) DO NOTHING RETURNING id::text`,
+					uuid.New(), ev.GetOrderId(), seq, ev.GetEventId(), ev.GetTierId(), ev.GetOrganizationId(), ev.GetEventTitle(), ev.GetTierName(),
+					ev.GetEventStartsAt().AsTime(), ev.GetEventEndsAt().AsTime(), ev.GetUserId(), ev.GetBuyerName(),
+					strings.ToLower(ev.GetBuyerEmail()), newCode()).Scan(&id)
+				if errors.Is(err, pgx.ErrNoRows) {
+					return nil // already issued: a redelivered event
+				}
+				if err != nil {
+					return err
+				}
+				return changed(ctx, tx, id)
+			})
 			if isUniqueViolation(err, "tickets_code_key") && attempt < 5 {
 				continue // a code collision: draw again
 			}
@@ -169,7 +241,11 @@ func (s *Server) GetTicket(ctx context.Context, r *ticketv1.GetTicketRequest) (*
 	if err != nil {
 		return nil, err
 	}
-	return &ticketv1.GetTicketResponse{Ticket: t}, nil
+	out := &ticketv1.GetTicketResponse{Ticket: t, ServerTime: timestamppb.New(s.Now())}
+	if t.Status == ticketv1.TicketStatus_TICKET_STATUS_VALID {
+		out.QrKey = ticketqr.Key(s.QRKey, t.Id, t.Code)
+	}
+	return out, nil
 }
 
 func (s *Server) TransferTicket(ctx context.Context, r *ticketv1.TransferTicketRequest) (*ticketv1.TransferTicketResponse, error) {
@@ -192,9 +268,11 @@ func (s *Server) TransferTicket(ctx context.Context, r *ticketv1.TransferTicketR
 		case to == strings.ToLower(email):
 			return status.Error(codes.InvalidArgument, "this ticket is already yours")
 		}
-		out, err = scan(tx.QueryRow(ctx, `UPDATE tickets SET status = 'transfer_pending', transfer_to_email = $2, updated_at = now()
-			WHERE id = $1 RETURNING `+cols, t.Id, to))
-		return err
+		if out, err = scan(tx.QueryRow(ctx, `UPDATE tickets SET status = 'transfer_pending', transfer_to_email = $2, updated_at = now(),
+			version = version + 1 WHERE id = $1 RETURNING `+cols, t.Id, to)); err != nil {
+			return err
+		}
+		return changed(ctx, tx, t.Id)
 	})
 	if err != nil {
 		return nil, err
@@ -212,9 +290,11 @@ func (s *Server) CancelTransfer(ctx context.Context, r *ticketv1.CancelTransferR
 		if t.Status != ticketv1.TicketStatus_TICKET_STATUS_TRANSFER_PENDING {
 			return status.Error(codes.FailedPrecondition, "no transfer is waiting on this ticket")
 		}
-		out, err = scan(tx.QueryRow(ctx, `UPDATE tickets SET status = 'valid', transfer_to_email = '', updated_at = now()
-			WHERE id = $1 RETURNING `+cols, t.Id))
-		return err
+		if out, err = scan(tx.QueryRow(ctx, `UPDATE tickets SET status = 'valid', transfer_to_email = '', updated_at = now(),
+			version = version + 1 WHERE id = $1 RETURNING `+cols, t.Id)); err != nil {
+			return err
+		}
+		return changed(ctx, tx, t.Id)
 	})
 	if err != nil {
 		return nil, err
@@ -266,10 +346,16 @@ func (s *Server) AcceptTransfer(ctx context.Context, r *ticketv1.AcceptTransferR
 	}
 	var out *ticketv1.Ticket
 	for attempt := 0; ; attempt++ {
-		out, err = scan(s.DB.QueryRow(ctx, `UPDATE tickets SET status = 'valid', transfer_to_email = '', holder_user_id = $3,
-			holder_name = $4, holder_email = $2, code = $5, updated_at = now()
-			WHERE id = $1 AND status = 'transfer_pending' AND transfer_to_email = $2 AND event_starts_at > now()
-			RETURNING `+cols, id, email, c.Sub, c.Name, newCode()))
+		err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+			var err error
+			if out, err = scan(tx.QueryRow(ctx, `UPDATE tickets SET status = 'valid', transfer_to_email = '', holder_user_id = $3,
+				holder_name = $4, holder_email = $2, code = $5, updated_at = now(), version = version + 1
+				WHERE id = $1 AND status = 'transfer_pending' AND transfer_to_email = $2 AND event_starts_at > now()
+				RETURNING `+cols, id, email, c.Sub, c.Name, newCode())); err != nil {
+				return err
+			}
+			return changed(ctx, tx, out.Id)
+		})
 		if isUniqueViolation(err, "tickets_code_key") && attempt < 5 {
 			continue
 		}

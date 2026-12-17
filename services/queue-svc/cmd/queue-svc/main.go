@@ -16,6 +16,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/admission"
 	"github.com/UnknowUser0/golan-event/pkg/config"
 	"github.com/UnknowUser0/golan-event/pkg/rdb"
+	"github.com/UnknowUser0/golan-event/pkg/realtime"
 	"github.com/UnknowUser0/golan-event/pkg/svc"
 	"github.com/UnknowUser0/golan-event/services/queue-svc/internal/queue"
 )
@@ -71,7 +72,7 @@ func run(ctx context.Context) error {
 	}
 	defer events.Close()
 	hc := &http.Client{Timeout: 3 * time.Second}
-	cf := &queue.Centrifugo{URL: rtURL, APIKey: rtAPIKey, Client: hc}
+	cf := &realtime.Centrifugo{URL: rtURL, APIKey: rtAPIKey, Client: hc}
 	ts := &queue.Turnstile{Secret: turnstile, Client: hc}
 	srv := &queue.Server{Redis: rc, Events: eventv1.NewEventServiceClient(events),
 		AdmissionKey: []byte(admissionKey), RealtimeKey: []byte(rtKey),

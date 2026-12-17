@@ -153,3 +153,30 @@ export type QueueStatus = {
 	realtimeToken?: string;
 	realtimeChannel?: string;
 };
+
+export type ScanResult =
+	| 'SCAN_RESULT_ADMITTED'
+	| 'SCAN_RESULT_ALREADY_USED'
+	| 'SCAN_RESULT_INVALID'
+	| 'SCAN_RESULT_EXPIRED_QR'
+	| 'SCAN_RESULT_WRONG_EVENT'
+	| 'SCAN_RESULT_VOID'
+	| 'SCAN_RESULT_TRANSFER_PENDING';
+
+export type ScanResponse = {
+	result: ScanResult;
+	ticket?: { ticketId: string; holderName: string; tierName: string; code: string };
+	firstCheckedInAt?: string;
+};
+
+export type CheckinStats = {
+	tickets?: string;
+	checkedIn?: string;
+	rejected?: string;
+	tiers?: { tierName: string; tickets?: string; checkedIn?: string }[];
+	recent?: { result: ScanResult; holderName?: string; tierName?: string; deviceId?: string; at: string; offline?: boolean }[];
+	realtimeToken: string;
+	realtimeSubscriptionToken: string;
+	realtimeChannel: string;
+	serverTime: string;
+};

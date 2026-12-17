@@ -20,6 +20,7 @@
 
 <div class="row">
 	<a class="btn ghost" href="/acara/{ev.slug}">Lihat halaman publik</a>
+	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/checkin">Check-in</a>
 	{#if draft}
 		<form method="POST" action="?/publish" use:enhance><button class="btn">Tayangkan</button></form>
 	{/if}

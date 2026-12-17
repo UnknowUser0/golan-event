@@ -1,22 +1,25 @@
 import { error, fail } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { qrSvg } from '#lib/server/qr.ts';
+import { importKey, payload } from '#lib/ticketqr.ts';
 import type { Ticket } from '#lib/types.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const path = (id: string) => `/api/v1/tickets/${encodeURIComponent(id)}`;
 
 export const load: PageServerLoad = async (event) => {
-	let t: Ticket;
+	let r: { ticket: Ticket; qrKey?: string; serverTime: string };
 	try {
-		t = (await api<{ ticket: Ticket }>(event, path(event.params.id))).ticket;
+		r = await api(event, path(event.params.id));
 	} catch (e) {
 		if (e instanceof ApiError && [401, 403, 404].includes(e.status)) error(404, 'Tiket tidak ditemukan');
 		throw e;
 	}
-	// ponytail: static QR of the ticket code — Phase 4 swaps in the rotating
-	// QR (signed, ~30s) so a screenshot stops working.
-	return { t, qr: t.status === 'TICKET_STATUS_VALID' ? await qrSvg(t.code) : '' };
+	// First QR is drawn here so it shows before any JS runs; the page then
+	// redraws it every 30 s from qrKey on server time.
+	const { ticket: t, qrKey = '', serverTime } = r;
+	const qr = qrKey ? await qrSvg(await payload(await importKey(qrKey), t.id, Date.parse(serverTime))) : '';
+	return { t, qr, qrKey, serverTime };
 };
 
 export const actions: Actions = {

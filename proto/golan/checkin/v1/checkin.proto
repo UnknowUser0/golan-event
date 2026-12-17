@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package golan.checkin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/checkin/v1;checkinv1";
+
+// Gate check-in for the organizer's owner and check-in staff.
+service CheckinService {
+  // One scan at the gate. Exactly one scan of a ticket ever succeeds, even
+  // when several gates scan it at the same moment.
+  rpc Scan(ScanRequest) returns (ScanResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/events/{event_id}/checkin/scan"
+      body: "*"
+    };
+  }
+  // Everything a scanner needs to keep working without a network: each
+  // valid ticket with its QR key. Download before doors open.
+  rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {
+    option (google.api.http) = {get: "/api/v1/events/{event_id}/checkin/manifest"};
+  }
+  // Uploads check-ins made offline. The earliest upload of a ticket wins;
+  // later ones come back as duplicates so staff can follow up.
+  rpc SyncScans(SyncScansRequest) returns (SyncScansResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/events/{event_id}/checkin/sync"
+      body: "*"
+    };
+  }
+  // Live dashboard numbers. realtime_* subscribe to "a scan happened"
+  // pushes so the page refreshes without polling.
+  rpc GetStats(GetStatsRequest) returns (GetStatsResponse) {
+    option (google.api.http) = {get: "/api/v1/events/{event_id}/checkin/stats"};
+  }
+}
+
+enum ScanResult {
+  SCAN_RESULT_UNSPECIFIED = 0;
+  SCAN_RESULT_ADMITTED = 1;
+  // Already checked in; first_checked_in_at says when.
+  SCAN_RESULT_ALREADY_USED = 2;
+  // Not a Golan QR, a forged one, or one for no ticket we know.
+  SCAN_RESULT_INVALID = 3;
+  // A real QR but more than a minute old (a screenshot).
+  SCAN_RESULT_EXPIRED_QR = 4;
+  // A ticket for another event.
+  SCAN_RESULT_WRONG_EVENT = 5;
+  // Refunded or otherwise cancelled.
+  SCAN_RESULT_VOID = 6;
+  // A transfer is waiting to be accepted; the holder must finish or cancel it.
+  SCAN_RESULT_TRANSFER_PENDING = 7;
+}
+
+message Admission {
+  string ticket_id = 1;
+  string holder_name = 2;
+  string tier_name = 3;
+  string code = 4;
+}
+
+message ScanRequest {
+  string event_id = 1;
+  string payload = 2;
+  // A name the scanner picks ("Pintu A - HP Rina"), shown on the dashboard.
+  string device_id = 3;
+}
+
+message ScanResponse {
+  ScanResult result = 1;
+  Admission ticket = 2;
+  google.protobuf.Timestamp first_checked_in_at = 3;
+}
+
+message GetManifestRequest {
+  string event_id = 1;
+}
+
+message ManifestTicket {
+  string ticket_id = 1;
+  bytes qr_key = 2;
+  string holder_name = 3;
+  string tier_name = 4;
+  string code = 5;
+  // Set when the ticket was already checked in at manifest time.
+  google.protobuf.Timestamp checked_in_at = 6;
+}
+
+message GetManifestResponse {
+  repeated ManifestTicket tickets = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message OfflineScan {
+  string ticket_id = 1;
+  google.protobuf.Timestamp scanned_at = 2;
+}
+
+message SyncScansRequest {
+  string event_id = 1;
+  string device_id = 2;
+  repeated OfflineScan scans = 3;
+}
+
+message SyncResult {
+  string ticket_id = 1;
+  // ADMITTED when this upload is the ticket's first check-in, ALREADY_USED
+  // when another gate got there first (a duplicate entry to follow up),
+  // INVALID/VOID/WRONG_EVENT when the ticket is unknown or no longer valid.
+  ScanResult result = 2;
+  google.protobuf.Timestamp first_checked_in_at = 3;
+}
+
+message SyncScansResponse {
+  repeated SyncResult results = 1;
+}
+
+message GetStatsRequest {
+  string event_id = 1;
+}
+
+message TierStats {
+  string tier_name = 1;
+  int64 tickets = 2;
+  int64 checked_in = 3;
+}
+
+message RecentScan {
+  ScanResult result = 1;
+  string holder_name = 2;
+  string tier_name = 3;
+  string device_id = 4;
+  google.protobuf.Timestamp at = 5;
+  bool offline = 6;
+}
+
+message GetStatsResponse {
+  int64 tickets = 1;
+  int64 checked_in = 2;
+  int64 rejected = 3;
+  repeated TierStats tiers = 4;
+  repeated RecentScan recent = 5;
+  string realtime_token = 6;
+  string realtime_subscription_token = 7;
+  string realtime_channel = 8;
+  google.protobuf.Timestamp server_time = 9;
+}

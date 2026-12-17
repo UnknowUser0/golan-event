@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package golan.checkin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/checkin/v1;checkinv1";
+
+// Kafka topic "checkin.events" (key = ticket id).
+
+// A ticket's one successful check-in: ticket-svc marks it used.
+message TicketCheckedIn {
+  string ticket_id = 1;
+  string event_id = 2;
+  google.protobuf.Timestamp checked_in_at = 3;
+}

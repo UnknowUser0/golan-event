@@ -253,6 +253,7 @@ services:
       ticket-svc: { condition: service_started, required: false }
       ledger-svc: { condition: service_started, required: false }
       queue-svc: { condition: service_started, required: false }
+      checkin-svc: { condition: service_started, required: false }
     entrypoint: ["/etc/envoy/entrypoint.sh"]
     environment:
       WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
@@ -453,6 +454,7 @@ services:
       KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
       KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      TICKET_QR_KEY: ${TICKET_QR_KEY:?set in .env}
 
   ledger-svc:
     <<: *go-service
@@ -495,6 +497,29 @@ services:
       QUEUE_ADMISSION_TTL: ${QUEUE_ADMISSION_TTL:-5m}
       QUEUE_OPENS_BEFORE: ${QUEUE_OPENS_BEFORE:-30m}
 
+  checkin-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: checkin-svc } }
+    image: golan/checkin-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      centrifugo: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+      organizer-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: checkin-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      TICKET_QR_KEY: ${TICKET_QR_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+
   # War-ticket load test, run by `make war-test` (never by `docker compose up`).
   k6:
     image: grafana/k6:1.5.0
@@ -522,6 +547,7 @@ services:
       TICKET_SVC_ADDR: ${TICKET_SVC_ADDR:?set in .env}
       LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
       QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
+      CHECKIN_SVC_ADDR: ${CHECKIN_SVC_ADDR:?set in .env}
       CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
       CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
       E2E_GATEWAY_URL: http://envoy:8080

@@ -77,6 +77,11 @@ message GetTicketRequest {
 
 message GetTicketResponse {
   Ticket ticket = 1;
+  // Key for the rotating QR (pkg/ticketqr), only while the ticket is valid.
+  // The holder's app draws a fresh QR from it every 30 seconds.
+  bytes qr_key = 2;
+  // Lets the app correct its clock so its QR step matches the gate's.
+  google.protobuf.Timestamp server_time = 3;
 }
 
 message TransferTicketRequest {

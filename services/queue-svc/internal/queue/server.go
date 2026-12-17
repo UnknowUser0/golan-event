@@ -38,6 +38,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/admission"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/rdb"
+	"github.com/UnknowUser0/golan-event/pkg/realtime"
 )
 
 type Server struct {
@@ -222,7 +223,7 @@ func (s *Server) status(ctx context.Context, ev, user string, rm room) (*queuev1
 		return st, nil
 	}
 	st.RealtimeChannel = "event:" + ev
-	if st.RealtimeToken, err = connToken(s.RealtimeKey, user, now.Add(time.Hour)); err != nil {
+	if st.RealtimeToken, err = realtime.ConnToken(s.RealtimeKey, user, now.Add(time.Hour)); err != nil {
 		return nil, err
 	}
 	if now.Before(rm.opens) {

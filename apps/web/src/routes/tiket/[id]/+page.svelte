@@ -1,7 +1,40 @@
 <script lang="ts">
+	import QRCode from 'qrcode';
+	import { invalidateAll } from '$app/navigation';
 	import { formatDate, formatTime } from '#lib/format.ts';
+	import { importKey, payload, STEP_MS } from '#lib/ticketqr.ts';
 	let { data, form } = $props();
 	const t = $derived(data.t);
+
+	// Redraw the QR every step on server time (the offset fixes a phone
+	// with a wrong clock). Coming back to the tab reloads, so a ticket that
+	// was used or sent away meanwhile stops showing a code.
+	let live = $state('');
+	const qr = $derived(live || data.qr);
+	$effect(() => {
+		if (!data.qrKey) return;
+		const offset = Date.parse(data.serverTime) - Date.now();
+		let timer: ReturnType<typeof setTimeout>;
+		let stop = false;
+		const draw = async (key: CryptoKey) => {
+			const now = Date.now() + offset;
+			const svg = await QRCode.toString(await payload(key, t.id, now), {
+				type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#1E2433', light: '#FFFFFF' }
+			});
+			if (stop) return;
+			live = svg;
+			timer = setTimeout(() => draw(key), STEP_MS - (now % STEP_MS) + 50);
+		};
+		importKey(data.qrKey).then(draw);
+		const onVisible = () => document.visibilityState === 'visible' && invalidateAll();
+		document.addEventListener('visibilitychange', onVisible);
+		return () => {
+			stop = true;
+			clearTimeout(timer);
+			live = '';
+			document.removeEventListener('visibilitychange', onVisible);
+		};
+	});
 </script>
 
 <svelte:head><title>{t.eventTitle} · Tiket</title></svelte:head>
@@ -15,11 +48,11 @@
 	{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 	{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
-	{#if data.qr}
+	{#if qr}
 		<div class="card pass">
-			<div class="qr" role="img" aria-label="QR tiket {t.code}">{@html data.qr}</div>
+			<div class="qr" role="img" aria-label="QR tiket {t.code}">{@html qr}</div>
 			<p class="code">{t.code}</p>
-			<p class="hint">Tunjukkan ke petugas di pintu masuk. Naikkan kecerahan layar supaya cepat terbaca.</p>
+			<p class="hint">QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai. Buka halaman ini di pintu masuk dan naikkan kecerahan layar.</p>
 		</div>
 		<details class="card">
 			<summary>Kirim tiket ke teman</summary>

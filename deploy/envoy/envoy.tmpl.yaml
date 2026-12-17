@@ -101,6 +101,11 @@ static_resources:
                           route: { cluster: ledger-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
                         - match: { prefix: "/golan.queue.v1.QueueService/" }
                           route: { cluster: queue-svc, timeout: 15s, retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 2, per_try_timeout: 5s } }
+                        # No retry on "unavailable": a scan that reached the service and
+                        # is retried would come back ALREADY_USED for the person who
+                        # just got in. Only retry requests that never arrived.
+                        - match: { prefix: "/golan.checkin.v1.CheckinService/" }
+                          route: { cluster: checkin-svc, timeout: 30s, retry_policy: { retry_on: "connect-failure,refused-stream", num_retries: 2 } }
                         # GENERATED-ROUTES-END
                         # Before transcoding, /api/* needs a route with a
                         # cluster so CORS and rate limits apply (both skip
@@ -221,6 +226,7 @@ static_resources:
                         - golan.ticket.v1.TicketService
                         - golan.ledger.v1.LedgerService
                         - golan.queue.v1.QueueService
+                        - golan.checkin.v1.CheckinService
                       convert_grpc_status: true
                       case_insensitive_enum_parsing: true
                       print_options:
@@ -371,6 +377,21 @@ static_resources:
       load_assignment:
         cluster_name: queue-svc
         endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: queue-svc, port_value: 9000 } } } }] }]
+    - name: checkin-svc
+      type: STRICT_DNS
+      connect_timeout: 1s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      circuit_breakers:
+        thresholds:
+          - { max_connections: 2048, max_pending_requests: 1024, max_requests: 4096, max_retries: 64 }
+      outlier_detection: { consecutive_5xx: 5, consecutive_gateway_failure: 5, interval: 5s, base_ejection_time: 15s, max_ejection_percent: 50 }
+      load_assignment:
+        cluster_name: checkin-svc
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: checkin-svc, port_value: 9000 } } } }] }]
     # payment-svc's plain HTTP port (webhooks only).
     - name: payment-http
       type: STRICT_DNS

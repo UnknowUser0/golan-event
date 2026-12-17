@@ -72,6 +72,16 @@ order and queue and freezes Redis mid-sale, and passes only if nothing is
 oversold. 50,000 virtual users need a dedicated load machine; a laptop
 manages a few thousand.
 
+## Check-in at the gate
+
+Ticket holders open their ticket page; the QR there changes every 30 s, so
+a screenshot is refused (`QR kedaluwarsa`). Owners and check-in staff open
+**Kelola acara → Check-in**: it scans with the phone camera where the
+browser supports it (Chrome on Android) or takes a USB/Bluetooth scanner as
+keyboard input, and shows live attendance. Offline scanning comes with the
+mobile app; the API for it (`GetManifest`, `SyncScans`) is already in
+`proto/golan/checkin`. Design and trade-offs: `docs/adr/0009`.
+
 ## Layout
 
 ```

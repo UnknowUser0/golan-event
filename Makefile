@@ -71,7 +71,7 @@ e2e:
 	docker compose --profile e2e build e2e
 	docker compose --profile e2e run --rm e2e -test.run TestSignIn
 	docker compose exec -T user-svc /app grant-superadmin --email $(E2E_ADMIN_EMAIL)
-	docker compose --profile e2e run --rm e2e -test.run 'TestFlow|TestWaitingRoom'
+	docker compose --profile e2e run --rm e2e -test.run 'TestFlow|TestWaitingRoom|TestCheckin'
 
 # The required test: from empty volumes, twice. DESTROYS local data.
 e2e-fresh:

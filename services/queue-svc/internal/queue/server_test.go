@@ -215,18 +215,3 @@ func TestReplicasShareOneBatchPerSecond(t *testing.T) {
 		t.Fatalf("4 replicas ticking together admitted %d, want one batch of 5", st.Admitted)
 	}
 }
-
-func TestConnToken(t *testing.T) {
-	if _, err := connToken([]byte("short"), "u", time.Now()); err == nil {
-		t.Fatal("short key accepted")
-	}
-	tok, err := connToken(key, "u", time.Unix(2000000000, 0))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Known-good HS256 of {"alg":"HS256","typ":"JWT"}.{"exp":2000000000,"sub":"u"}.
-	const head = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIwMDAwMDAwMDAsInN1YiI6InUifQ."
-	if tok[:len(head)] != head {
-		t.Fatalf("unexpected token %s", tok)
-	}
-}

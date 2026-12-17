@@ -352,8 +352,13 @@ func (x *GetTicketRequest) GetId() string {
 }
 
 type GetTicketResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ticket        *Ticket                `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Ticket *Ticket                `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	// Key for the rotating QR (pkg/ticketqr), only while the ticket is valid.
+	// The holder's app draws a fresh QR from it every 30 seconds.
+	QrKey []byte `protobuf:"bytes,2,opt,name=qr_key,json=qrKey,proto3" json:"qr_key,omitempty"`
+	// Lets the app correct its clock so its QR step matches the gate's.
+	ServerTime    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -391,6 +396,20 @@ func (*GetTicketResponse) Descriptor() ([]byte, []int) {
 func (x *GetTicketResponse) GetTicket() *Ticket {
 	if x != nil {
 		return x.Ticket
+	}
+	return nil
+}
+
+func (x *GetTicketResponse) GetQrKey() []byte {
+	if x != nil {
+		return x.QrKey
+	}
+	return nil
+}
+
+func (x *GetTicketResponse) GetServerTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ServerTime
 	}
 	return nil
 }
@@ -775,9 +794,12 @@ const file_golan_ticket_v1_ticket_proto_rawDesc = "" +
 	"\x15ListMyTicketsResponse\x121\n" +
 	"\atickets\x18\x01 \x03(\v2\x17.golan.ticket.v1.TicketR\atickets\"\"\n" +
 	"\x10GetTicketRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"D\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x98\x01\n" +
 	"\x11GetTicketResponse\x12/\n" +
-	"\x06ticket\x18\x01 \x01(\v2\x17.golan.ticket.v1.TicketR\x06ticket\"P\n" +
+	"\x06ticket\x18\x01 \x01(\v2\x17.golan.ticket.v1.TicketR\x06ticket\x12\x15\n" +
+	"\x06qr_key\x18\x02 \x01(\fR\x05qrKey\x12;\n" +
+	"\vserver_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"serverTime\"P\n" +
 	"\x15TransferTicketRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0frecipient_email\x18\x02 \x01(\tR\x0erecipientEmail\"I\n" +
@@ -846,27 +868,28 @@ var file_golan_ticket_v1_ticket_proto_depIdxs = []int32{
 	14, // 3: golan.ticket.v1.Ticket.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: golan.ticket.v1.ListMyTicketsResponse.tickets:type_name -> golan.ticket.v1.Ticket
 	1,  // 5: golan.ticket.v1.GetTicketResponse.ticket:type_name -> golan.ticket.v1.Ticket
-	1,  // 6: golan.ticket.v1.TransferTicketResponse.ticket:type_name -> golan.ticket.v1.Ticket
-	1,  // 7: golan.ticket.v1.CancelTransferResponse.ticket:type_name -> golan.ticket.v1.Ticket
-	1,  // 8: golan.ticket.v1.ListIncomingTransfersResponse.tickets:type_name -> golan.ticket.v1.Ticket
-	1,  // 9: golan.ticket.v1.AcceptTransferResponse.ticket:type_name -> golan.ticket.v1.Ticket
-	2,  // 10: golan.ticket.v1.TicketService.ListMyTickets:input_type -> golan.ticket.v1.ListMyTicketsRequest
-	4,  // 11: golan.ticket.v1.TicketService.GetTicket:input_type -> golan.ticket.v1.GetTicketRequest
-	6,  // 12: golan.ticket.v1.TicketService.TransferTicket:input_type -> golan.ticket.v1.TransferTicketRequest
-	8,  // 13: golan.ticket.v1.TicketService.CancelTransfer:input_type -> golan.ticket.v1.CancelTransferRequest
-	10, // 14: golan.ticket.v1.TicketService.ListIncomingTransfers:input_type -> golan.ticket.v1.ListIncomingTransfersRequest
-	12, // 15: golan.ticket.v1.TicketService.AcceptTransfer:input_type -> golan.ticket.v1.AcceptTransferRequest
-	3,  // 16: golan.ticket.v1.TicketService.ListMyTickets:output_type -> golan.ticket.v1.ListMyTicketsResponse
-	5,  // 17: golan.ticket.v1.TicketService.GetTicket:output_type -> golan.ticket.v1.GetTicketResponse
-	7,  // 18: golan.ticket.v1.TicketService.TransferTicket:output_type -> golan.ticket.v1.TransferTicketResponse
-	9,  // 19: golan.ticket.v1.TicketService.CancelTransfer:output_type -> golan.ticket.v1.CancelTransferResponse
-	11, // 20: golan.ticket.v1.TicketService.ListIncomingTransfers:output_type -> golan.ticket.v1.ListIncomingTransfersResponse
-	13, // 21: golan.ticket.v1.TicketService.AcceptTransfer:output_type -> golan.ticket.v1.AcceptTransferResponse
-	16, // [16:22] is the sub-list for method output_type
-	10, // [10:16] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	14, // 6: golan.ticket.v1.GetTicketResponse.server_time:type_name -> google.protobuf.Timestamp
+	1,  // 7: golan.ticket.v1.TransferTicketResponse.ticket:type_name -> golan.ticket.v1.Ticket
+	1,  // 8: golan.ticket.v1.CancelTransferResponse.ticket:type_name -> golan.ticket.v1.Ticket
+	1,  // 9: golan.ticket.v1.ListIncomingTransfersResponse.tickets:type_name -> golan.ticket.v1.Ticket
+	1,  // 10: golan.ticket.v1.AcceptTransferResponse.ticket:type_name -> golan.ticket.v1.Ticket
+	2,  // 11: golan.ticket.v1.TicketService.ListMyTickets:input_type -> golan.ticket.v1.ListMyTicketsRequest
+	4,  // 12: golan.ticket.v1.TicketService.GetTicket:input_type -> golan.ticket.v1.GetTicketRequest
+	6,  // 13: golan.ticket.v1.TicketService.TransferTicket:input_type -> golan.ticket.v1.TransferTicketRequest
+	8,  // 14: golan.ticket.v1.TicketService.CancelTransfer:input_type -> golan.ticket.v1.CancelTransferRequest
+	10, // 15: golan.ticket.v1.TicketService.ListIncomingTransfers:input_type -> golan.ticket.v1.ListIncomingTransfersRequest
+	12, // 16: golan.ticket.v1.TicketService.AcceptTransfer:input_type -> golan.ticket.v1.AcceptTransferRequest
+	3,  // 17: golan.ticket.v1.TicketService.ListMyTickets:output_type -> golan.ticket.v1.ListMyTicketsResponse
+	5,  // 18: golan.ticket.v1.TicketService.GetTicket:output_type -> golan.ticket.v1.GetTicketResponse
+	7,  // 19: golan.ticket.v1.TicketService.TransferTicket:output_type -> golan.ticket.v1.TransferTicketResponse
+	9,  // 20: golan.ticket.v1.TicketService.CancelTransfer:output_type -> golan.ticket.v1.CancelTransferResponse
+	11, // 21: golan.ticket.v1.TicketService.ListIncomingTransfers:output_type -> golan.ticket.v1.ListIncomingTransfersResponse
+	13, // 22: golan.ticket.v1.TicketService.AcceptTransfer:output_type -> golan.ticket.v1.AcceptTransferResponse
+	17, // [17:23] is the sub-list for method output_type
+	11, // [11:17] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_golan_ticket_v1_ticket_proto_init() }
