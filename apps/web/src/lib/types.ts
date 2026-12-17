@@ -25,7 +25,7 @@ export type Tier = {
 	sortOrder: number;
 };
 
-export type EventStatus = 'EVENT_STATUS_DRAFT' | 'EVENT_STATUS_PUBLISHED' | 'EVENT_STATUS_CANCELLED';
+export type EventStatus = 'EVENT_STATUS_DRAFT' | 'EVENT_STATUS_PUBLISHED' | 'EVENT_STATUS_CANCELLED' | 'EVENT_STATUS_HIDDEN';
 
 export type GolanEvent = {
 	id: string;
@@ -43,6 +43,8 @@ export type GolanEvent = {
 	status: EventStatus;
 	tiers: Tier[];
 	waitingRoom: boolean;
+	/** Set by a super admin when the event is hidden. */
+	moderationReason?: string;
 };
 
 export type Role = 'ROLE_OWNER' | 'ROLE_STAFF_CHECKIN' | 'ROLE_FINANCE';
@@ -211,4 +213,73 @@ export type SearchResponse = {
 	cities?: FacetValue[];
 	page: number;
 	totalPages: number;
+};
+
+export type PayoutPolicy = {
+	organizationId?: string;
+	payoutDayOfMonth: number;
+	cutoffTime: string;
+	timezone: string;
+	holdDaysAfterEvent: number;
+	minWithdrawalAmount?: Money;
+	shiftToNextBusinessDay: boolean;
+	updatedAt?: string;
+	updatedBy?: string;
+};
+
+export type WithdrawalStatus =
+	| 'WITHDRAWAL_STATUS_REQUESTED'
+	| 'WITHDRAWAL_STATUS_BATCHED'
+	| 'WITHDRAWAL_STATUS_PAID'
+	| 'WITHDRAWAL_STATUS_FAILED'
+	| 'WITHDRAWAL_STATUS_CANCELLED';
+
+export type Withdrawal = {
+	id: string;
+	organizationId: string;
+	amount?: Money;
+	status: WithdrawalStatus;
+	batchId?: string;
+	failureReason?: string;
+	createdAt: string;
+};
+
+export type BatchStatus =
+	| 'BATCH_STATUS_PENDING_SUBMIT'
+	| 'BATCH_STATUS_SUBMITTING'
+	| 'BATCH_STATUS_SUBMIT_UNKNOWN'
+	| 'BATCH_STATUS_AWAITING_APPROVAL'
+	| 'BATCH_STATUS_APPROVED'
+	| 'BATCH_STATUS_PROCESSING'
+	| 'BATCH_STATUS_COMPLETED'
+	| 'BATCH_STATUS_FAILED'
+	| 'BATCH_STATUS_REJECTED';
+
+export type Batch = {
+	id: string;
+	organizationId: string;
+	period: string;
+	amount?: Money;
+	status: BatchStatus;
+	referenceNo?: string;
+	makerId?: string;
+	approverId?: string;
+	bankCode?: string;
+	accountLast4?: string;
+	error?: string;
+	withdrawals?: number;
+	createdAt: string;
+	updatedAt?: string;
+};
+
+export type AuditEntry = {
+	id: string;
+	service: string;
+	actorId: string;
+	actorEmail?: string;
+	action: string;
+	targetType: string;
+	targetId: string;
+	detailJson: string;
+	at: string;
 };

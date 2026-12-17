@@ -68,6 +68,7 @@
 			<div><p class="muted">Sudah dicairkan</p><strong>{formatRupiah(data.balance.paidOut?.idr ?? 0)}</strong></div>
 		</div>
 		<p class="hint">Sudah dipotong biaya platform. Pembeli tidak dikenai biaya tambahan.</p>
+		<a class="btn soft" href="/penyelenggara/{data.org.id}/keuangan">Tarik dana &amp; riwayat penarikan</a>
 	</section>
 {/if}
 

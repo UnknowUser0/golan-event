@@ -1,5 +1,5 @@
 import { API_URL, LOGTO_API_RESOURCE } from '$app/env/private';
-import type { RequestEvent } from '@sveltejs/kit';
+import { fail, type RequestEvent } from '@sveltejs/kit';
 
 /** An error the gateway returned, with the gRPC code name and message. */
 export class ApiError extends Error {
@@ -47,4 +47,20 @@ export function friendly(err: unknown): string {
 	if (err.status === 429) return 'Terlalu banyak permintaan. Coba lagi sebentar lagi.';
 	if (err.status >= 500) return 'Layanan sedang bermasalah. Coba lagi sebentar lagi.';
 	return err.message;
+}
+
+/**
+ * Wraps a form action: runs fn with the posted form and turns an API error
+ * into { error } for the page. A thrown string is a validation message.
+ */
+export function formAction(fn: (f: FormData, event: RequestEvent) => Promise<unknown>) {
+	return async (event: RequestEvent) => {
+		const f = await event.request.formData();
+		try {
+			await fn(f, event);
+			return { ok: true };
+		} catch (e) {
+			return fail(400, { error: typeof e === 'string' ? e : friendly(e) });
+		}
+	};
 }

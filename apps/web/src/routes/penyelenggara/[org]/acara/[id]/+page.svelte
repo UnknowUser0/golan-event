@@ -18,6 +18,12 @@
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 {#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
+{#if ev.status === 'EVENT_STATUS_HIDDEN'}
+	<p class="alert error" role="alert">
+		Acara ini disembunyikan oleh admin Golan Event dan tidak bisa dibeli. Alasan: {ev.moderationReason}
+	</p>
+{/if}
+
 <div class="row">
 	<a class="btn ghost" href="/acara/{ev.slug}">Lihat halaman publik</a>
 	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/checkin">Check-in</a>
