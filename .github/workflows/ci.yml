@@ -1,17 +1,15 @@
 # Follows github-actions-cost-guard:
-# - PRs plus main only (never push + pull_request on the same branches)
-# - docs-only changes skipped; stale runs cancelled
+# - stale runs cancelled
 # - cheapest job first, the rest only if it passes; Linux only
 # - every job has a timeout; setup-go caches modules by default
 # Public repo: standard runners are free, but minutes still mean wait time.
 name: ci
 
+# Manual only, by the owner's call: no workflow runs on push or PR. Start it
+# from the Actions tab (workflow_dispatch) when you want a remote check; the
+# same checks run locally with `make check`.
 on:
-  pull_request:
-    paths-ignore: ["**.md", "docs/**"]
-  push:
-    branches: [main]
-    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
