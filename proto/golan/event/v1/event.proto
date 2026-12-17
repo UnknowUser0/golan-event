@@ -68,6 +68,18 @@ service EventService {
       body: "*"
     };
   }
+  // Super admin only: hide a published event from the public and from sale
+  // (moderation), or restore it.
+  rpc ModerateEvent(ModerateEventRequest) returns (ModerateEventResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/events/{id}:moderate"
+      body: "*"
+    };
+  }
+  // Super admin only: hidden events, newest first.
+  rpc ListHiddenEvents(ListHiddenEventsRequest) returns (ListHiddenEventsResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/events/hidden"};
+  }
   // Internal: order-svc reads price and limits from here at checkout.
   rpc GetTier(GetTierRequest) returns (GetTierResponse);
 }
@@ -77,6 +89,8 @@ enum EventStatus {
   EVENT_STATUS_DRAFT = 1;
   EVENT_STATUS_PUBLISHED = 2;
   EVENT_STATUS_CANCELLED = 3;
+  // Taken down by a super admin; only a super admin can restore it.
+  EVENT_STATUS_HIDDEN = 4;
 }
 
 message Venue {
@@ -139,6 +153,8 @@ message Event {
   google.protobuf.Timestamp created_at = 18;
   // War-ticket mode: buyers pass the waiting room (queue-svc) before checkout.
   bool waiting_room = 19;
+  // Set while the event is hidden by moderation.
+  string moderation_reason = 20;
 }
 
 message CreateEventRequest {
@@ -248,4 +264,23 @@ message GetTierResponse {
   string event_title = 6;
   // Buyers need a queue-svc admission token to order (war-ticket mode).
   bool waiting_room = 7;
+}
+
+message ModerateEventRequest {
+  string id = 1;
+  bool hide = 2;
+  // Required when hiding; shown to the organizer.
+  string reason = 3;
+}
+
+message ModerateEventResponse {
+  Event event = 1;
+}
+
+message ListHiddenEventsRequest {
+  int32 page_size = 1;
+}
+
+message ListHiddenEventsResponse {
+  repeated Event events = 1;
 }

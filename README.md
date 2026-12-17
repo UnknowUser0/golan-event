@@ -103,6 +103,18 @@ integration built from `SMTP_*`; push uses `FCM_SERVICE_ACCOUNT`. Locally
 `curl -H "Authorization: ApiKey $NOVU_API_KEY" localhost:3011/fake/triggers`.
 Design: `docs/adr/0010`.
 
+## Payouts and admin
+
+Ticket money stays pending until the event is over plus the hold days, then
+organizers can withdraw it; withdrawals are paid on the payout date (default
+the 5th, 10:00 WIB cutoff) through Midtrans Iris, submitted by one super
+admin and approved by another. Payout day, cutoff, hold and minimum are
+edited on `/admin/payout`, per organization if needed; the platform fee on
+`/admin/biaya-platform` (seeded 5% + Rp0, change it there). Every admin and
+money action lands in `audit.events` and on `/admin/audit`. Locally
+`--profile dev` runs `fake-iris` on `127.0.0.1:8091`. Design:
+`docs/adr/0011`.
+
 ## Layout
 
 ```

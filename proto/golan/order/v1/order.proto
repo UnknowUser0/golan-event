@@ -46,6 +46,16 @@ service OrderService {
   rpc ListEventOrders(ListEventOrdersRequest) returns (ListEventOrdersResponse) {
     option (google.api.http) = {get: "/api/v1/events/{event_id}/orders"};
   }
+  // Super admin only: the platform fee on every paid ticket.
+  rpc GetPlatformFee(GetPlatformFeeRequest) returns (GetPlatformFeeResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/platform-fee"};
+  }
+  rpc SetPlatformFee(SetPlatformFeeRequest) returns (SetPlatformFeeResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/admin/platform-fee"
+      body: "*"
+    };
+  }
 }
 
 enum OrderStatus {
@@ -165,4 +175,27 @@ message ListEventOrdersResponse {
   // Issued orders only.
   int32 tickets_sold = 3;
   golan.common.v1.Money gross = 4;
+}
+
+// fee per paid ticket = unit price * bps / 10000 + flat, capped at the price.
+message PlatformFee {
+  int32 bps = 1;
+  golan.common.v1.Money flat = 2;
+  google.protobuf.Timestamp updated_at = 3;
+  string updated_by = 4;
+}
+
+message GetPlatformFeeRequest {}
+
+message GetPlatformFeeResponse {
+  PlatformFee fee = 1;
+}
+
+message SetPlatformFeeRequest {
+  int32 bps = 1;
+  golan.common.v1.Money flat = 2;
+}
+
+message SetPlatformFeeResponse {
+  PlatformFee fee = 1;
 }

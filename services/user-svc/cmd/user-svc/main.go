@@ -14,7 +14,10 @@ import (
 	"os"
 
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/config"
+	"github.com/UnknowUser0/golan-event/pkg/kafka"
+	"github.com/UnknowUser0/golan-event/pkg/outbox"
 	"github.com/UnknowUser0/golan-event/pkg/pg"
 	"github.com/UnknowUser0/golan-event/pkg/svc"
 	"github.com/UnknowUser0/golan-event/services/user-svc/internal/logto"
@@ -39,6 +42,7 @@ func run(ctx context.Context, args []string) error {
 	var env config.Env
 	dbURL := env.Secret("DATABASE_URL")
 	bootstrapEmail := env.Optional("BOOTSTRAP_SUPERADMIN_EMAIL", "")
+	kc := kafka.Config{Brokers: env.Optional("KAFKA_BROKERS", ""), Username: env.Optional("KAFKA_SASL_USERNAME", ""), Password: env.Optional("KAFKA_SASL_PASSWORD", "")}
 	if err := env.Err(); err != nil {
 		return err
 	}
@@ -78,13 +82,29 @@ func run(ctx context.Context, args []string) error {
 	if err := pg.Migrate(ctx, db, schema, migrations.FS); err != nil {
 		return err
 	}
+	if kc.Brokers == "" {
+		return fmt.Errorf("KAFKA_BROKERS is required to serve")
+	}
 	srv := &user.Server{DB: db, BootstrapEmail: bootstrapEmail}
 	if err := srv.WarnIfBootstrapIgnored(ctx); err != nil {
 		return err
 	}
+	kcl, err := kafka.NewClient(kc)
+	if err != nil {
+		return err
+	}
+	defer kcl.Close()
+	if err := kafka.EnsureTopics(ctx, kcl, audit.Topic); err != nil {
+		return err
+	}
 	s := svc.New(name)
 	userv1.RegisterUserServiceServer(s.GRPC, srv)
-	return s.Run(ctx)
+	return s.Run(ctx,
+		func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) },
+		// user-svc keeps the central trail every service writes to (spec §10).
+		func(ctx context.Context) error {
+			return kafka.Consume(ctx, kc, "user-svc-audit", []string{audit.Topic.Name}, srv.HandleAudit)
+		})
 }
 
 func logtoBootstrap(ctx context.Context) error {

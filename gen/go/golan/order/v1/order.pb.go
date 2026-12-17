@@ -1102,6 +1102,251 @@ func (x *ListEventOrdersResponse) GetGross() *v1.Money {
 	return nil
 }
 
+// fee per paid ticket = unit price * bps / 10000 + flat, capped at the price.
+type PlatformFee struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Bps           int32                  `protobuf:"varint,1,opt,name=bps,proto3" json:"bps,omitempty"`
+	Flat          *v1.Money              `protobuf:"bytes,2,opt,name=flat,proto3" json:"flat,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	UpdatedBy     string                 `protobuf:"bytes,4,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlatformFee) Reset() {
+	*x = PlatformFee{}
+	mi := &file_golan_order_v1_order_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlatformFee) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlatformFee) ProtoMessage() {}
+
+func (x *PlatformFee) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_order_v1_order_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlatformFee.ProtoReflect.Descriptor instead.
+func (*PlatformFee) Descriptor() ([]byte, []int) {
+	return file_golan_order_v1_order_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *PlatformFee) GetBps() int32 {
+	if x != nil {
+		return x.Bps
+	}
+	return 0
+}
+
+func (x *PlatformFee) GetFlat() *v1.Money {
+	if x != nil {
+		return x.Flat
+	}
+	return nil
+}
+
+func (x *PlatformFee) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *PlatformFee) GetUpdatedBy() string {
+	if x != nil {
+		return x.UpdatedBy
+	}
+	return ""
+}
+
+type GetPlatformFeeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlatformFeeRequest) Reset() {
+	*x = GetPlatformFeeRequest{}
+	mi := &file_golan_order_v1_order_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlatformFeeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlatformFeeRequest) ProtoMessage() {}
+
+func (x *GetPlatformFeeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_order_v1_order_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlatformFeeRequest.ProtoReflect.Descriptor instead.
+func (*GetPlatformFeeRequest) Descriptor() ([]byte, []int) {
+	return file_golan_order_v1_order_proto_rawDescGZIP(), []int{17}
+}
+
+type GetPlatformFeeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Fee           *PlatformFee           `protobuf:"bytes,1,opt,name=fee,proto3" json:"fee,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlatformFeeResponse) Reset() {
+	*x = GetPlatformFeeResponse{}
+	mi := &file_golan_order_v1_order_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlatformFeeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlatformFeeResponse) ProtoMessage() {}
+
+func (x *GetPlatformFeeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_order_v1_order_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlatformFeeResponse.ProtoReflect.Descriptor instead.
+func (*GetPlatformFeeResponse) Descriptor() ([]byte, []int) {
+	return file_golan_order_v1_order_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *GetPlatformFeeResponse) GetFee() *PlatformFee {
+	if x != nil {
+		return x.Fee
+	}
+	return nil
+}
+
+type SetPlatformFeeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Bps           int32                  `protobuf:"varint,1,opt,name=bps,proto3" json:"bps,omitempty"`
+	Flat          *v1.Money              `protobuf:"bytes,2,opt,name=flat,proto3" json:"flat,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPlatformFeeRequest) Reset() {
+	*x = SetPlatformFeeRequest{}
+	mi := &file_golan_order_v1_order_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPlatformFeeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPlatformFeeRequest) ProtoMessage() {}
+
+func (x *SetPlatformFeeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_order_v1_order_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPlatformFeeRequest.ProtoReflect.Descriptor instead.
+func (*SetPlatformFeeRequest) Descriptor() ([]byte, []int) {
+	return file_golan_order_v1_order_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SetPlatformFeeRequest) GetBps() int32 {
+	if x != nil {
+		return x.Bps
+	}
+	return 0
+}
+
+func (x *SetPlatformFeeRequest) GetFlat() *v1.Money {
+	if x != nil {
+		return x.Flat
+	}
+	return nil
+}
+
+type SetPlatformFeeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Fee           *PlatformFee           `protobuf:"bytes,1,opt,name=fee,proto3" json:"fee,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPlatformFeeResponse) Reset() {
+	*x = SetPlatformFeeResponse{}
+	mi := &file_golan_order_v1_order_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPlatformFeeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPlatformFeeResponse) ProtoMessage() {}
+
+func (x *SetPlatformFeeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_order_v1_order_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPlatformFeeResponse.ProtoReflect.Descriptor instead.
+func (*SetPlatformFeeResponse) Descriptor() ([]byte, []int) {
+	return file_golan_order_v1_order_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *SetPlatformFeeResponse) GetFee() *PlatformFee {
+	if x != nil {
+		return x.Fee
+	}
+	return nil
+}
+
 var File_golan_order_v1_order_proto protoreflect.FileDescriptor
 
 const file_golan_order_v1_order_proto_rawDesc = "" +
@@ -1190,7 +1435,22 @@ const file_golan_order_v1_order_proto_rawDesc = "" +
 	"\x06orders\x18\x01 \x03(\v2\x15.golan.order.v1.OrderR\x06orders\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12!\n" +
 	"\ftickets_sold\x18\x03 \x01(\x05R\vticketsSold\x12,\n" +
-	"\x05gross\x18\x04 \x01(\v2\x16.golan.common.v1.MoneyR\x05gross*\xd8\x01\n" +
+	"\x05gross\x18\x04 \x01(\v2\x16.golan.common.v1.MoneyR\x05gross\"\xa5\x01\n" +
+	"\vPlatformFee\x12\x10\n" +
+	"\x03bps\x18\x01 \x01(\x05R\x03bps\x12*\n" +
+	"\x04flat\x18\x02 \x01(\v2\x16.golan.common.v1.MoneyR\x04flat\x129\n" +
+	"\n" +
+	"updated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
+	"\n" +
+	"updated_by\x18\x04 \x01(\tR\tupdatedBy\"\x17\n" +
+	"\x15GetPlatformFeeRequest\"G\n" +
+	"\x16GetPlatformFeeResponse\x12-\n" +
+	"\x03fee\x18\x01 \x01(\v2\x1b.golan.order.v1.PlatformFeeR\x03fee\"U\n" +
+	"\x15SetPlatformFeeRequest\x12\x10\n" +
+	"\x03bps\x18\x01 \x01(\x05R\x03bps\x12*\n" +
+	"\x04flat\x18\x02 \x01(\v2\x16.golan.common.v1.MoneyR\x04flat\"G\n" +
+	"\x16SetPlatformFeeResponse\x12-\n" +
+	"\x03fee\x18\x01 \x01(\v2\x1b.golan.order.v1.PlatformFeeR\x03fee*\xd8\x01\n" +
 	"\vOrderStatus\x12\x1c\n" +
 	"\x18ORDER_STATUS_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cORDER_STATUS_PENDING_PAYMENT\x10\x01\x12\x17\n" +
@@ -1198,7 +1458,7 @@ const file_golan_order_v1_order_proto_rawDesc = "" +
 	"\x14ORDER_STATUS_EXPIRED\x10\x03\x12\x1a\n" +
 	"\x16ORDER_STATUS_CANCELLED\x10\x04\x12\x1f\n" +
 	"\x1bORDER_STATUS_REFUND_PENDING\x10\x05\x12\x19\n" +
-	"\x15ORDER_STATUS_REFUNDED\x10\x062\xf6\x06\n" +
+	"\x15ORDER_STATUS_REFUNDED\x10\x062\x85\t\n" +
 	"\fOrderService\x12q\n" +
 	"\vCreateOrder\x12\".golan.order.v1.CreateOrderRequest\x1a#.golan.order.v1.CreateOrderResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/api/v1/orders\x12j\n" +
 	"\bGetOrder\x12\x1f.golan.order.v1.GetOrderRequest\x1a .golan.order.v1.GetOrderResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/orders/{id}\x12t\n" +
@@ -1207,7 +1467,9 @@ const file_golan_order_v1_order_proto_rawDesc = "" +
 	"\vCreatePromo\x12\".golan.order.v1.CreatePromoRequest\x1a#.golan.order.v1.CreatePromoResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/events/{event_id}/promos\x12}\n" +
 	"\n" +
 	"ListPromos\x12!.golan.order.v1.ListPromosRequest\x1a\".golan.order.v1.ListPromosResponse\"(\x82\xd3\xe4\x93\x02\"\x12 /api/v1/events/{event_id}/promos\x12\x8c\x01\n" +
-	"\x0fListEventOrders\x12&.golan.order.v1.ListEventOrdersRequest\x1a'.golan.order.v1.ListEventOrdersResponse\"(\x82\xd3\xe4\x93\x02\"\x12 /api/v1/events/{event_id}/ordersBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/order/v1;orderv1b\x06proto3"
+	"\x0fListEventOrders\x12&.golan.order.v1.ListEventOrdersRequest\x1a'.golan.order.v1.ListEventOrdersResponse\"(\x82\xd3\xe4\x93\x02\"\x12 /api/v1/events/{event_id}/orders\x12\x83\x01\n" +
+	"\x0eGetPlatformFee\x12%.golan.order.v1.GetPlatformFeeRequest\x1a&.golan.order.v1.GetPlatformFeeResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/admin/platform-fee\x12\x86\x01\n" +
+	"\x0eSetPlatformFee\x12%.golan.order.v1.SetPlatformFeeRequest\x1a&.golan.order.v1.SetPlatformFeeResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/admin/platform-feeBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/order/v1;orderv1b\x06proto3"
 
 var (
 	file_golan_order_v1_order_proto_rawDescOnce sync.Once
@@ -1222,7 +1484,7 @@ func file_golan_order_v1_order_proto_rawDescGZIP() []byte {
 }
 
 var file_golan_order_v1_order_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_golan_order_v1_order_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_golan_order_v1_order_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_golan_order_v1_order_proto_goTypes = []any{
 	(OrderStatus)(0),                // 0: golan.order.v1.OrderStatus
 	(*Order)(nil),                   // 1: golan.order.v1.Order
@@ -1241,53 +1503,67 @@ var file_golan_order_v1_order_proto_goTypes = []any{
 	(*ListPromosResponse)(nil),      // 14: golan.order.v1.ListPromosResponse
 	(*ListEventOrdersRequest)(nil),  // 15: golan.order.v1.ListEventOrdersRequest
 	(*ListEventOrdersResponse)(nil), // 16: golan.order.v1.ListEventOrdersResponse
-	(*v1.Money)(nil),                // 17: golan.common.v1.Money
-	(*timestamppb.Timestamp)(nil),   // 18: google.protobuf.Timestamp
-	(*v11.Charge)(nil),              // 19: golan.payment.v1.Charge
+	(*PlatformFee)(nil),             // 17: golan.order.v1.PlatformFee
+	(*GetPlatformFeeRequest)(nil),   // 18: golan.order.v1.GetPlatformFeeRequest
+	(*GetPlatformFeeResponse)(nil),  // 19: golan.order.v1.GetPlatformFeeResponse
+	(*SetPlatformFeeRequest)(nil),   // 20: golan.order.v1.SetPlatformFeeRequest
+	(*SetPlatformFeeResponse)(nil),  // 21: golan.order.v1.SetPlatformFeeResponse
+	(*v1.Money)(nil),                // 22: golan.common.v1.Money
+	(*timestamppb.Timestamp)(nil),   // 23: google.protobuf.Timestamp
+	(*v11.Charge)(nil),              // 24: golan.payment.v1.Charge
 }
 var file_golan_order_v1_order_proto_depIdxs = []int32{
-	17, // 0: golan.order.v1.Order.unit_price:type_name -> golan.common.v1.Money
-	17, // 1: golan.order.v1.Order.discount:type_name -> golan.common.v1.Money
-	17, // 2: golan.order.v1.Order.total:type_name -> golan.common.v1.Money
-	17, // 3: golan.order.v1.Order.platform_fee:type_name -> golan.common.v1.Money
+	22, // 0: golan.order.v1.Order.unit_price:type_name -> golan.common.v1.Money
+	22, // 1: golan.order.v1.Order.discount:type_name -> golan.common.v1.Money
+	22, // 2: golan.order.v1.Order.total:type_name -> golan.common.v1.Money
+	22, // 3: golan.order.v1.Order.platform_fee:type_name -> golan.common.v1.Money
 	0,  // 4: golan.order.v1.Order.status:type_name -> golan.order.v1.OrderStatus
-	18, // 5: golan.order.v1.Order.expires_at:type_name -> google.protobuf.Timestamp
-	18, // 6: golan.order.v1.Order.created_at:type_name -> google.protobuf.Timestamp
-	18, // 7: golan.order.v1.Order.paid_at:type_name -> google.protobuf.Timestamp
-	19, // 8: golan.order.v1.Order.charge:type_name -> golan.payment.v1.Charge
+	23, // 5: golan.order.v1.Order.expires_at:type_name -> google.protobuf.Timestamp
+	23, // 6: golan.order.v1.Order.created_at:type_name -> google.protobuf.Timestamp
+	23, // 7: golan.order.v1.Order.paid_at:type_name -> google.protobuf.Timestamp
+	24, // 8: golan.order.v1.Order.charge:type_name -> golan.payment.v1.Charge
 	1,  // 9: golan.order.v1.CreateOrderResponse.order:type_name -> golan.order.v1.Order
-	18, // 10: golan.order.v1.CreateOrderResponse.server_time:type_name -> google.protobuf.Timestamp
+	23, // 10: golan.order.v1.CreateOrderResponse.server_time:type_name -> google.protobuf.Timestamp
 	1,  // 11: golan.order.v1.GetOrderResponse.order:type_name -> golan.order.v1.Order
-	18, // 12: golan.order.v1.GetOrderResponse.server_time:type_name -> google.protobuf.Timestamp
+	23, // 12: golan.order.v1.GetOrderResponse.server_time:type_name -> google.protobuf.Timestamp
 	1,  // 13: golan.order.v1.ListMyOrdersResponse.orders:type_name -> golan.order.v1.Order
 	1,  // 14: golan.order.v1.CancelOrderResponse.order:type_name -> golan.order.v1.Order
-	17, // 15: golan.order.v1.Promo.amount_off:type_name -> golan.common.v1.Money
-	18, // 16: golan.order.v1.Promo.starts_at:type_name -> google.protobuf.Timestamp
-	18, // 17: golan.order.v1.Promo.ends_at:type_name -> google.protobuf.Timestamp
+	22, // 15: golan.order.v1.Promo.amount_off:type_name -> golan.common.v1.Money
+	23, // 16: golan.order.v1.Promo.starts_at:type_name -> google.protobuf.Timestamp
+	23, // 17: golan.order.v1.Promo.ends_at:type_name -> google.protobuf.Timestamp
 	10, // 18: golan.order.v1.CreatePromoRequest.promo:type_name -> golan.order.v1.Promo
 	10, // 19: golan.order.v1.CreatePromoResponse.promo:type_name -> golan.order.v1.Promo
 	10, // 20: golan.order.v1.ListPromosResponse.promos:type_name -> golan.order.v1.Promo
 	1,  // 21: golan.order.v1.ListEventOrdersResponse.orders:type_name -> golan.order.v1.Order
-	17, // 22: golan.order.v1.ListEventOrdersResponse.gross:type_name -> golan.common.v1.Money
-	2,  // 23: golan.order.v1.OrderService.CreateOrder:input_type -> golan.order.v1.CreateOrderRequest
-	4,  // 24: golan.order.v1.OrderService.GetOrder:input_type -> golan.order.v1.GetOrderRequest
-	6,  // 25: golan.order.v1.OrderService.ListMyOrders:input_type -> golan.order.v1.ListMyOrdersRequest
-	8,  // 26: golan.order.v1.OrderService.CancelOrder:input_type -> golan.order.v1.CancelOrderRequest
-	11, // 27: golan.order.v1.OrderService.CreatePromo:input_type -> golan.order.v1.CreatePromoRequest
-	13, // 28: golan.order.v1.OrderService.ListPromos:input_type -> golan.order.v1.ListPromosRequest
-	15, // 29: golan.order.v1.OrderService.ListEventOrders:input_type -> golan.order.v1.ListEventOrdersRequest
-	3,  // 30: golan.order.v1.OrderService.CreateOrder:output_type -> golan.order.v1.CreateOrderResponse
-	5,  // 31: golan.order.v1.OrderService.GetOrder:output_type -> golan.order.v1.GetOrderResponse
-	7,  // 32: golan.order.v1.OrderService.ListMyOrders:output_type -> golan.order.v1.ListMyOrdersResponse
-	9,  // 33: golan.order.v1.OrderService.CancelOrder:output_type -> golan.order.v1.CancelOrderResponse
-	12, // 34: golan.order.v1.OrderService.CreatePromo:output_type -> golan.order.v1.CreatePromoResponse
-	14, // 35: golan.order.v1.OrderService.ListPromos:output_type -> golan.order.v1.ListPromosResponse
-	16, // 36: golan.order.v1.OrderService.ListEventOrders:output_type -> golan.order.v1.ListEventOrdersResponse
-	30, // [30:37] is the sub-list for method output_type
-	23, // [23:30] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	22, // 22: golan.order.v1.ListEventOrdersResponse.gross:type_name -> golan.common.v1.Money
+	22, // 23: golan.order.v1.PlatformFee.flat:type_name -> golan.common.v1.Money
+	23, // 24: golan.order.v1.PlatformFee.updated_at:type_name -> google.protobuf.Timestamp
+	17, // 25: golan.order.v1.GetPlatformFeeResponse.fee:type_name -> golan.order.v1.PlatformFee
+	22, // 26: golan.order.v1.SetPlatformFeeRequest.flat:type_name -> golan.common.v1.Money
+	17, // 27: golan.order.v1.SetPlatformFeeResponse.fee:type_name -> golan.order.v1.PlatformFee
+	2,  // 28: golan.order.v1.OrderService.CreateOrder:input_type -> golan.order.v1.CreateOrderRequest
+	4,  // 29: golan.order.v1.OrderService.GetOrder:input_type -> golan.order.v1.GetOrderRequest
+	6,  // 30: golan.order.v1.OrderService.ListMyOrders:input_type -> golan.order.v1.ListMyOrdersRequest
+	8,  // 31: golan.order.v1.OrderService.CancelOrder:input_type -> golan.order.v1.CancelOrderRequest
+	11, // 32: golan.order.v1.OrderService.CreatePromo:input_type -> golan.order.v1.CreatePromoRequest
+	13, // 33: golan.order.v1.OrderService.ListPromos:input_type -> golan.order.v1.ListPromosRequest
+	15, // 34: golan.order.v1.OrderService.ListEventOrders:input_type -> golan.order.v1.ListEventOrdersRequest
+	18, // 35: golan.order.v1.OrderService.GetPlatformFee:input_type -> golan.order.v1.GetPlatformFeeRequest
+	20, // 36: golan.order.v1.OrderService.SetPlatformFee:input_type -> golan.order.v1.SetPlatformFeeRequest
+	3,  // 37: golan.order.v1.OrderService.CreateOrder:output_type -> golan.order.v1.CreateOrderResponse
+	5,  // 38: golan.order.v1.OrderService.GetOrder:output_type -> golan.order.v1.GetOrderResponse
+	7,  // 39: golan.order.v1.OrderService.ListMyOrders:output_type -> golan.order.v1.ListMyOrdersResponse
+	9,  // 40: golan.order.v1.OrderService.CancelOrder:output_type -> golan.order.v1.CancelOrderResponse
+	12, // 41: golan.order.v1.OrderService.CreatePromo:output_type -> golan.order.v1.CreatePromoResponse
+	14, // 42: golan.order.v1.OrderService.ListPromos:output_type -> golan.order.v1.ListPromosResponse
+	16, // 43: golan.order.v1.OrderService.ListEventOrders:output_type -> golan.order.v1.ListEventOrdersResponse
+	19, // 44: golan.order.v1.OrderService.GetPlatformFee:output_type -> golan.order.v1.GetPlatformFeeResponse
+	21, // 45: golan.order.v1.OrderService.SetPlatformFee:output_type -> golan.order.v1.SetPlatformFeeResponse
+	37, // [37:46] is the sub-list for method output_type
+	28, // [28:37] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_golan_order_v1_order_proto_init() }
@@ -1301,7 +1577,7 @@ func file_golan_order_v1_order_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_order_v1_order_proto_rawDesc), len(file_golan_order_v1_order_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   16,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

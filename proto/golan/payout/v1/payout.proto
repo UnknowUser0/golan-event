@@ -1,0 +1,252 @@
+syntax = "proto3";
+
+package golan.payout.v1;
+
+import "golan/common/v1/money.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/payout/v1;payoutv1";
+
+// Organizer withdrawals and the scheduled Midtrans Payouts batches that pay
+// them (spec §6).
+service PayoutService {
+  // Organizer owner or finance: policy, next payout date, balance and
+  // recent withdrawals.
+  rpc GetPayoutOverview(GetPayoutOverviewRequest) returns (GetPayoutOverviewResponse) {
+    option (google.api.http) = {get: "/api/v1/organizations/{organization_id}/payouts"};
+  }
+  // Organizer owner or finance. Paid on the next payout date.
+  rpc RequestWithdrawal(RequestWithdrawalRequest) returns (RequestWithdrawalResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/organizations/{organization_id}/withdrawals"
+      body: "*"
+    };
+  }
+  // Organizer owner or finance, while the withdrawal is not batched yet.
+  rpc CancelWithdrawal(CancelWithdrawalRequest) returns (CancelWithdrawalResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/organizations/{organization_id}/withdrawals/{withdrawal_id}:cancel"
+      body: "*"
+    };
+  }
+
+  // Super admin only from here on.
+  rpc ListPayoutPolicies(ListPayoutPoliciesRequest) returns (ListPayoutPoliciesResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/payout-policies"};
+  }
+  // organization_id empty sets the platform default.
+  rpc SetPayoutPolicy(SetPayoutPolicyRequest) returns (SetPayoutPolicyResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/admin/payout-policies"
+      body: "*"
+    };
+  }
+  // Removes an organizer's override; the default applies again.
+  rpc DeletePayoutPolicy(DeletePayoutPolicyRequest) returns (DeletePayoutPolicyResponse) {
+    option (google.api.http) = {delete: "/api/v1/admin/payout-policies/{organization_id}"};
+  }
+  rpc ListBatches(ListBatchesRequest) returns (ListBatchesResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/payout-batches"};
+  }
+  // Maker: creates the payout at Midtrans.
+  rpc SubmitBatch(SubmitBatchRequest) returns (SubmitBatchResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/payout-batches/{id}:submit"
+      body: "*"
+    };
+  }
+  // Approver: a different admin from the maker releases the money.
+  rpc ApproveBatch(ApproveBatchRequest) returns (ApproveBatchResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/payout-batches/{id}:approve"
+      body: "*"
+    };
+  }
+  rpc RejectBatch(RejectBatchRequest) returns (RejectBatchResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/payout-batches/{id}:reject"
+      body: "*"
+    };
+  }
+  // For a submission whose outcome is unknown (timeout): reference_no found
+  // in the Midtrans portal, or empty when Midtrans has no such payout.
+  rpc ResolveBatch(ResolveBatchRequest) returns (ResolveBatchResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/payout-batches/{id}:resolve"
+      body: "*"
+    };
+  }
+}
+
+message PayoutPolicy {
+  // Empty for the platform default.
+  string organization_id = 1;
+  // 1-28.
+  int32 payout_day_of_month = 2;
+  // "HH:MM" in timezone: requests before it on the payout date are paid.
+  string cutoff_time = 3;
+  string timezone = 4;
+  int32 hold_days_after_event = 5;
+  golan.common.v1.Money min_withdrawal_amount = 6;
+  bool shift_to_next_business_day = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  string updated_by = 9;
+}
+
+enum WithdrawalStatus {
+  WITHDRAWAL_STATUS_UNSPECIFIED = 0;
+  WITHDRAWAL_STATUS_REQUESTED = 1;
+  WITHDRAWAL_STATUS_BATCHED = 2;
+  WITHDRAWAL_STATUS_PAID = 3;
+  WITHDRAWAL_STATUS_FAILED = 4;
+  WITHDRAWAL_STATUS_CANCELLED = 5;
+}
+
+message Withdrawal {
+  string id = 1;
+  string organization_id = 2;
+  golan.common.v1.Money amount = 3;
+  WithdrawalStatus status = 4;
+  string batch_id = 5;
+  string requested_by = 6;
+  string failure_reason = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+enum BatchStatus {
+  BATCH_STATUS_UNSPECIFIED = 0;
+  // Built by the scheduler, waiting for the maker.
+  BATCH_STATUS_PENDING_SUBMIT = 1;
+  BATCH_STATUS_SUBMITTING = 2;
+  // Midtrans did not answer; check its portal, then ResolveBatch.
+  BATCH_STATUS_SUBMIT_UNKNOWN = 3;
+  BATCH_STATUS_AWAITING_APPROVAL = 4;
+  BATCH_STATUS_APPROVED = 5;
+  BATCH_STATUS_PROCESSING = 6;
+  BATCH_STATUS_COMPLETED = 7;
+  BATCH_STATUS_FAILED = 8;
+  BATCH_STATUS_REJECTED = 9;
+}
+
+message Batch {
+  string id = 1;
+  string organization_id = 2;
+  // "YYYY-MM": one batch per organizer per month.
+  string period = 3;
+  golan.common.v1.Money amount = 4;
+  BatchStatus status = 5;
+  string reference_no = 6;
+  string maker_id = 7;
+  string approver_id = 8;
+  string bank_code = 9;
+  string account_last4 = 10;
+  string error = 11;
+  int32 withdrawals = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+message GetPayoutOverviewRequest {
+  string organization_id = 1;
+}
+
+message GetPayoutOverviewResponse {
+  PayoutPolicy policy = 1;
+  // Requests made before this moment are paid on next_payout_date.
+  google.protobuf.Timestamp next_cutoff_at = 2;
+  // "YYYY-MM-DD" in the policy timezone.
+  string next_payout_date = 3;
+  golan.common.v1.Money available = 4;
+  // Requested or batched, not yet paid.
+  golan.common.v1.Money reserved = 5;
+  golan.common.v1.Money withdrawable = 6;
+  repeated Withdrawal withdrawals = 7;
+}
+
+message RequestWithdrawalRequest {
+  string organization_id = 1;
+  golan.common.v1.Money amount = 2;
+}
+
+message RequestWithdrawalResponse {
+  Withdrawal withdrawal = 1;
+}
+
+message CancelWithdrawalRequest {
+  string organization_id = 1;
+  string withdrawal_id = 2;
+}
+
+message CancelWithdrawalResponse {
+  Withdrawal withdrawal = 1;
+}
+
+message ListPayoutPoliciesRequest {}
+
+message ListPayoutPoliciesResponse {
+  PayoutPolicy default_policy = 1;
+  repeated PayoutPolicy overrides = 2;
+}
+
+message SetPayoutPolicyRequest {
+  PayoutPolicy policy = 1;
+}
+
+message SetPayoutPolicyResponse {
+  PayoutPolicy policy = 1;
+}
+
+message DeletePayoutPolicyRequest {
+  string organization_id = 1;
+}
+
+message DeletePayoutPolicyResponse {}
+
+message ListBatchesRequest {
+  // Unspecified lists every status.
+  BatchStatus status = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListBatchesResponse {
+  repeated Batch batches = 1;
+  string next_page_token = 2;
+}
+
+message SubmitBatchRequest {
+  string id = 1;
+}
+
+message SubmitBatchResponse {
+  Batch batch = 1;
+}
+
+message ApproveBatchRequest {
+  string id = 1;
+  // Google Authenticator code, when the Midtrans account requires one.
+  string otp = 2;
+}
+
+message ApproveBatchResponse {
+  Batch batch = 1;
+}
+
+message RejectBatchRequest {
+  string id = 1;
+  string reason = 2;
+}
+
+message RejectBatchResponse {
+  Batch batch = 1;
+}
+
+message ResolveBatchRequest {
+  string id = 1;
+  string reference_no = 2;
+}
+
+message ResolveBatchResponse {
+  Batch batch = 1;
+}

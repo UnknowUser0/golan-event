@@ -573,6 +573,236 @@ func (x *ListUsersResponse) GetNextPageToken() string {
 	return ""
 }
 
+type AuditEntry struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Id      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Service string                 `protobuf:"bytes,2,opt,name=service,proto3" json:"service,omitempty"`
+	ActorId string                 `protobuf:"bytes,3,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	// Resolved from user-svc's own users; empty for system actors.
+	ActorEmail    string                 `protobuf:"bytes,4,opt,name=actor_email,json=actorEmail,proto3" json:"actor_email,omitempty"`
+	Action        string                 `protobuf:"bytes,5,opt,name=action,proto3" json:"action,omitempty"`
+	TargetType    string                 `protobuf:"bytes,6,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
+	TargetId      string                 `protobuf:"bytes,7,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	DetailJson    string                 `protobuf:"bytes,8,opt,name=detail_json,json=detailJson,proto3" json:"detail_json,omitempty"`
+	At            *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=at,proto3" json:"at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditEntry) Reset() {
+	*x = AuditEntry{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditEntry) ProtoMessage() {}
+
+func (x *AuditEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditEntry.ProtoReflect.Descriptor instead.
+func (*AuditEntry) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *AuditEntry) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetService() string {
+	if x != nil {
+		return x.Service
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetActorEmail() string {
+	if x != nil {
+		return x.ActorEmail
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetDetailJson() string {
+	if x != nil {
+		return x.DetailJson
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.At
+	}
+	return nil
+}
+
+type ListAuditLogRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PageSize  int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional filters.
+	Service       string `protobuf:"bytes,3,opt,name=service,proto3" json:"service,omitempty"`
+	TargetId      string `protobuf:"bytes,4,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditLogRequest) Reset() {
+	*x = ListAuditLogRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditLogRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditLogRequest) ProtoMessage() {}
+
+func (x *ListAuditLogRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditLogRequest.ProtoReflect.Descriptor instead.
+func (*ListAuditLogRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListAuditLogRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAuditLogRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListAuditLogRequest) GetService() string {
+	if x != nil {
+		return x.Service
+	}
+	return ""
+}
+
+func (x *ListAuditLogRequest) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+type ListAuditLogResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*AuditEntry          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditLogResponse) Reset() {
+	*x = ListAuditLogResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditLogResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditLogResponse) ProtoMessage() {}
+
+func (x *ListAuditLogResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditLogResponse.ProtoReflect.Descriptor instead.
+func (*ListAuditLogResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListAuditLogResponse) GetEntries() []*AuditEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *ListAuditLogResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 var File_golan_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_golan_user_v1_user_proto_rawDesc = "" +
@@ -610,14 +840,38 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"f\n" +
 	"\x11ListUsersResponse\x12)\n" +
 	"\x05users\x18\x01 \x03(\v2\x13.golan.user.v1.UserR\x05users\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xd7\x03\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x95\x02\n" +
+	"\n" +
+	"AuditEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
+	"\aservice\x18\x02 \x01(\tR\aservice\x12\x19\n" +
+	"\bactor_id\x18\x03 \x01(\tR\aactorId\x12\x1f\n" +
+	"\vactor_email\x18\x04 \x01(\tR\n" +
+	"actorEmail\x12\x16\n" +
+	"\x06action\x18\x05 \x01(\tR\x06action\x12\x1f\n" +
+	"\vtarget_type\x18\x06 \x01(\tR\n" +
+	"targetType\x12\x1b\n" +
+	"\ttarget_id\x18\a \x01(\tR\btargetId\x12\x1f\n" +
+	"\vdetail_json\x18\b \x01(\tR\n" +
+	"detailJson\x12*\n" +
+	"\x02at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x02at\"\x88\x01\n" +
+	"\x13ListAuditLogRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\x12\x18\n" +
+	"\aservice\x18\x03 \x01(\tR\aservice\x12\x1b\n" +
+	"\ttarget_id\x18\x04 \x01(\tR\btargetId\"s\n" +
+	"\x14ListAuditLogResponse\x123\n" +
+	"\aentries\x18\x01 \x03(\v2\x19.golan.user.v1.AuditEntryR\aentries\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xd1\x04\n" +
 	"\vUserService\x12V\n" +
 	"\x05GetMe\x12\x1b.golan.user.v1.GetMeRequest\x1a\x1c.golan.user.v1.GetMeResponse\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/api/v1/me\x12H\n" +
 	"\aGetUser\x12\x1d.golan.user.v1.GetUserRequest\x1a\x1e.golan.user.v1.GetUserResponse\x12`\n" +
 	"\x0fFindUserByEmail\x12%.golan.user.v1.FindUserByEmailRequest\x1a&.golan.user.v1.FindUserByEmailResponse\x12W\n" +
 	"\fIsSuperAdmin\x12\".golan.user.v1.IsSuperAdminRequest\x1a#.golan.user.v1.IsSuperAdminResponse\x12k\n" +
-	"\tListUsers\x12\x1f.golan.user.v1.ListUsersRequest\x1a .golan.user.v1.ListUsersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/usersB@Z>github.com/UnknowUser0/golan-event/gen/go/golan/user/v1;userv1b\x06proto3"
+	"\tListUsers\x12\x1f.golan.user.v1.ListUsersRequest\x1a .golan.user.v1.ListUsersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/users\x12x\n" +
+	"\fListAuditLog\x12\".golan.user.v1.ListAuditLogRequest\x1a#.golan.user.v1.ListAuditLogResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/admin/audit-logB@Z>github.com/UnknowUser0/golan-event/gen/go/golan/user/v1;userv1b\x06proto3"
 
 var (
 	file_golan_user_v1_user_proto_rawDescOnce sync.Once
@@ -631,7 +885,7 @@ func file_golan_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_golan_user_v1_user_proto_rawDescData
 }
 
-var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_golan_user_v1_user_proto_goTypes = []any{
 	(*User)(nil),                    // 0: golan.user.v1.User
 	(*GetMeRequest)(nil),            // 1: golan.user.v1.GetMeRequest
@@ -644,29 +898,36 @@ var file_golan_user_v1_user_proto_goTypes = []any{
 	(*IsSuperAdminResponse)(nil),    // 8: golan.user.v1.IsSuperAdminResponse
 	(*ListUsersRequest)(nil),        // 9: golan.user.v1.ListUsersRequest
 	(*ListUsersResponse)(nil),       // 10: golan.user.v1.ListUsersResponse
-	(*timestamppb.Timestamp)(nil),   // 11: google.protobuf.Timestamp
+	(*AuditEntry)(nil),              // 11: golan.user.v1.AuditEntry
+	(*ListAuditLogRequest)(nil),     // 12: golan.user.v1.ListAuditLogRequest
+	(*ListAuditLogResponse)(nil),    // 13: golan.user.v1.ListAuditLogResponse
+	(*timestamppb.Timestamp)(nil),   // 14: google.protobuf.Timestamp
 }
 var file_golan_user_v1_user_proto_depIdxs = []int32{
-	11, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	14, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: golan.user.v1.GetMeResponse.user:type_name -> golan.user.v1.User
 	0,  // 2: golan.user.v1.GetUserResponse.user:type_name -> golan.user.v1.User
 	0,  // 3: golan.user.v1.FindUserByEmailResponse.user:type_name -> golan.user.v1.User
 	0,  // 4: golan.user.v1.ListUsersResponse.users:type_name -> golan.user.v1.User
-	1,  // 5: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
-	3,  // 6: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
-	5,  // 7: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
-	7,  // 8: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
-	9,  // 9: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
-	2,  // 10: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
-	4,  // 11: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
-	6,  // 12: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
-	8,  // 13: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
-	10, // 14: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
-	10, // [10:15] is the sub-list for method output_type
-	5,  // [5:10] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	14, // 5: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
+	11, // 6: golan.user.v1.ListAuditLogResponse.entries:type_name -> golan.user.v1.AuditEntry
+	1,  // 7: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
+	3,  // 8: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
+	5,  // 9: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
+	7,  // 10: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
+	9,  // 11: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
+	12, // 12: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
+	2,  // 13: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
+	4,  // 14: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
+	6,  // 15: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
+	8,  // 16: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
+	10, // 17: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
+	13, // 18: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
+	13, // [13:19] is the sub-list for method output_type
+	7,  // [7:13] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_golan_user_v1_user_proto_init() }
@@ -680,7 +941,7 @@ func file_golan_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_user_v1_user_proto_rawDesc), len(file_golan_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

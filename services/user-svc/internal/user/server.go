@@ -16,6 +16,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 )
 
@@ -89,7 +90,7 @@ func (s *Server) bootstrap(ctx context.Context, userID string) error {
 			return err
 		}
 		slog.Info("super admin bootstrapped", "user_id", userID)
-		return audit(ctx, tx, "bootstrap", "grant_super_admin", userID)
+		return record(ctx, tx, "bootstrap", "grant_super_admin", userID)
 	})
 }
 
@@ -103,9 +104,15 @@ func (s *Server) superAdminExists(ctx context.Context, q querier) (bool, error) 
 	return ok, err
 }
 
-func audit(ctx context.Context, tx pgx.Tx, actor, action, target string) error {
-	_, err := tx.Exec(ctx, `INSERT INTO audit_log (actor, action, target) VALUES ($1, $2, $3)`, actor, action, target)
-	return err
+// Name is this service's name in the central audit trail.
+const Name = "user-svc"
+
+// record keeps the local privilege log and stages the central audit fact.
+func record(ctx context.Context, tx pgx.Tx, actor, action, target string) error {
+	if _, err := tx.Exec(ctx, `INSERT INTO audit_log (actor, action, target) VALUES ($1, $2, $3)`, actor, action, target); err != nil {
+		return err
+	}
+	return audit.Record(ctx, tx, Name, actor, "user."+action, "user", target, nil)
 }
 
 // GrantSuperAdmin is the `user-svc grant-superadmin --email` command. The
@@ -132,7 +139,7 @@ func GrantSuperAdmin(ctx context.Context, db *pgxpool.Pool, email, actor string)
 			slog.Info("already a super admin", "user_id", id)
 			return nil
 		}
-		return audit(ctx, tx, actor, "grant_super_admin", id)
+		return record(ctx, tx, actor, "grant_super_admin", id)
 	})
 }
 

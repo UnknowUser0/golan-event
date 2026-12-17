@@ -32,6 +32,7 @@ const (
 	OrganizerService_SetPayoutAccount_FullMethodName    = "/golan.organizer.v1.OrganizerService/SetPayoutAccount"
 	OrganizerService_GetPayoutAccount_FullMethodName    = "/golan.organizer.v1.OrganizerService/GetPayoutAccount"
 	OrganizerService_CheckMembership_FullMethodName     = "/golan.organizer.v1.OrganizerService/CheckMembership"
+	OrganizerService_RevealPayoutAccount_FullMethodName = "/golan.organizer.v1.OrganizerService/RevealPayoutAccount"
 )
 
 // OrganizerServiceClient is the client API for OrganizerService service.
@@ -57,6 +58,8 @@ type OrganizerServiceClient interface {
 	GetPayoutAccount(ctx context.Context, in *GetPayoutAccountRequest, opts ...grpc.CallOption) (*GetPayoutAccountResponse, error)
 	// Internal: is user_id a member with one of roles (any role if empty)?
 	CheckMembership(ctx context.Context, in *CheckMembershipRequest, opts ...grpc.CallOption) (*CheckMembershipResponse, error)
+	// Internal (payout-svc): the full account number, to send a payout.
+	RevealPayoutAccount(ctx context.Context, in *RevealPayoutAccountRequest, opts ...grpc.CallOption) (*RevealPayoutAccountResponse, error)
 }
 
 type organizerServiceClient struct {
@@ -197,6 +200,16 @@ func (c *organizerServiceClient) CheckMembership(ctx context.Context, in *CheckM
 	return out, nil
 }
 
+func (c *organizerServiceClient) RevealPayoutAccount(ctx context.Context, in *RevealPayoutAccountRequest, opts ...grpc.CallOption) (*RevealPayoutAccountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevealPayoutAccountResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_RevealPayoutAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OrganizerServiceServer is the server API for OrganizerService service.
 // All implementations must embed UnimplementedOrganizerServiceServer
 // for forward compatibility.
@@ -220,6 +233,8 @@ type OrganizerServiceServer interface {
 	GetPayoutAccount(context.Context, *GetPayoutAccountRequest) (*GetPayoutAccountResponse, error)
 	// Internal: is user_id a member with one of roles (any role if empty)?
 	CheckMembership(context.Context, *CheckMembershipRequest) (*CheckMembershipResponse, error)
+	// Internal (payout-svc): the full account number, to send a payout.
+	RevealPayoutAccount(context.Context, *RevealPayoutAccountRequest) (*RevealPayoutAccountResponse, error)
 	mustEmbedUnimplementedOrganizerServiceServer()
 }
 
@@ -268,6 +283,9 @@ func (UnimplementedOrganizerServiceServer) GetPayoutAccount(context.Context, *Ge
 }
 func (UnimplementedOrganizerServiceServer) CheckMembership(context.Context, *CheckMembershipRequest) (*CheckMembershipResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckMembership not implemented")
+}
+func (UnimplementedOrganizerServiceServer) RevealPayoutAccount(context.Context, *RevealPayoutAccountRequest) (*RevealPayoutAccountResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevealPayoutAccount not implemented")
 }
 func (UnimplementedOrganizerServiceServer) mustEmbedUnimplementedOrganizerServiceServer() {}
 func (UnimplementedOrganizerServiceServer) testEmbeddedByValue()                          {}
@@ -524,6 +542,24 @@ func _OrganizerService_CheckMembership_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrganizerService_RevealPayoutAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevealPayoutAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).RevealPayoutAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_RevealPayoutAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).RevealPayoutAccount(ctx, req.(*RevealPayoutAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OrganizerService_ServiceDesc is the grpc.ServiceDesc for OrganizerService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -582,6 +618,10 @@ var OrganizerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckMembership",
 			Handler:    _OrganizerService_CheckMembership_Handler,
+		},
+		{
+			MethodName: "RevealPayoutAccount",
+			Handler:    _OrganizerService_RevealPayoutAccount_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

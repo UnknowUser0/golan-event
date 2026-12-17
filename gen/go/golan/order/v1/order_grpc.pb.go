@@ -26,6 +26,8 @@ const (
 	OrderService_CreatePromo_FullMethodName     = "/golan.order.v1.OrderService/CreatePromo"
 	OrderService_ListPromos_FullMethodName      = "/golan.order.v1.OrderService/ListPromos"
 	OrderService_ListEventOrders_FullMethodName = "/golan.order.v1.OrderService/ListEventOrders"
+	OrderService_GetPlatformFee_FullMethodName  = "/golan.order.v1.OrderService/GetPlatformFee"
+	OrderService_SetPlatformFee_FullMethodName  = "/golan.order.v1.OrderService/SetPlatformFee"
 )
 
 // OrderServiceClient is the client API for OrderService service.
@@ -45,6 +47,9 @@ type OrderServiceClient interface {
 	ListPromos(ctx context.Context, in *ListPromosRequest, opts ...grpc.CallOption) (*ListPromosResponse, error)
 	// Organizer owner or finance: sales of one event.
 	ListEventOrders(ctx context.Context, in *ListEventOrdersRequest, opts ...grpc.CallOption) (*ListEventOrdersResponse, error)
+	// Super admin only: the platform fee on every paid ticket.
+	GetPlatformFee(ctx context.Context, in *GetPlatformFeeRequest, opts ...grpc.CallOption) (*GetPlatformFeeResponse, error)
+	SetPlatformFee(ctx context.Context, in *SetPlatformFeeRequest, opts ...grpc.CallOption) (*SetPlatformFeeResponse, error)
 }
 
 type orderServiceClient struct {
@@ -125,6 +130,26 @@ func (c *orderServiceClient) ListEventOrders(ctx context.Context, in *ListEventO
 	return out, nil
 }
 
+func (c *orderServiceClient) GetPlatformFee(ctx context.Context, in *GetPlatformFeeRequest, opts ...grpc.CallOption) (*GetPlatformFeeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPlatformFeeResponse)
+	err := c.cc.Invoke(ctx, OrderService_GetPlatformFee_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orderServiceClient) SetPlatformFee(ctx context.Context, in *SetPlatformFeeRequest, opts ...grpc.CallOption) (*SetPlatformFeeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetPlatformFeeResponse)
+	err := c.cc.Invoke(ctx, OrderService_SetPlatformFee_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OrderServiceServer is the server API for OrderService service.
 // All implementations must embed UnimplementedOrderServiceServer
 // for forward compatibility.
@@ -142,6 +167,9 @@ type OrderServiceServer interface {
 	ListPromos(context.Context, *ListPromosRequest) (*ListPromosResponse, error)
 	// Organizer owner or finance: sales of one event.
 	ListEventOrders(context.Context, *ListEventOrdersRequest) (*ListEventOrdersResponse, error)
+	// Super admin only: the platform fee on every paid ticket.
+	GetPlatformFee(context.Context, *GetPlatformFeeRequest) (*GetPlatformFeeResponse, error)
+	SetPlatformFee(context.Context, *SetPlatformFeeRequest) (*SetPlatformFeeResponse, error)
 	mustEmbedUnimplementedOrderServiceServer()
 }
 
@@ -172,6 +200,12 @@ func (UnimplementedOrderServiceServer) ListPromos(context.Context, *ListPromosRe
 }
 func (UnimplementedOrderServiceServer) ListEventOrders(context.Context, *ListEventOrdersRequest) (*ListEventOrdersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListEventOrders not implemented")
+}
+func (UnimplementedOrderServiceServer) GetPlatformFee(context.Context, *GetPlatformFeeRequest) (*GetPlatformFeeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPlatformFee not implemented")
+}
+func (UnimplementedOrderServiceServer) SetPlatformFee(context.Context, *SetPlatformFeeRequest) (*SetPlatformFeeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPlatformFee not implemented")
 }
 func (UnimplementedOrderServiceServer) mustEmbedUnimplementedOrderServiceServer() {}
 func (UnimplementedOrderServiceServer) testEmbeddedByValue()                      {}
@@ -320,6 +354,42 @@ func _OrderService_ListEventOrders_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrderService_GetPlatformFee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlatformFeeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServiceServer).GetPlatformFee(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderService_GetPlatformFee_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServiceServer).GetPlatformFee(ctx, req.(*GetPlatformFeeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrderService_SetPlatformFee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPlatformFeeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServiceServer).SetPlatformFee(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderService_SetPlatformFee_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServiceServer).SetPlatformFee(ctx, req.(*SetPlatformFeeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OrderService_ServiceDesc is the grpc.ServiceDesc for OrderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -354,6 +424,14 @@ var OrderService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListEventOrders",
 			Handler:    _OrderService_ListEventOrders_Handler,
+		},
+		{
+			MethodName: "GetPlatformFee",
+			Handler:    _OrderService_GetPlatformFee_Handler,
+		},
+		{
+			MethodName: "SetPlatformFee",
+			Handler:    _OrderService_SetPlatformFee_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"strconv"
 	"time"
 
 	"google.golang.org/grpc"
@@ -20,7 +19,9 @@ import (
 	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	paymentv1 "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/admission"
+	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/config"
 	"github.com/UnknowUser0/golan-event/pkg/jobs"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
@@ -31,7 +32,7 @@ import (
 	"github.com/UnknowUser0/golan-event/services/order-svc/migrations"
 )
 
-const name, schema = "order-svc", "order_svc"
+const name, schema = order.Name, "order_svc"
 
 func main() {
 	svc.Healthcheck(os.Args[1:])
@@ -47,23 +48,13 @@ func run(ctx context.Context, args []string) error {
 	kc := kafka.Config{Brokers: env.Required("KAFKA_BROKERS"), Username: env.Optional("KAFKA_SASL_USERNAME", ""), Password: env.Optional("KAFKA_SASL_PASSWORD", "")}
 	natsURL, natsUser, natsPass := env.Required("NATS_URL"), env.Required("NATS_USER"), env.Secret("NATS_PASSWORD")
 	addrs := map[string]string{}
-	for _, k := range []string{"EVENT_SVC_ADDR", "ORGANIZER_SVC_ADDR", "INVENTORY_SVC_ADDR", "PAYMENT_SVC_ADDR"} {
+	for _, k := range []string{"EVENT_SVC_ADDR", "ORGANIZER_SVC_ADDR", "INVENTORY_SVC_ADDR", "PAYMENT_SVC_ADDR", "USER_SVC_ADDR"} {
 		addrs[k] = env.Required(k)
 	}
-	// The fee is a business decision with no safe default (spec §1).
-	feeBPS, feeFlat := env.Required("PLATFORM_FEE_BPS"), env.Required("PLATFORM_FEE_FLAT_IDR")
 	ttl := env.Optional("ORDER_PAYMENT_TTL", "10m")
 	admKey := env.Secret("ADMISSION_TOKEN_KEY")
 	if err := env.Err(); err != nil {
 		return err
-	}
-	var fee order.Fee
-	var err error
-	if fee.BPS, err = strconv.ParseInt(feeBPS, 10, 64); err != nil || fee.BPS < 0 || fee.BPS > 10_000 {
-		return fmt.Errorf("PLATFORM_FEE_BPS must be 0-10000, got %q", feeBPS)
-	}
-	if fee.FlatIDR, err = strconv.ParseInt(feeFlat, 10, 64); err != nil || fee.FlatIDR < 0 {
-		return fmt.Errorf("PLATFORM_FEE_FLAT_IDR must be a whole rupiah amount, got %q", feeFlat)
 	}
 	payTTL, err := time.ParseDuration(ttl)
 	if err != nil || payTTL < 2*time.Minute || payTTL > time.Hour {
@@ -91,7 +82,7 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	defer kcl.Close()
-	if err := kafka.EnsureTopics(ctx, kcl, kafka.Topic{Name: order.Topic, Partitions: 6, RetentionMs: "-1"}); err != nil {
+	if err := kafka.EnsureTopics(ctx, kcl, kafka.Topic{Name: order.Topic, Partitions: 6, RetentionMs: "-1"}, audit.Topic); err != nil {
 		return err
 	}
 	nc, js, err := jobs.Connect(natsURL, natsUser, natsPass, name)
@@ -117,11 +108,17 @@ func run(ctx context.Context, args []string) error {
 		Enqueue: func(ctx context.Context, subject, id string, msg proto.Message) error {
 			return jobs.Publish(ctx, js, subject, id, msg)
 		},
-		Fee: fee, TTL: payTTL, AdmissionKey: []byte(admKey),
+		Users: userv1.NewUserServiceClient(conns["USER_SVC_ADDR"]),
+		TTL:   payTTL, AdmissionKey: []byte(admKey),
 	}
 	s := svc.New(name)
 	orderv1.RegisterOrderServiceServer(s.GRPC, srv)
+	// Fail at start rather than take orders without a fee.
+	if err := srv.LoadFee(ctx); err != nil {
+		return fmt.Errorf("load platform fee: %w", err)
+	}
 	return s.Run(ctx,
+		srv.FeeLoop,
 		func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) },
 		func(ctx context.Context) error {
 			return kafka.Consume(ctx, kc, name, []string{"payment.events"}, srv.HandlePayment)

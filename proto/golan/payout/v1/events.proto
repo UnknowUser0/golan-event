@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package golan.payout.v1;
+
+import "golan/common/v1/money.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/payout/v1;payoutv1";
+
+// Kafka topic "payout.events" (key = organization id).
+
+// The hold period after an event ended has passed: ledger-svc moves that
+// event's pending revenue to the organizer's available balance.
+message FundsReleased {
+  string event_id = 1;
+  string organization_id = 2;
+  google.protobuf.Timestamp released_at = 3;
+}
+
+// Midtrans confirmed the transfer: ledger-svc books the cash out.
+message PayoutCompleted {
+  string batch_id = 1;
+  string organization_id = 2;
+  golan.common.v1.Money amount = 3;
+  string reference_no = 4;
+  google.protobuf.Timestamp completed_at = 5;
+}

@@ -69,6 +69,8 @@ service OrganizerService {
   }
   // Internal: is user_id a member with one of roles (any role if empty)?
   rpc CheckMembership(CheckMembershipRequest) returns (CheckMembershipResponse);
+  // Internal (payout-svc): the full account number, to send a payout.
+  rpc RevealPayoutAccount(RevealPayoutAccountRequest) returns (RevealPayoutAccountResponse);
 }
 
 enum Role {
@@ -241,4 +243,15 @@ message CheckMembershipRequest {
 message CheckMembershipResponse {
   bool member = 1;
   Role role = 2;
+}
+
+message RevealPayoutAccountRequest {
+  string organization_id = 1;
+}
+
+message RevealPayoutAccountResponse {
+  string bank_code = 1;
+  string account_number = 2;
+  string account_holder = 3;
+  string account_last4 = 4;
 }

@@ -13,6 +13,7 @@ import (
 	commonv1 "github.com/UnknowUser0/golan-event/gen/go/golan/common/v1"
 	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/pgtest"
 	"github.com/UnknowUser0/golan-event/services/event-svc/migrations"
@@ -46,7 +47,7 @@ var now = time.Date(2027, 1, 10, 9, 0, 0, 0, time.UTC)
 
 func newServer(t *testing.T) (*Server, *fakeOrgs) {
 	f := &fakeOrgs{}
-	return &Server{DB: pgtest.Pool(t, migrations.FS), Orgs: f, Now: func() time.Time { return now }}, f
+	return &Server{DB: pgtest.Pool(t, migrations.FS), Orgs: f, Users: fakeUsers{}, Now: func() time.Time { return now }}, f
 }
 
 func as(sub string) context.Context {
@@ -220,5 +221,59 @@ func TestSlugify(t *testing.T) {
 	}
 	if got := slugify("日本", id); got != "0000ab" {
 		t.Fatalf("slug = %q", got)
+	}
+}
+
+type fakeUsers struct{ userv1.UserServiceClient }
+
+func (fakeUsers) IsSuperAdmin(_ context.Context, r *userv1.IsSuperAdminRequest, _ ...grpc.CallOption) (*userv1.IsSuperAdminResponse, error) {
+	return &userv1.IsSuperAdminResponse{SuperAdmin: r.UserId == "admin"}, nil
+}
+
+func TestModeration(t *testing.T) {
+	s, orgs := newServer(t)
+	orgs.kyc = orgv1.KycStatus_KYC_STATUS_APPROVED
+	e := draft(t, s, "Festival Ragu", 48*time.Hour)
+	if _, err := s.UpsertTier(as("owner"), &eventv1.UpsertTierRequest{EventId: e.Id, Tier: tier(100_000, 10)}); err != nil {
+		t.Fatal(err)
+	}
+	// A draft cannot be hidden (nor published by moderation).
+	_, err := s.ModerateEvent(as("admin"), &eventv1.ModerateEventRequest{Id: e.Id, Hide: true, Reason: "penipuan"})
+	code(t, err, codes.FailedPrecondition)
+	if _, err := s.PublishEvent(as("owner"), &eventv1.PublishEventRequest{Id: e.Id}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.ModerateEvent(as("owner"), &eventv1.ModerateEventRequest{Id: e.Id, Hide: true, Reason: "x"})
+	code(t, err, codes.PermissionDenied)
+	_, err = s.ModerateEvent(as("admin"), &eventv1.ModerateEventRequest{Id: e.Id, Hide: true})
+	code(t, err, codes.InvalidArgument)
+	h, err := s.ModerateEvent(as("admin"), &eventv1.ModerateEventRequest{Id: e.Id, Hide: true, Reason: "laporan penipuan"})
+	if err != nil || h.Event.Status != eventv1.EventStatus_EVENT_STATUS_HIDDEN || h.Event.ModerationReason != "laporan penipuan" {
+		t.Fatalf("hide %v %v", h, err)
+	}
+	// Hidden: gone for the public, off sale, visible to its organizer with the reason.
+	_, err = s.GetEvent(context.Background(), &eventv1.GetEventRequest{Id: e.Id})
+	code(t, err, codes.NotFound)
+	if g, err := s.GetEvent(as("owner"), &eventv1.GetEventRequest{Id: e.Id}); err != nil || g.Event.ModerationReason == "" {
+		t.Fatalf("owner view %v %v", g, err)
+	}
+	l, _ := s.ListPublishedEvents(context.Background(), &eventv1.ListPublishedEventsRequest{})
+	if len(l.Events) != 0 {
+		t.Fatalf("hidden event listed: %v", l.Events)
+	}
+	_, err = s.PublishEvent(as("owner"), &eventv1.PublishEventRequest{Id: e.Id})
+	code(t, err, codes.FailedPrecondition) // the organizer cannot undo moderation
+	hl, err := s.ListHiddenEvents(as("admin"), &eventv1.ListHiddenEventsRequest{})
+	if err != nil || len(hl.Events) != 1 {
+		t.Fatalf("hidden list %v %v", hl, err)
+	}
+	r, err := s.ModerateEvent(as("admin"), &eventv1.ModerateEventRequest{Id: e.Id})
+	if err != nil || r.Event.Status != eventv1.EventStatus_EVENT_STATUS_PUBLISHED || r.Event.ModerationReason != "" {
+		t.Fatalf("restore %v %v", r, err)
+	}
+	var audits, changes int
+	s.DB.QueryRow(context.Background(), `SELECT count(*) FILTER (WHERE topic = 'audit.events'), count(*) FILTER (WHERE topic = $1) FROM outbox`, Topic).Scan(&audits, &changes)
+	if audits != 2 || changes != 3 { // publish, hide, restore
+		t.Fatalf("audit %d, EventChanged %d", audits, changes)
 	}
 }

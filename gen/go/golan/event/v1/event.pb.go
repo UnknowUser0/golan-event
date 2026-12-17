@@ -31,6 +31,8 @@ const (
 	EventStatus_EVENT_STATUS_DRAFT       EventStatus = 1
 	EventStatus_EVENT_STATUS_PUBLISHED   EventStatus = 2
 	EventStatus_EVENT_STATUS_CANCELLED   EventStatus = 3
+	// Taken down by a super admin; only a super admin can restore it.
+	EventStatus_EVENT_STATUS_HIDDEN EventStatus = 4
 )
 
 // Enum value maps for EventStatus.
@@ -40,12 +42,14 @@ var (
 		1: "EVENT_STATUS_DRAFT",
 		2: "EVENT_STATUS_PUBLISHED",
 		3: "EVENT_STATUS_CANCELLED",
+		4: "EVENT_STATUS_HIDDEN",
 	}
 	EventStatus_value = map[string]int32{
 		"EVENT_STATUS_UNSPECIFIED": 0,
 		"EVENT_STATUS_DRAFT":       1,
 		"EVENT_STATUS_PUBLISHED":   2,
 		"EVENT_STATUS_CANCELLED":   3,
+		"EVENT_STATUS_HIDDEN":      4,
 	}
 )
 
@@ -436,9 +440,11 @@ type Event struct {
 	PublishedAt    *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
 	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// War-ticket mode: buyers pass the waiting room (queue-svc) before checkout.
-	WaitingRoom   bool `protobuf:"varint,19,opt,name=waiting_room,json=waitingRoom,proto3" json:"waiting_room,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WaitingRoom bool `protobuf:"varint,19,opt,name=waiting_room,json=waitingRoom,proto3" json:"waiting_room,omitempty"`
+	// Set while the event is hidden by moderation.
+	ModerationReason string `protobuf:"bytes,20,opt,name=moderation_reason,json=moderationReason,proto3" json:"moderation_reason,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Event) Reset() {
@@ -602,6 +608,13 @@ func (x *Event) GetWaitingRoom() bool {
 		return x.WaitingRoom
 	}
 	return false
+}
+
+func (x *Event) GetModerationReason() string {
+	if x != nil {
+		return x.ModerationReason
+	}
+	return ""
 }
 
 type CreateEventRequest struct {
@@ -1767,6 +1780,199 @@ func (x *GetTierResponse) GetWaitingRoom() bool {
 	return false
 }
 
+type ModerateEventRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Hide  bool                   `protobuf:"varint,2,opt,name=hide,proto3" json:"hide,omitempty"`
+	// Required when hiding; shown to the organizer.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ModerateEventRequest) Reset() {
+	*x = ModerateEventRequest{}
+	mi := &file_golan_event_v1_event_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModerateEventRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModerateEventRequest) ProtoMessage() {}
+
+func (x *ModerateEventRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_event_v1_event_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModerateEventRequest.ProtoReflect.Descriptor instead.
+func (*ModerateEventRequest) Descriptor() ([]byte, []int) {
+	return file_golan_event_v1_event_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ModerateEventRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ModerateEventRequest) GetHide() bool {
+	if x != nil {
+		return x.Hide
+	}
+	return false
+}
+
+func (x *ModerateEventRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type ModerateEventResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Event         *Event                 `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ModerateEventResponse) Reset() {
+	*x = ModerateEventResponse{}
+	mi := &file_golan_event_v1_event_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModerateEventResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModerateEventResponse) ProtoMessage() {}
+
+func (x *ModerateEventResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_event_v1_event_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModerateEventResponse.ProtoReflect.Descriptor instead.
+func (*ModerateEventResponse) Descriptor() ([]byte, []int) {
+	return file_golan_event_v1_event_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ModerateEventResponse) GetEvent() *Event {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+type ListHiddenEventsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListHiddenEventsRequest) Reset() {
+	*x = ListHiddenEventsRequest{}
+	mi := &file_golan_event_v1_event_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListHiddenEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListHiddenEventsRequest) ProtoMessage() {}
+
+func (x *ListHiddenEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_event_v1_event_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListHiddenEventsRequest.ProtoReflect.Descriptor instead.
+func (*ListHiddenEventsRequest) Descriptor() ([]byte, []int) {
+	return file_golan_event_v1_event_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ListHiddenEventsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+type ListHiddenEventsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Events        []*Event               `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListHiddenEventsResponse) Reset() {
+	*x = ListHiddenEventsResponse{}
+	mi := &file_golan_event_v1_event_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListHiddenEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListHiddenEventsResponse) ProtoMessage() {}
+
+func (x *ListHiddenEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_event_v1_event_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListHiddenEventsResponse.ProtoReflect.Descriptor instead.
+func (*ListHiddenEventsResponse) Descriptor() ([]byte, []int) {
+	return file_golan_event_v1_event_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ListHiddenEventsResponse) GetEvents() []*Event {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
 var File_golan_event_v1_event_proto protoreflect.FileDescriptor
 
 const file_golan_event_v1_event_proto_rawDesc = "" +
@@ -1803,7 +2009,7 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03bio\x18\x03 \x01(\tR\x03bio\x12$\n" +
-	"\x0ephoto_media_id\x18\x04 \x01(\tR\fphotoMediaId\"\x89\x06\n" +
+	"\x0ephoto_media_id\x18\x04 \x01(\tR\fphotoMediaId\"\xb6\x06\n" +
 	"\x05Event\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12\x12\n" +
@@ -1825,7 +2031,8 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\fpublished_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\vpublishedAt\x129\n" +
 	"\n" +
 	"created_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12!\n" +
-	"\fwaiting_room\x18\x13 \x01(\bR\vwaitingRoom\"j\n" +
+	"\fwaiting_room\x18\x13 \x01(\bR\vwaitingRoom\x12+\n" +
+	"\x11moderation_reason\x18\x14 \x01(\tR\x10moderationReason\"j\n" +
 	"\x12CreateEventRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12+\n" +
 	"\x05event\x18\x02 \x01(\v2\x15.golan.event.v1.EventR\x05event\"B\n" +
@@ -1888,12 +2095,23 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"\revent_ends_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\veventEndsAt\x12\x1f\n" +
 	"\vevent_title\x18\x06 \x01(\tR\n" +
 	"eventTitle\x12!\n" +
-	"\fwaiting_room\x18\a \x01(\bR\vwaitingRoom*{\n" +
+	"\fwaiting_room\x18\a \x01(\bR\vwaitingRoom\"R\n" +
+	"\x14ModerateEventRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04hide\x18\x02 \x01(\bR\x04hide\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"D\n" +
+	"\x15ModerateEventResponse\x12+\n" +
+	"\x05event\x18\x01 \x01(\v2\x15.golan.event.v1.EventR\x05event\"6\n" +
+	"\x17ListHiddenEventsRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\"I\n" +
+	"\x18ListHiddenEventsResponse\x12-\n" +
+	"\x06events\x18\x01 \x03(\v2\x15.golan.event.v1.EventR\x06events*\x94\x01\n" +
 	"\vEventStatus\x12\x1c\n" +
 	"\x18EVENT_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12EVENT_STATUS_DRAFT\x10\x01\x12\x1a\n" +
 	"\x16EVENT_STATUS_PUBLISHED\x10\x02\x12\x1a\n" +
-	"\x16EVENT_STATUS_CANCELLED\x10\x032\xc3\f\n" +
+	"\x16EVENT_STATUS_CANCELLED\x10\x03\x12\x17\n" +
+	"\x13EVENT_STATUS_HIDDEN\x10\x042\xde\x0e\n" +
 	"\fEventService\x12\x91\x01\n" +
 	"\vCreateEvent\x12\".golan.event.v1.CreateEventRequest\x1a#.golan.event.v1.CreateEventResponse\"9\x82\xd3\xe4\x93\x023:\x01*\"./api/v1/organizations/{organization_id}/events\x12\x80\x01\n" +
 	"\vUpdateEvent\x12\".golan.event.v1.UpdateEventRequest\x1a#.golan.event.v1.UpdateEventResponse\"(\x82\xd3\xe4\x93\x02\":\x05event2\x19/api/v1/events/{event.id}\x12q\n" +
@@ -1908,7 +2126,9 @@ const file_golan_event_v1_event_proto_rawDesc = "" +
 	"SetRundown\x12!.golan.event.v1.SetRundownRequest\x1a\".golan.event.v1.SetRundownResponse\",\x82\xd3\xe4\x93\x02&:\x01*\x1a!/api/v1/events/{event_id}/rundown\x12\x85\x01\n" +
 	"\vSetSpeakers\x12\".golan.event.v1.SetSpeakersRequest\x1a#.golan.event.v1.SetSpeakersResponse\"-\x82\xd3\xe4\x93\x02':\x01*\x1a\"/api/v1/events/{event_id}/speakers\x12\x81\x01\n" +
 	"\fPublishEvent\x12#.golan.event.v1.PublishEventRequest\x1a$.golan.event.v1.PublishEventResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/events/{id}:publish\x12}\n" +
-	"\vCancelEvent\x12\".golan.event.v1.CancelEventRequest\x1a#.golan.event.v1.CancelEventResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/events/{id}:cancel\x12J\n" +
+	"\vCancelEvent\x12\".golan.event.v1.CancelEventRequest\x1a#.golan.event.v1.CancelEventResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/events/{id}:cancel\x12\x8b\x01\n" +
+	"\rModerateEvent\x12$.golan.event.v1.ModerateEventRequest\x1a%.golan.event.v1.ModerateEventResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/admin/events/{id}:moderate\x12\x8a\x01\n" +
+	"\x10ListHiddenEvents\x12'.golan.event.v1.ListHiddenEventsRequest\x1a(.golan.event.v1.ListHiddenEventsResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/admin/events/hidden\x12J\n" +
 	"\aGetTier\x12\x1e.golan.event.v1.GetTierRequest\x1a\x1f.golan.event.v1.GetTierResponseBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/event/v1;eventv1b\x06proto3"
 
 var (
@@ -1924,7 +2144,7 @@ func file_golan_event_v1_event_proto_rawDescGZIP() []byte {
 }
 
 var file_golan_event_v1_event_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_golan_event_v1_event_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_golan_event_v1_event_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_golan_event_v1_event_proto_goTypes = []any{
 	(EventStatus)(0),                       // 0: golan.event.v1.EventStatus
 	(*Venue)(nil),                          // 1: golan.event.v1.Venue
@@ -1956,24 +2176,28 @@ var file_golan_event_v1_event_proto_goTypes = []any{
 	(*CancelEventResponse)(nil),            // 27: golan.event.v1.CancelEventResponse
 	(*GetTierRequest)(nil),                 // 28: golan.event.v1.GetTierRequest
 	(*GetTierResponse)(nil),                // 29: golan.event.v1.GetTierResponse
-	(*v1.Money)(nil),                       // 30: golan.common.v1.Money
-	(*timestamppb.Timestamp)(nil),          // 31: google.protobuf.Timestamp
+	(*ModerateEventRequest)(nil),           // 30: golan.event.v1.ModerateEventRequest
+	(*ModerateEventResponse)(nil),          // 31: golan.event.v1.ModerateEventResponse
+	(*ListHiddenEventsRequest)(nil),        // 32: golan.event.v1.ListHiddenEventsRequest
+	(*ListHiddenEventsResponse)(nil),       // 33: golan.event.v1.ListHiddenEventsResponse
+	(*v1.Money)(nil),                       // 34: golan.common.v1.Money
+	(*timestamppb.Timestamp)(nil),          // 35: google.protobuf.Timestamp
 }
 var file_golan_event_v1_event_proto_depIdxs = []int32{
-	30, // 0: golan.event.v1.Tier.price:type_name -> golan.common.v1.Money
-	31, // 1: golan.event.v1.Tier.sale_starts_at:type_name -> google.protobuf.Timestamp
-	31, // 2: golan.event.v1.Tier.sale_ends_at:type_name -> google.protobuf.Timestamp
-	31, // 3: golan.event.v1.RundownItem.starts_at:type_name -> google.protobuf.Timestamp
-	31, // 4: golan.event.v1.RundownItem.ends_at:type_name -> google.protobuf.Timestamp
-	31, // 5: golan.event.v1.Event.starts_at:type_name -> google.protobuf.Timestamp
-	31, // 6: golan.event.v1.Event.ends_at:type_name -> google.protobuf.Timestamp
+	34, // 0: golan.event.v1.Tier.price:type_name -> golan.common.v1.Money
+	35, // 1: golan.event.v1.Tier.sale_starts_at:type_name -> google.protobuf.Timestamp
+	35, // 2: golan.event.v1.Tier.sale_ends_at:type_name -> google.protobuf.Timestamp
+	35, // 3: golan.event.v1.RundownItem.starts_at:type_name -> google.protobuf.Timestamp
+	35, // 4: golan.event.v1.RundownItem.ends_at:type_name -> google.protobuf.Timestamp
+	35, // 5: golan.event.v1.Event.starts_at:type_name -> google.protobuf.Timestamp
+	35, // 6: golan.event.v1.Event.ends_at:type_name -> google.protobuf.Timestamp
 	1,  // 7: golan.event.v1.Event.venue:type_name -> golan.event.v1.Venue
 	0,  // 8: golan.event.v1.Event.status:type_name -> golan.event.v1.EventStatus
 	2,  // 9: golan.event.v1.Event.tiers:type_name -> golan.event.v1.Tier
 	3,  // 10: golan.event.v1.Event.rundown:type_name -> golan.event.v1.RundownItem
 	4,  // 11: golan.event.v1.Event.speakers:type_name -> golan.event.v1.Speaker
-	31, // 12: golan.event.v1.Event.published_at:type_name -> google.protobuf.Timestamp
-	31, // 13: golan.event.v1.Event.created_at:type_name -> google.protobuf.Timestamp
+	35, // 12: golan.event.v1.Event.published_at:type_name -> google.protobuf.Timestamp
+	35, // 13: golan.event.v1.Event.created_at:type_name -> google.protobuf.Timestamp
 	5,  // 14: golan.event.v1.CreateEventRequest.event:type_name -> golan.event.v1.Event
 	5,  // 15: golan.event.v1.CreateEventResponse.event:type_name -> golan.event.v1.Event
 	5,  // 16: golan.event.v1.UpdateEventRequest.event:type_name -> golan.event.v1.Event
@@ -1989,37 +2213,43 @@ var file_golan_event_v1_event_proto_depIdxs = []int32{
 	5,  // 26: golan.event.v1.CancelEventResponse.event:type_name -> golan.event.v1.Event
 	2,  // 27: golan.event.v1.GetTierResponse.tier:type_name -> golan.event.v1.Tier
 	0,  // 28: golan.event.v1.GetTierResponse.event_status:type_name -> golan.event.v1.EventStatus
-	31, // 29: golan.event.v1.GetTierResponse.event_starts_at:type_name -> google.protobuf.Timestamp
-	31, // 30: golan.event.v1.GetTierResponse.event_ends_at:type_name -> google.protobuf.Timestamp
-	6,  // 31: golan.event.v1.EventService.CreateEvent:input_type -> golan.event.v1.CreateEventRequest
-	8,  // 32: golan.event.v1.EventService.UpdateEvent:input_type -> golan.event.v1.UpdateEventRequest
-	10, // 33: golan.event.v1.EventService.GetEvent:input_type -> golan.event.v1.GetEventRequest
-	12, // 34: golan.event.v1.EventService.ListPublishedEvents:input_type -> golan.event.v1.ListPublishedEventsRequest
-	14, // 35: golan.event.v1.EventService.ListOrganizationEvents:input_type -> golan.event.v1.ListOrganizationEventsRequest
-	16, // 36: golan.event.v1.EventService.UpsertTier:input_type -> golan.event.v1.UpsertTierRequest
-	18, // 37: golan.event.v1.EventService.DeleteTier:input_type -> golan.event.v1.DeleteTierRequest
-	20, // 38: golan.event.v1.EventService.SetRundown:input_type -> golan.event.v1.SetRundownRequest
-	22, // 39: golan.event.v1.EventService.SetSpeakers:input_type -> golan.event.v1.SetSpeakersRequest
-	24, // 40: golan.event.v1.EventService.PublishEvent:input_type -> golan.event.v1.PublishEventRequest
-	26, // 41: golan.event.v1.EventService.CancelEvent:input_type -> golan.event.v1.CancelEventRequest
-	28, // 42: golan.event.v1.EventService.GetTier:input_type -> golan.event.v1.GetTierRequest
-	7,  // 43: golan.event.v1.EventService.CreateEvent:output_type -> golan.event.v1.CreateEventResponse
-	9,  // 44: golan.event.v1.EventService.UpdateEvent:output_type -> golan.event.v1.UpdateEventResponse
-	11, // 45: golan.event.v1.EventService.GetEvent:output_type -> golan.event.v1.GetEventResponse
-	13, // 46: golan.event.v1.EventService.ListPublishedEvents:output_type -> golan.event.v1.ListPublishedEventsResponse
-	15, // 47: golan.event.v1.EventService.ListOrganizationEvents:output_type -> golan.event.v1.ListOrganizationEventsResponse
-	17, // 48: golan.event.v1.EventService.UpsertTier:output_type -> golan.event.v1.UpsertTierResponse
-	19, // 49: golan.event.v1.EventService.DeleteTier:output_type -> golan.event.v1.DeleteTierResponse
-	21, // 50: golan.event.v1.EventService.SetRundown:output_type -> golan.event.v1.SetRundownResponse
-	23, // 51: golan.event.v1.EventService.SetSpeakers:output_type -> golan.event.v1.SetSpeakersResponse
-	25, // 52: golan.event.v1.EventService.PublishEvent:output_type -> golan.event.v1.PublishEventResponse
-	27, // 53: golan.event.v1.EventService.CancelEvent:output_type -> golan.event.v1.CancelEventResponse
-	29, // 54: golan.event.v1.EventService.GetTier:output_type -> golan.event.v1.GetTierResponse
-	43, // [43:55] is the sub-list for method output_type
-	31, // [31:43] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	35, // 29: golan.event.v1.GetTierResponse.event_starts_at:type_name -> google.protobuf.Timestamp
+	35, // 30: golan.event.v1.GetTierResponse.event_ends_at:type_name -> google.protobuf.Timestamp
+	5,  // 31: golan.event.v1.ModerateEventResponse.event:type_name -> golan.event.v1.Event
+	5,  // 32: golan.event.v1.ListHiddenEventsResponse.events:type_name -> golan.event.v1.Event
+	6,  // 33: golan.event.v1.EventService.CreateEvent:input_type -> golan.event.v1.CreateEventRequest
+	8,  // 34: golan.event.v1.EventService.UpdateEvent:input_type -> golan.event.v1.UpdateEventRequest
+	10, // 35: golan.event.v1.EventService.GetEvent:input_type -> golan.event.v1.GetEventRequest
+	12, // 36: golan.event.v1.EventService.ListPublishedEvents:input_type -> golan.event.v1.ListPublishedEventsRequest
+	14, // 37: golan.event.v1.EventService.ListOrganizationEvents:input_type -> golan.event.v1.ListOrganizationEventsRequest
+	16, // 38: golan.event.v1.EventService.UpsertTier:input_type -> golan.event.v1.UpsertTierRequest
+	18, // 39: golan.event.v1.EventService.DeleteTier:input_type -> golan.event.v1.DeleteTierRequest
+	20, // 40: golan.event.v1.EventService.SetRundown:input_type -> golan.event.v1.SetRundownRequest
+	22, // 41: golan.event.v1.EventService.SetSpeakers:input_type -> golan.event.v1.SetSpeakersRequest
+	24, // 42: golan.event.v1.EventService.PublishEvent:input_type -> golan.event.v1.PublishEventRequest
+	26, // 43: golan.event.v1.EventService.CancelEvent:input_type -> golan.event.v1.CancelEventRequest
+	30, // 44: golan.event.v1.EventService.ModerateEvent:input_type -> golan.event.v1.ModerateEventRequest
+	32, // 45: golan.event.v1.EventService.ListHiddenEvents:input_type -> golan.event.v1.ListHiddenEventsRequest
+	28, // 46: golan.event.v1.EventService.GetTier:input_type -> golan.event.v1.GetTierRequest
+	7,  // 47: golan.event.v1.EventService.CreateEvent:output_type -> golan.event.v1.CreateEventResponse
+	9,  // 48: golan.event.v1.EventService.UpdateEvent:output_type -> golan.event.v1.UpdateEventResponse
+	11, // 49: golan.event.v1.EventService.GetEvent:output_type -> golan.event.v1.GetEventResponse
+	13, // 50: golan.event.v1.EventService.ListPublishedEvents:output_type -> golan.event.v1.ListPublishedEventsResponse
+	15, // 51: golan.event.v1.EventService.ListOrganizationEvents:output_type -> golan.event.v1.ListOrganizationEventsResponse
+	17, // 52: golan.event.v1.EventService.UpsertTier:output_type -> golan.event.v1.UpsertTierResponse
+	19, // 53: golan.event.v1.EventService.DeleteTier:output_type -> golan.event.v1.DeleteTierResponse
+	21, // 54: golan.event.v1.EventService.SetRundown:output_type -> golan.event.v1.SetRundownResponse
+	23, // 55: golan.event.v1.EventService.SetSpeakers:output_type -> golan.event.v1.SetSpeakersResponse
+	25, // 56: golan.event.v1.EventService.PublishEvent:output_type -> golan.event.v1.PublishEventResponse
+	27, // 57: golan.event.v1.EventService.CancelEvent:output_type -> golan.event.v1.CancelEventResponse
+	31, // 58: golan.event.v1.EventService.ModerateEvent:output_type -> golan.event.v1.ModerateEventResponse
+	33, // 59: golan.event.v1.EventService.ListHiddenEvents:output_type -> golan.event.v1.ListHiddenEventsResponse
+	29, // 60: golan.event.v1.EventService.GetTier:output_type -> golan.event.v1.GetTierResponse
+	47, // [47:61] is the sub-list for method output_type
+	33, // [33:47] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_golan_event_v1_event_proto_init() }
@@ -2033,7 +2263,7 @@ func file_golan_event_v1_event_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_event_v1_event_proto_rawDesc), len(file_golan_event_v1_event_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   29,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

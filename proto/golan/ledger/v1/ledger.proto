@@ -18,6 +18,19 @@ service LedgerService {
   rpc ListEntries(ListEntriesRequest) returns (ListEntriesResponse) {
     option (google.api.http) = {get: "/api/v1/organizations/{organization_id}/ledger"};
   }
+  // Internal (payout-svc), no caller check: everything that ever became
+  // available, net of refunds taken from it, before payouts. payout-svc
+  // subtracts its own withdrawals, so a payout that ledger-svc has not
+  // booked yet can never be withdrawn twice.
+  rpc GetReleased(GetReleasedRequest) returns (GetReleasedResponse);
+}
+
+message GetReleasedRequest {
+  string organization_id = 1;
+}
+
+message GetReleasedResponse {
+  golan.common.v1.Money released = 1;
 }
 
 message GetBalanceRequest {

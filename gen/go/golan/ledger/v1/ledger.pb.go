@@ -24,6 +24,94 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type GetReleasedRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	OrganizationId string                 `protobuf:"bytes,1,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetReleasedRequest) Reset() {
+	*x = GetReleasedRequest{}
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReleasedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReleasedRequest) ProtoMessage() {}
+
+func (x *GetReleasedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReleasedRequest.ProtoReflect.Descriptor instead.
+func (*GetReleasedRequest) Descriptor() ([]byte, []int) {
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *GetReleasedRequest) GetOrganizationId() string {
+	if x != nil {
+		return x.OrganizationId
+	}
+	return ""
+}
+
+type GetReleasedResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Released      *v1.Money              `protobuf:"bytes,1,opt,name=released,proto3" json:"released,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetReleasedResponse) Reset() {
+	*x = GetReleasedResponse{}
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReleasedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReleasedResponse) ProtoMessage() {}
+
+func (x *GetReleasedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReleasedResponse.ProtoReflect.Descriptor instead.
+func (*GetReleasedResponse) Descriptor() ([]byte, []int) {
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *GetReleasedResponse) GetReleased() *v1.Money {
+	if x != nil {
+		return x.Released
+	}
+	return nil
+}
+
 type GetBalanceRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	OrganizationId string                 `protobuf:"bytes,1,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
@@ -33,7 +121,7 @@ type GetBalanceRequest struct {
 
 func (x *GetBalanceRequest) Reset() {
 	*x = GetBalanceRequest{}
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[0]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -45,7 +133,7 @@ func (x *GetBalanceRequest) String() string {
 func (*GetBalanceRequest) ProtoMessage() {}
 
 func (x *GetBalanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[0]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58,7 +146,7 @@ func (x *GetBalanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBalanceRequest.ProtoReflect.Descriptor instead.
 func (*GetBalanceRequest) Descriptor() ([]byte, []int) {
-	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{0}
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetBalanceRequest) GetOrganizationId() string {
@@ -81,7 +169,7 @@ type GetBalanceResponse struct {
 
 func (x *GetBalanceResponse) Reset() {
 	*x = GetBalanceResponse{}
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[1]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -93,7 +181,7 @@ func (x *GetBalanceResponse) String() string {
 func (*GetBalanceResponse) ProtoMessage() {}
 
 func (x *GetBalanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[1]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -106,7 +194,7 @@ func (x *GetBalanceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBalanceResponse.ProtoReflect.Descriptor instead.
 func (*GetBalanceResponse) Descriptor() ([]byte, []int) {
-	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{1}
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetBalanceResponse) GetPending() *v1.Money {
@@ -145,7 +233,7 @@ type Entry struct {
 
 func (x *Entry) Reset() {
 	*x = Entry{}
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[2]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -157,7 +245,7 @@ func (x *Entry) String() string {
 func (*Entry) ProtoMessage() {}
 
 func (x *Entry) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[2]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -170,7 +258,7 @@ func (x *Entry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Entry.ProtoReflect.Descriptor instead.
 func (*Entry) Descriptor() ([]byte, []int) {
-	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{2}
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Entry) GetTransactionId() string {
@@ -226,7 +314,7 @@ type ListEntriesRequest struct {
 
 func (x *ListEntriesRequest) Reset() {
 	*x = ListEntriesRequest{}
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[3]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -238,7 +326,7 @@ func (x *ListEntriesRequest) String() string {
 func (*ListEntriesRequest) ProtoMessage() {}
 
 func (x *ListEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[3]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -251,7 +339,7 @@ func (x *ListEntriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEntriesRequest.ProtoReflect.Descriptor instead.
 func (*ListEntriesRequest) Descriptor() ([]byte, []int) {
-	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{3}
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListEntriesRequest) GetOrganizationId() string {
@@ -285,7 +373,7 @@ type ListEntriesResponse struct {
 
 func (x *ListEntriesResponse) Reset() {
 	*x = ListEntriesResponse{}
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[4]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -297,7 +385,7 @@ func (x *ListEntriesResponse) String() string {
 func (*ListEntriesResponse) ProtoMessage() {}
 
 func (x *ListEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[4]
+	mi := &file_golan_ledger_v1_ledger_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -310,7 +398,7 @@ func (x *ListEntriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEntriesResponse.ProtoReflect.Descriptor instead.
 func (*ListEntriesResponse) Descriptor() ([]byte, []int) {
-	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{4}
+	return file_golan_ledger_v1_ledger_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListEntriesResponse) GetEntries() []*Entry {
@@ -331,7 +419,11 @@ var File_golan_ledger_v1_ledger_proto protoreflect.FileDescriptor
 
 const file_golan_ledger_v1_ledger_proto_rawDesc = "" +
 	"\n" +
-	"\x1cgolan/ledger/v1/ledger.proto\x12\x0fgolan.ledger.v1\x1a\x1bgolan/common/v1/money.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"<\n" +
+	"\x1cgolan/ledger/v1/ledger.proto\x12\x0fgolan.ledger.v1\x1a\x1bgolan/common/v1/money.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"=\n" +
+	"\x12GetReleasedRequest\x12'\n" +
+	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\"I\n" +
+	"\x13GetReleasedResponse\x122\n" +
+	"\breleased\x18\x01 \x01(\v2\x16.golan.common.v1.MoneyR\breleased\"<\n" +
 	"\x11GetBalanceRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\"\xaf\x01\n" +
 	"\x12GetBalanceResponse\x120\n" +
@@ -353,11 +445,12 @@ const file_golan_ledger_v1_ledger_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"o\n" +
 	"\x13ListEntriesResponse\x120\n" +
 	"\aentries\x18\x01 \x03(\v2\x16.golan.ledger.v1.EntryR\aentries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xb3\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\x8d\x03\n" +
 	"\rLedgerService\x12\x8e\x01\n" +
 	"\n" +
 	"GetBalance\x12\".golan.ledger.v1.GetBalanceRequest\x1a#.golan.ledger.v1.GetBalanceResponse\"7\x82\xd3\xe4\x93\x021\x12//api/v1/organizations/{organization_id}/balance\x12\x90\x01\n" +
-	"\vListEntries\x12#.golan.ledger.v1.ListEntriesRequest\x1a$.golan.ledger.v1.ListEntriesResponse\"6\x82\xd3\xe4\x93\x020\x12./api/v1/organizations/{organization_id}/ledgerBDZBgithub.com/UnknowUser0/golan-event/gen/go/golan/ledger/v1;ledgerv1b\x06proto3"
+	"\vListEntries\x12#.golan.ledger.v1.ListEntriesRequest\x1a$.golan.ledger.v1.ListEntriesResponse\"6\x82\xd3\xe4\x93\x020\x12./api/v1/organizations/{organization_id}/ledger\x12X\n" +
+	"\vGetReleased\x12#.golan.ledger.v1.GetReleasedRequest\x1a$.golan.ledger.v1.GetReleasedResponseBDZBgithub.com/UnknowUser0/golan-event/gen/go/golan/ledger/v1;ledgerv1b\x06proto3"
 
 var (
 	file_golan_ledger_v1_ledger_proto_rawDescOnce sync.Once
@@ -371,32 +464,37 @@ func file_golan_ledger_v1_ledger_proto_rawDescGZIP() []byte {
 	return file_golan_ledger_v1_ledger_proto_rawDescData
 }
 
-var file_golan_ledger_v1_ledger_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_golan_ledger_v1_ledger_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_golan_ledger_v1_ledger_proto_goTypes = []any{
-	(*GetBalanceRequest)(nil),     // 0: golan.ledger.v1.GetBalanceRequest
-	(*GetBalanceResponse)(nil),    // 1: golan.ledger.v1.GetBalanceResponse
-	(*Entry)(nil),                 // 2: golan.ledger.v1.Entry
-	(*ListEntriesRequest)(nil),    // 3: golan.ledger.v1.ListEntriesRequest
-	(*ListEntriesResponse)(nil),   // 4: golan.ledger.v1.ListEntriesResponse
-	(*v1.Money)(nil),              // 5: golan.common.v1.Money
-	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
+	(*GetReleasedRequest)(nil),    // 0: golan.ledger.v1.GetReleasedRequest
+	(*GetReleasedResponse)(nil),   // 1: golan.ledger.v1.GetReleasedResponse
+	(*GetBalanceRequest)(nil),     // 2: golan.ledger.v1.GetBalanceRequest
+	(*GetBalanceResponse)(nil),    // 3: golan.ledger.v1.GetBalanceResponse
+	(*Entry)(nil),                 // 4: golan.ledger.v1.Entry
+	(*ListEntriesRequest)(nil),    // 5: golan.ledger.v1.ListEntriesRequest
+	(*ListEntriesResponse)(nil),   // 6: golan.ledger.v1.ListEntriesResponse
+	(*v1.Money)(nil),              // 7: golan.common.v1.Money
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
 }
 var file_golan_ledger_v1_ledger_proto_depIdxs = []int32{
-	5, // 0: golan.ledger.v1.GetBalanceResponse.pending:type_name -> golan.common.v1.Money
-	5, // 1: golan.ledger.v1.GetBalanceResponse.available:type_name -> golan.common.v1.Money
-	5, // 2: golan.ledger.v1.GetBalanceResponse.paid_out:type_name -> golan.common.v1.Money
-	5, // 3: golan.ledger.v1.Entry.amount:type_name -> golan.common.v1.Money
-	6, // 4: golan.ledger.v1.Entry.created_at:type_name -> google.protobuf.Timestamp
-	2, // 5: golan.ledger.v1.ListEntriesResponse.entries:type_name -> golan.ledger.v1.Entry
-	0, // 6: golan.ledger.v1.LedgerService.GetBalance:input_type -> golan.ledger.v1.GetBalanceRequest
-	3, // 7: golan.ledger.v1.LedgerService.ListEntries:input_type -> golan.ledger.v1.ListEntriesRequest
-	1, // 8: golan.ledger.v1.LedgerService.GetBalance:output_type -> golan.ledger.v1.GetBalanceResponse
-	4, // 9: golan.ledger.v1.LedgerService.ListEntries:output_type -> golan.ledger.v1.ListEntriesResponse
-	8, // [8:10] is the sub-list for method output_type
-	6, // [6:8] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7,  // 0: golan.ledger.v1.GetReleasedResponse.released:type_name -> golan.common.v1.Money
+	7,  // 1: golan.ledger.v1.GetBalanceResponse.pending:type_name -> golan.common.v1.Money
+	7,  // 2: golan.ledger.v1.GetBalanceResponse.available:type_name -> golan.common.v1.Money
+	7,  // 3: golan.ledger.v1.GetBalanceResponse.paid_out:type_name -> golan.common.v1.Money
+	7,  // 4: golan.ledger.v1.Entry.amount:type_name -> golan.common.v1.Money
+	8,  // 5: golan.ledger.v1.Entry.created_at:type_name -> google.protobuf.Timestamp
+	4,  // 6: golan.ledger.v1.ListEntriesResponse.entries:type_name -> golan.ledger.v1.Entry
+	2,  // 7: golan.ledger.v1.LedgerService.GetBalance:input_type -> golan.ledger.v1.GetBalanceRequest
+	5,  // 8: golan.ledger.v1.LedgerService.ListEntries:input_type -> golan.ledger.v1.ListEntriesRequest
+	0,  // 9: golan.ledger.v1.LedgerService.GetReleased:input_type -> golan.ledger.v1.GetReleasedRequest
+	3,  // 10: golan.ledger.v1.LedgerService.GetBalance:output_type -> golan.ledger.v1.GetBalanceResponse
+	6,  // 11: golan.ledger.v1.LedgerService.ListEntries:output_type -> golan.ledger.v1.ListEntriesResponse
+	1,  // 12: golan.ledger.v1.LedgerService.GetReleased:output_type -> golan.ledger.v1.GetReleasedResponse
+	10, // [10:13] is the sub-list for method output_type
+	7,  // [7:10] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_golan_ledger_v1_ledger_proto_init() }
@@ -410,7 +508,7 @@ func file_golan_ledger_v1_ledger_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_ledger_v1_ledger_proto_rawDesc), len(file_golan_ledger_v1_ledger_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

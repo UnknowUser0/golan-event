@@ -24,6 +24,11 @@ service UserService {
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
     option (google.api.http) = {get: "/api/v1/admin/users"};
   }
+  // Super admin only: the platform audit trail (every service's admin and
+  // finance actions, collected from audit.events), newest first.
+  rpc ListAuditLog(ListAuditLogRequest) returns (ListAuditLogResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/audit-log"};
+  }
 }
 
 message User {
@@ -76,5 +81,31 @@ message ListUsersRequest {
 
 message ListUsersResponse {
   repeated User users = 1;
+  string next_page_token = 2;
+}
+
+message AuditEntry {
+  string id = 1;
+  string service = 2;
+  string actor_id = 3;
+  // Resolved from user-svc's own users; empty for system actors.
+  string actor_email = 4;
+  string action = 5;
+  string target_type = 6;
+  string target_id = 7;
+  string detail_json = 8;
+  google.protobuf.Timestamp at = 9;
+}
+
+message ListAuditLogRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // Optional filters.
+  string service = 3;
+  string target_id = 4;
+}
+
+message ListAuditLogResponse {
+  repeated AuditEntry entries = 1;
   string next_page_token = 2;
 }

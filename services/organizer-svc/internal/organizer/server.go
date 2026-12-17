@@ -5,6 +5,7 @@ package organizer
 import (
 	"context"
 	"errors"
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
@@ -21,6 +22,7 @@ import (
 	mediav1 "github.com/UnknowUser0/golan-event/gen/go/golan/media/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/crypto"
 )
@@ -102,12 +104,19 @@ func (s *Server) requireSuperAdmin(ctx context.Context) (auth.Claims, error) {
 	return c, nil
 }
 
-func audit(ctx context.Context, tx pgx.Tx, orgID, actor, action string, detail map[string]any) error {
+// Name is this service's name in the central audit trail.
+const Name = "organizer-svc"
+
+// record keeps the organization's own log and stages the central audit
+// fact in the same transaction.
+func record(ctx context.Context, tx pgx.Tx, orgID, actor, action string, detail map[string]any) error {
 	if detail == nil {
 		detail = map[string]any{}
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO audit_log (organization_id, actor, action, detail) VALUES ($1, $2, $3, $4)`, orgID, actor, action, detail)
-	return err
+	if _, err := tx.Exec(ctx, `INSERT INTO audit_log (organization_id, actor, action, detail) VALUES ($1, $2, $3, $4)`, orgID, actor, action, detail); err != nil {
+		return err
+	}
+	return audit.Record(ctx, tx, Name, actor, "organizer."+action, "organization", orgID, detail)
 }
 
 const orgCols = `o.id, o.slug, o.name, o.description, o.logo_media_id, coalesce(k.status, ''), o.created_at`
@@ -161,7 +170,7 @@ func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganiza
 		if err != nil {
 			return err
 		}
-		return audit(ctx, tx, id.String(), c.Sub, "create_organization", nil)
+		return record(ctx, tx, id.String(), c.Sub, "create_organization", nil)
 	})
 	if isUnique(err) {
 		return nil, status.Error(codes.AlreadyExists, "slug is taken")
@@ -229,7 +238,7 @@ func (s *Server) UpdateOrganization(ctx context.Context, r *orgv1.UpdateOrganiza
 			r.GetId(), name, strings.TrimSpace(r.GetDescription()), r.GetLogoMediaId()); err != nil {
 			return err
 		}
-		return audit(ctx, tx, r.GetId(), c.Sub, "update_organization", nil)
+		return record(ctx, tx, r.GetId(), c.Sub, "update_organization", nil)
 	})
 	if err != nil {
 		return nil, err
@@ -279,7 +288,7 @@ func (s *Server) AddMember(ctx context.Context, r *orgv1.AddMemberRequest) (*org
 		if err != nil {
 			return err
 		}
-		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "add_member", map[string]any{"user_id": u.User.Id, "role": role})
+		return record(ctx, tx, r.GetOrganizationId(), c.Sub, "add_member", map[string]any{"user_id": u.User.Id, "role": role})
 	})
 	if isUnique(err) {
 		return nil, status.Error(codes.AlreadyExists, "already a member")
@@ -314,7 +323,7 @@ func (s *Server) RemoveMember(ctx context.Context, r *orgv1.RemoveMemberRequest)
 		if owners == 0 {
 			return status.Error(codes.FailedPrecondition, "an organization needs at least one owner")
 		}
-		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "remove_member", map[string]any{"user_id": r.GetUserId()})
+		return record(ctx, tx, r.GetOrganizationId(), c.Sub, "remove_member", map[string]any{"user_id": r.GetUserId()})
 	})
 	if err != nil {
 		return nil, err
@@ -352,7 +361,7 @@ func (s *Server) SubmitKyc(ctx context.Context, r *orgv1.SubmitKycRequest) (*org
 		if tag.RowsAffected() == 0 {
 			return status.Error(codes.FailedPrecondition, "KYC is already pending or approved")
 		}
-		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "submit_kyc", nil)
+		return record(ctx, tx, r.GetOrganizationId(), c.Sub, "submit_kyc", nil)
 	})
 	if err != nil {
 		return nil, err
@@ -380,7 +389,7 @@ func (s *Server) ReviewKyc(ctx context.Context, r *orgv1.ReviewKycRequest) (*org
 		if tag.RowsAffected() == 0 {
 			return status.Error(codes.FailedPrecondition, "no pending KYC for this organization")
 		}
-		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "review_kyc", map[string]any{"status": next})
+		return record(ctx, tx, r.GetOrganizationId(), c.Sub, "review_kyc", map[string]any{"status": next})
 	})
 	if err != nil {
 		return nil, err
@@ -455,7 +464,7 @@ func (s *Server) SetPayoutAccount(ctx context.Context, r *orgv1.SetPayoutAccount
 			return err
 		}
 		// Never the full number in the audit log.
-		return audit(ctx, tx, r.GetOrganizationId(), c.Sub, "set_payout_account", map[string]any{"bank": r.GetBankCode(), "last4": last4})
+		return record(ctx, tx, r.GetOrganizationId(), c.Sub, "set_payout_account", map[string]any{"bank": r.GetBankCode(), "last4": last4})
 	})
 	if err != nil {
 		return nil, err
@@ -487,6 +496,30 @@ func (s *Server) GetPayoutAccount(ctx context.Context, r *orgv1.GetPayoutAccount
 		return nil, err
 	}
 	return &orgv1.GetPayoutAccountResponse{Account: a.Account}, nil
+}
+
+// RevealPayoutAccount is internal (no HTTP route, so Envoy never exposes
+// it): payout-svc needs the full number to send a transfer.
+func (s *Server) RevealPayoutAccount(ctx context.Context, r *orgv1.RevealPayoutAccountRequest) (*orgv1.RevealPayoutAccountResponse, error) {
+	if _, err := uuid.Parse(r.GetOrganizationId()); err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid organization id")
+	}
+	resp := &orgv1.RevealPayoutAccountResponse{}
+	var sealed []byte
+	err := s.DB.QueryRow(ctx, `SELECT bank_code, account_holder, account_sealed, account_last4 FROM payout_accounts WHERE organization_id = $1`,
+		r.GetOrganizationId()).Scan(&resp.BankCode, &resp.AccountHolder, &sealed, &resp.AccountLast4)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, status.Error(codes.NotFound, "no payout account")
+	}
+	if err != nil {
+		return nil, err
+	}
+	num, err := s.Sealer.Open(sealed, []byte(r.GetOrganizationId()))
+	if err != nil {
+		return nil, fmt.Errorf("open payout account: %w", err)
+	}
+	resp.AccountNumber = string(num)
+	return resp, nil
 }
 
 func (s *Server) CheckMembership(ctx context.Context, r *orgv1.CheckMembershipRequest) (*orgv1.CheckMembershipResponse, error) {

@@ -13,8 +13,11 @@ import (
 	mediav1 "github.com/UnknowUser0/golan-event/gen/go/golan/media/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/config"
 	"github.com/UnknowUser0/golan-event/pkg/crypto"
+	"github.com/UnknowUser0/golan-event/pkg/kafka"
+	"github.com/UnknowUser0/golan-event/pkg/outbox"
 	"github.com/UnknowUser0/golan-event/pkg/pg"
 	"github.com/UnknowUser0/golan-event/pkg/svc"
 	"github.com/UnknowUser0/golan-event/services/organizer-svc/internal/organizer"
@@ -37,6 +40,7 @@ func run(ctx context.Context, args []string) error {
 	payoutKey := env.Secret("PAYOUT_ENCRYPTION_KEY")
 	userAddr := env.Required("USER_SVC_ADDR")
 	mediaAddr := env.Required("MEDIA_SVC_ADDR")
+	kc := kafka.Config{Brokers: env.Required("KAFKA_BROKERS"), Username: env.Optional("KAFKA_SASL_USERNAME", ""), Password: env.Optional("KAFKA_SASL_PASSWORD", "")}
 	if err := env.Err(); err != nil {
 		return err
 	}
@@ -58,6 +62,14 @@ func run(ctx context.Context, args []string) error {
 	if err := pg.Migrate(ctx, db, schema, migrations.FS); err != nil {
 		return err
 	}
+	kcl, err := kafka.NewClient(kc)
+	if err != nil {
+		return err
+	}
+	defer kcl.Close()
+	if err := kafka.EnsureTopics(ctx, kcl, audit.Topic); err != nil {
+		return err
+	}
 	users, err := svc.Dial(userAddr)
 	if err != nil {
 		return err
@@ -70,5 +82,5 @@ func run(ctx context.Context, args []string) error {
 	orgv1.RegisterOrganizerServiceServer(s.GRPC, &organizer.Server{
 		DB: db, Users: userv1.NewUserServiceClient(users), Media: mediav1.NewMediaServiceClient(media), Sealer: sealer,
 	})
-	return s.Run(ctx)
+	return s.Run(ctx, func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) })
 }

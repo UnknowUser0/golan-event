@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -28,12 +29,14 @@ import (
 	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	paymentv1 "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/admission"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
 )
 
 const (
+	Name = "order-svc"
 	// Topic carries OrderIssued / OrderRefunded, keyed by order id.
 	Topic = "order.events"
 	// MaxPerOrder also is the per-account default when a tier sets none.
@@ -68,9 +71,11 @@ type Server struct {
 	Payments  paymentv1.PaymentServiceClient
 	// Enqueue publishes a NATS job (jobs.Publish in main). A failed publish
 	// is retried by Sweep, so it never loses a refund or cancel.
-	Enqueue      func(ctx context.Context, subject, id string, msg proto.Message) error
-	Fee          Fee
-	TTL          time.Duration // how long a QRIS stays payable (spec §5: 10 min)
+	Enqueue func(ctx context.Context, subject, id string, msg proto.Message) error
+	// Users answers IsSuperAdmin for the platform fee admin RPCs.
+	Users        userv1.UserServiceClient
+	fee          atomic.Pointer[Fee] // LoadFee/FeeLoop keep it fresh
+	TTL          time.Duration       // how long a QRIS stays payable (spec §5: 10 min)
 	AdmissionKey []byte
 }
 
@@ -171,6 +176,10 @@ func (s *Server) CreateOrder(ctx context.Context, r *orderv1.CreateOrderRequest)
 	if qty > limit {
 		return nil, status.Errorf(codes.InvalidArgument, "at most %d tickets of this tier per account", limit)
 	}
+	fee := s.fee.Load()
+	if fee == nil {
+		return nil, status.Error(codes.Unavailable, "platform fee not loaded yet, try again")
+	}
 	id := uuid.New()
 	exp := now.Add(s.TTL)
 	unit := tier.GetPrice().GetIdr()
@@ -204,7 +213,7 @@ func (s *Server) CreateOrder(ctx context.Context, r *orderv1.CreateOrderRequest)
 			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,'pending_payment',$20)
 			ON CONFLICT (user_id, idempotency_key) DO NOTHING`,
 			id, c.Sub, c.Email, c.Name, key, tier.GetEventId(), t.GetOrganizationId(), tier.GetId(), t.GetEventTitle(), tier.GetName(),
-			t.GetEventStartsAt().AsTime(), t.GetEventEndsAt().AsTime(), qty, unit, discount, total, s.Fee.For(qty, total),
+			t.GetEventStartsAt().AsTime(), t.GetEventEndsAt().AsTime(), qty, unit, discount, total, fee.For(qty, total),
 			promoID, code, exp)
 		if err != nil {
 			return err

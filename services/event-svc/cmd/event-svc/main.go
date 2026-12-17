@@ -13,6 +13,8 @@ import (
 
 	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
+	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/config"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
@@ -36,7 +38,7 @@ func run(ctx context.Context, args []string) error {
 	var env config.Env
 	dbURL := env.Secret("DATABASE_URL")
 	kc := kafka.Config{Brokers: env.Required("KAFKA_BROKERS"), Username: env.Optional("KAFKA_SASL_USERNAME", ""), Password: env.Optional("KAFKA_SASL_PASSWORD", "")}
-	orgAddr := env.Required("ORGANIZER_SVC_ADDR")
+	orgAddr, userAddr := env.Required("ORGANIZER_SVC_ADDR"), env.Required("USER_SVC_ADDR")
 	if err := env.Err(); err != nil {
 		return err
 	}
@@ -61,14 +63,21 @@ func run(ctx context.Context, args []string) error {
 	defer kcl.Close()
 	// The publisher owns its topics (spec §8a). Retention -1: search-svc
 	// rebuilds its index by replaying the topic from the start.
-	if err := kafka.EnsureTopics(ctx, kcl, kafka.Topic{Name: event.Topic, Partitions: 6, RetentionMs: "-1"}); err != nil {
+	if err := kafka.EnsureTopics(ctx, kcl, kafka.Topic{Name: event.Topic, Partitions: 6, RetentionMs: "-1"}, audit.Topic); err != nil {
 		return err
 	}
 	orgs, err := svc.Dial(orgAddr)
 	if err != nil {
 		return err
 	}
+	defer orgs.Close()
+	users, err := svc.Dial(userAddr)
+	if err != nil {
+		return err
+	}
+	defer users.Close()
 	s := svc.New(name)
-	eventv1.RegisterEventServiceServer(s.GRPC, &event.Server{DB: db, Orgs: orgv1.NewOrganizerServiceClient(orgs)})
+	eventv1.RegisterEventServiceServer(s.GRPC, &event.Server{DB: db, Orgs: orgv1.NewOrganizerServiceClient(orgs),
+		Users: userv1.NewUserServiceClient(users)})
 	return s.Run(ctx, func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) })
 }

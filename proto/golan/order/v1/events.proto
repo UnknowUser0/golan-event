@@ -39,4 +39,6 @@ message OrderRefunded {
   string buyer_email = 6;
   string buyer_name = 7;
   string event_title = 8;
+  // ledger-svc refunds from the available balance once the event is released.
+  string event_id = 9;
 }

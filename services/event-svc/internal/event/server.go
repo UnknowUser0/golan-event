@@ -23,6 +23,7 @@ import (
 	commonv1 "github.com/UnknowUser0/golan-event/gen/go/golan/common/v1"
 	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
 )
@@ -35,9 +36,10 @@ const MaxPriceIDR = 10_000_000
 
 type Server struct {
 	eventv1.UnimplementedEventServiceServer
-	DB   *pgxpool.Pool
-	Orgs orgv1.OrganizerServiceClient
-	Now  func() time.Time
+	DB    *pgxpool.Pool
+	Orgs  orgv1.OrganizerServiceClient
+	Users userv1.UserServiceClient // IsSuperAdmin, for moderation
+	Now   func() time.Time
 }
 
 func (s *Server) now() time.Time {
@@ -51,6 +53,7 @@ var statusNames = map[string]eventv1.EventStatus{
 	"draft":     eventv1.EventStatus_EVENT_STATUS_DRAFT,
 	"published": eventv1.EventStatus_EVENT_STATUS_PUBLISHED,
 	"cancelled": eventv1.EventStatus_EVENT_STATUS_CANCELLED,
+	"hidden":    eventv1.EventStatus_EVENT_STATUS_HIDDEN,
 }
 
 // member checks the caller's role in orgID through organizer-svc. With no
@@ -225,10 +228,10 @@ func (s *Server) load(ctx context.Context, idOrSlug string) (*eventv1.Event, err
 	var published *time.Time
 	err := s.DB.QueryRow(ctx, `SELECT e.id, e.organization_id, e.slug, e.title, e.summary, e.description, e.category,
 		e.starts_at, e.ends_at, e.timezone, e.venue, e.cover_media_id, e.waiting_room, e.status, e.published_at, e.created_at,
-		d.rundown, d.speakers
+		e.moderation_reason, d.rundown, d.speakers
 		FROM events e JOIN event_details d ON d.event_id = e.id WHERE e.`+col+` = $1`, idOrSlug).
 		Scan(&id, &org, &e.Slug, &e.Title, &e.Summary, &e.Description, &e.Category, &starts, &ends, &e.Timezone,
-			&venue, &e.CoverMediaId, &e.WaitingRoom, &st, &published, &created, &rundown, &speakers)
+			&venue, &e.CoverMediaId, &e.WaitingRoom, &st, &published, &created, &e.ModerationReason, &rundown, &speakers)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Error(codes.NotFound, "event not found")
 	}
@@ -286,9 +289,10 @@ func (s *Server) GetEvent(ctx context.Context, r *eventv1.GetEventRequest) (*eve
 	if err != nil {
 		return nil, err
 	}
-	if e.Status == eventv1.EventStatus_EVENT_STATUS_DRAFT {
-		// Drafts are visible to organization members only; others get the
-		// same NotFound as for an id that doesn't exist.
+	if e.Status == eventv1.EventStatus_EVENT_STATUS_DRAFT || e.Status == eventv1.EventStatus_EVENT_STATUS_HIDDEN {
+		// Drafts and hidden events are visible to organization members only
+		// (who see why it was hidden); others get the same NotFound as for
+		// an id that doesn't exist.
 		if _, err := s.member(ctx, e.OrganizationId); err != nil {
 			return nil, status.Error(codes.NotFound, "event not found")
 		}

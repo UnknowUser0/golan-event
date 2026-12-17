@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	LedgerService_GetBalance_FullMethodName  = "/golan.ledger.v1.LedgerService/GetBalance"
 	LedgerService_ListEntries_FullMethodName = "/golan.ledger.v1.LedgerService/ListEntries"
+	LedgerService_GetReleased_FullMethodName = "/golan.ledger.v1.LedgerService/GetReleased"
 )
 
 // LedgerServiceClient is the client API for LedgerService service.
@@ -33,6 +34,11 @@ type LedgerServiceClient interface {
 	// Organizer owner or finance.
 	GetBalance(ctx context.Context, in *GetBalanceRequest, opts ...grpc.CallOption) (*GetBalanceResponse, error)
 	ListEntries(ctx context.Context, in *ListEntriesRequest, opts ...grpc.CallOption) (*ListEntriesResponse, error)
+	// Internal (payout-svc), no caller check: everything that ever became
+	// available, net of refunds taken from it, before payouts. payout-svc
+	// subtracts its own withdrawals, so a payout that ledger-svc has not
+	// booked yet can never be withdrawn twice.
+	GetReleased(ctx context.Context, in *GetReleasedRequest, opts ...grpc.CallOption) (*GetReleasedResponse, error)
 }
 
 type ledgerServiceClient struct {
@@ -63,6 +69,16 @@ func (c *ledgerServiceClient) ListEntries(ctx context.Context, in *ListEntriesRe
 	return out, nil
 }
 
+func (c *ledgerServiceClient) GetReleased(ctx context.Context, in *GetReleasedRequest, opts ...grpc.CallOption) (*GetReleasedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetReleasedResponse)
+	err := c.cc.Invoke(ctx, LedgerService_GetReleased_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // LedgerServiceServer is the server API for LedgerService service.
 // All implementations must embed UnimplementedLedgerServiceServer
 // for forward compatibility.
@@ -73,6 +89,11 @@ type LedgerServiceServer interface {
 	// Organizer owner or finance.
 	GetBalance(context.Context, *GetBalanceRequest) (*GetBalanceResponse, error)
 	ListEntries(context.Context, *ListEntriesRequest) (*ListEntriesResponse, error)
+	// Internal (payout-svc), no caller check: everything that ever became
+	// available, net of refunds taken from it, before payouts. payout-svc
+	// subtracts its own withdrawals, so a payout that ledger-svc has not
+	// booked yet can never be withdrawn twice.
+	GetReleased(context.Context, *GetReleasedRequest) (*GetReleasedResponse, error)
 	mustEmbedUnimplementedLedgerServiceServer()
 }
 
@@ -88,6 +109,9 @@ func (UnimplementedLedgerServiceServer) GetBalance(context.Context, *GetBalanceR
 }
 func (UnimplementedLedgerServiceServer) ListEntries(context.Context, *ListEntriesRequest) (*ListEntriesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListEntries not implemented")
+}
+func (UnimplementedLedgerServiceServer) GetReleased(context.Context, *GetReleasedRequest) (*GetReleasedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetReleased not implemented")
 }
 func (UnimplementedLedgerServiceServer) mustEmbedUnimplementedLedgerServiceServer() {}
 func (UnimplementedLedgerServiceServer) testEmbeddedByValue()                       {}
@@ -146,6 +170,24 @@ func _LedgerService_ListEntries_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _LedgerService_GetReleased_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetReleasedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LedgerServiceServer).GetReleased(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LedgerService_GetReleased_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LedgerServiceServer).GetReleased(ctx, req.(*GetReleasedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // LedgerService_ServiceDesc is the grpc.ServiceDesc for LedgerService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -160,6 +202,10 @@ var LedgerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListEntries",
 			Handler:    _LedgerService_ListEntries_Handler,
+		},
+		{
+			MethodName: "GetReleased",
+			Handler:    _LedgerService_GetReleased_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

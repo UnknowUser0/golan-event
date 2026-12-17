@@ -61,6 +61,6 @@ func run(ctx context.Context, args []string) error {
 	s := svc.New(name)
 	ledgerv1.RegisterLedgerServiceServer(s.GRPC, srv)
 	return s.Run(ctx, func(ctx context.Context) error {
-		return kafka.Consume(ctx, kc, name, []string{"payment.events", "order.events"}, srv.Handle)
+		return kafka.Consume(ctx, kc, name, []string{"payment.events", "order.events", "payout.events"}, srv.Handle)
 	})
 }

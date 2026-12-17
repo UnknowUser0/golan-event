@@ -278,9 +278,13 @@ services:
     image: golan/user-svc:dev
     depends_on:
       postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
     environment:
       <<: *go-env
       OTEL_SERVICE_NAME: user-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
       BOOTSTRAP_SUPERADMIN_EMAIL: ${BOOTSTRAP_SUPERADMIN_EMAIL:-}
 
   # One-shot, run by hand: docker compose run --rm logto-bootstrap
@@ -308,11 +312,15 @@ services:
     image: golan/organizer-svc:dev
     depends_on:
       postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
       user-svc: { condition: service_healthy }
       media-svc: { condition: service_healthy }
     environment:
       <<: *go-env
       OTEL_SERVICE_NAME: organizer-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
       PAYOUT_ENCRYPTION_KEY: ${PAYOUT_ENCRYPTION_KEY:?set in .env}
       USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
       MEDIA_SVC_ADDR: ${MEDIA_SVC_ADDR:?set in .env}
@@ -325,6 +333,7 @@ services:
       postgres: { condition: service_healthy, required: false }
       kafka: { condition: service_healthy, required: false }
       organizer-svc: { condition: service_healthy }
+      user-svc: { condition: service_healthy }
     environment:
       <<: *go-env
       OTEL_SERVICE_NAME: event-svc
@@ -332,6 +341,7 @@ services:
       KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
       ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
 
   media-svc:
     <<: *go-service
@@ -437,8 +447,7 @@ services:
       ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
       INVENTORY_SVC_ADDR: ${INVENTORY_SVC_ADDR:?set in .env}
       PAYMENT_SVC_ADDR: ${PAYMENT_SVC_ADDR:?set in .env}
-      PLATFORM_FEE_BPS: ${PLATFORM_FEE_BPS:?set in .env}
-      PLATFORM_FEE_FLAT_IDR: ${PLATFORM_FEE_FLAT_IDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
       ORDER_PAYMENT_TTL: ${ORDER_PAYMENT_TTL:-10m}
       ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
 
@@ -472,6 +481,47 @@ services:
       KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
       ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+
+  payout-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: payout-svc } }
+    image: golan/payout-svc:dev
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      kafka: { condition: service_healthy, required: false }
+      organizer-svc: { condition: service_healthy }
+      ledger-svc: { condition: service_healthy }
+      event-svc: { condition: service_healthy }
+    environment:
+      <<: *go-env
+      OTEL_SERVICE_NAME: payout-svc
+      KAFKA_BROKERS: ${KAFKA_BROKERS:?set in .env}
+      KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+      KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      MIDTRANS_PAYOUT_BASE_URL: ${MIDTRANS_PAYOUT_BASE_URL:?set in .env}
+      MIDTRANS_PAYOUT_CREATOR_KEY: ${MIDTRANS_PAYOUT_CREATOR_KEY:?set in .env}
+      MIDTRANS_PAYOUT_APPROVER_KEY: ${MIDTRANS_PAYOUT_APPROVER_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_KEY: ${MIDTRANS_PAYOUT_NOTIFICATION_KEY:?set in .env}
+
+  # Local Iris (Midtrans Payouts) simulator: same API shape and signed
+  # notifications; account 0000000000 fails on approval. Refuses production.
+  fake-iris:
+    <<: *go-service
+    image: golan/payout-svc:dev
+    profiles: [dev]
+    command: ["fake-iris"]
+    pull_policy: never  # same image as payout-svc, built locally
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      MIDTRANS_PAYOUT_CREATOR_KEY: ${MIDTRANS_PAYOUT_CREATOR_KEY:?set in .env}
+      MIDTRANS_PAYOUT_APPROVER_KEY: ${MIDTRANS_PAYOUT_APPROVER_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_KEY: ${MIDTRANS_PAYOUT_NOTIFICATION_KEY:?set in .env}
+      MIDTRANS_PAYOUT_NOTIFICATION_URL: ${MIDTRANS_PAYOUT_NOTIFICATION_URL:?set in .env}
+    ports: ["127.0.0.1:8091:8080"]
 
   queue-svc:
     <<: *go-service
@@ -661,6 +711,7 @@ services:
       ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
       TICKET_SVC_ADDR: ${TICKET_SVC_ADDR:?set in .env}
       LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      PAYOUT_SVC_ADDR: ${PAYOUT_SVC_ADDR:?set in .env}
       QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
       CHECKIN_SVC_ADDR: ${CHECKIN_SVC_ADDR:?set in .env}
       SEARCH_SVC_ADDR: ${SEARCH_SVC_ADDR:?set in .env}
@@ -670,6 +721,7 @@ services:
       CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
       E2E_GATEWAY_URL: http://envoy:8080
       E2E_FAKE_MIDTRANS_URL: http://fake-midtrans:8080
+      E2E_FAKE_IRIS_URL: http://fake-iris:8080
       # Presigned S3 URLs name the host the browser uses; dial the container.
       E2E_S3_INTERNAL_HOST: s3:8333
 

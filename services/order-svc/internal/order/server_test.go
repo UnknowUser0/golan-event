@@ -20,6 +20,7 @@ import (
 	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	paymentv1 "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1"
+	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/admission"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/pgtest"
@@ -143,12 +144,18 @@ func setup(t *testing.T, price int64, quota, perAccount int32) *rig {
 		inv: &fakeInventory{holds: map[string]*hold{}},
 		pay: &fakePayments{paid: map[string]bool{}},
 	}
-	r.s = &Server{DB: pgtest.Pool(t, migrations.FS), Events: r.ev, Orgs: fakeOrgs{}, Inventory: r.inv, Payments: r.pay,
-		Fee: Fee{BPS: 300, FlatIDR: 1000}, TTL: 10 * time.Minute, AdmissionKey: admissionKey,
+	r.s = &Server{DB: pgtest.Pool(t, migrations.FS), Events: r.ev, Orgs: fakeOrgs{}, Users: fakeUsers{}, Inventory: r.inv, Payments: r.pay,
+		TTL: 10 * time.Minute, AdmissionKey: admissionKey,
 		Enqueue: func(_ context.Context, subject, _ string, _ proto.Message) error {
 			r.jobs = append(r.jobs, subject)
 			return nil
 		}}
+	if _, err := r.s.DB.Exec(context.Background(), `UPDATE platform_fee SET bps = 300, flat_idr = 1000`); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.s.LoadFee(context.Background()); err != nil {
+		t.Fatal(err)
+	}
 	return r
 }
 
@@ -201,6 +208,39 @@ func TestFee(t *testing.T) {
 		if got := f.For(c.qty, c.total); got != c.fee {
 			t.Errorf("For(%d, %d) = %d, want %d", c.qty, c.total, got, c.fee)
 		}
+	}
+}
+
+type fakeUsers struct{ userv1.UserServiceClient }
+
+func (fakeUsers) IsSuperAdmin(_ context.Context, r *userv1.IsSuperAdminRequest, _ ...grpc.CallOption) (*userv1.IsSuperAdminResponse, error) {
+	return &userv1.IsSuperAdminResponse{SuperAdmin: r.UserId == "admin"}, nil
+}
+
+func TestPlatformFeeIsEditable(t *testing.T) {
+	r := setup(t, 100_000, 100, 0)
+	_, err := r.s.SetPlatformFee(as("buyer"), &orderv1.SetPlatformFeeRequest{Bps: 100})
+	if status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("non-admin set the fee: %v", err)
+	}
+	if _, err := r.s.SetPlatformFee(as("admin"), &orderv1.SetPlatformFeeRequest{Bps: 10_001}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("bps over 100%%: %v", err)
+	}
+	f, err := r.s.SetPlatformFee(as("admin"), &orderv1.SetPlatformFeeRequest{Bps: 200, Flat: &commonv1.Money{Idr: 500}})
+	if err != nil || f.Fee.Bps != 200 || f.Fee.UpdatedBy != "admin" {
+		t.Fatalf("set fee %v %v", f, err)
+	}
+	o, err := r.buy(t, "u1", 2, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.PlatformFee.Idr != 2*500+200_000*200/10_000 {
+		t.Fatalf("fee %d after the change", o.PlatformFee.Idr)
+	}
+	var audits int
+	r.s.DB.QueryRow(context.Background(), `SELECT count(*) FROM outbox WHERE topic = 'audit.events'`).Scan(&audits)
+	if audits != 1 {
+		t.Fatalf("audit records %d, want 1", audits)
 	}
 }
 

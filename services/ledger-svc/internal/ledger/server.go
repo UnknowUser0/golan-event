@@ -28,6 +28,7 @@ import (
 	orderv1 "github.com/UnknowUser0/golan-event/gen/go/golan/order/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	paymentv1 "github.com/UnknowUser0/golan-event/gen/go/golan/payment/v1"
+	payoutv1 "github.com/UnknowUser0/golan-event/gen/go/golan/payout/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
 )
@@ -45,46 +46,122 @@ type Leg struct {
 	Amount  int64
 }
 
+// Held is a placeholder account for an organizer's share of an event:
+// Book turns it into org_available once the event is released, else
+// org_pending. A refund after release then takes back from where the
+// money now is.
+const Held = "org_held"
+
+// Txn names one booking. Source is unique, so a redelivered fact books
+// nothing.
+type Txn struct {
+	Kind, Source, Reference, Org, Event string
+}
+
+// lockEvent serializes Book and Release for one event, so a sale booked
+// during a release lands on the right side of it.
+func lockEvent(ctx context.Context, tx pgx.Tx, event string) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('ledger-event:' || $1, 0))`, event)
+	return err
+}
+
+func released(ctx context.Context, tx pgx.Tx, event string) (bool, error) {
+	var ok bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM transactions WHERE source = $1)`, "funds_released:"+event).Scan(&ok)
+	return ok, err
+}
+
+// insert writes one transaction and its legs; false when source exists.
+func insert(ctx context.Context, tx pgx.Tx, t Txn, legs []Leg) (bool, error) {
+	id := uuid.New()
+	var orgID, eventID *string
+	if t.Org != "" {
+		orgID = &t.Org
+	}
+	if t.Event != "" {
+		eventID = &t.Event
+	}
+	tag, err := tx.Exec(ctx, `INSERT INTO transactions (id, kind, reference, organization_id, source, event_id) VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (source) DO NOTHING`, id, t.Kind, t.Reference, orgID, t.Source, eventID)
+	if err != nil || tag.RowsAffected() == 0 {
+		return false, err
+	}
+	for _, l := range legs {
+		if l.Amount == 0 {
+			continue // e.g. a zero fee
+		}
+		var lo *string
+		if l.Org != "" {
+			lo = &l.Org
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO entries (transaction_id, account, organization_id, amount) VALUES ($1, $2, $3, $4)`,
+			id, l.Account, lo, l.Amount); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
 // Book records one balanced transaction, once per source. Returns false
 // when source was already booked.
-func (s *Server) Book(ctx context.Context, kind, source, reference, org string, legs ...Leg) (bool, error) {
+func (s *Server) Book(ctx context.Context, t Txn, legs ...Leg) (bool, error) {
 	booked := false
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		id := uuid.New()
-		var orgID *string
-		if org != "" {
-			orgID = &org
-		}
-		tag, err := tx.Exec(ctx, `INSERT INTO transactions (id, kind, reference, organization_id, source) VALUES ($1, $2, $3, $4, $5)
-			ON CONFLICT (source) DO NOTHING`, id, kind, reference, orgID, source)
-		if err != nil || tag.RowsAffected() == 0 {
-			return err
-		}
-		for _, l := range legs {
-			if l.Amount == 0 {
-				continue // e.g. a zero fee
-			}
-			var lo *string
-			if l.Org != "" {
-				lo = &l.Org
-			}
-			if _, err := tx.Exec(ctx, `INSERT INTO entries (transaction_id, account, organization_id, amount) VALUES ($1, $2, $3, $4)`,
-				id, l.Account, lo, l.Amount); err != nil {
+		held := "org_pending"
+		if t.Event != "" {
+			if err := lockEvent(ctx, tx, t.Event); err != nil {
 				return err
 			}
+			ok, err := released(ctx, tx, t.Event)
+			if err != nil {
+				return err
+			}
+			if ok {
+				held = "org_available"
+			}
 		}
-		booked = true
-		return nil
+		for i := range legs {
+			if legs[i].Account == Held {
+				legs[i].Account = held
+			}
+		}
+		var err error
+		booked, err = insert(ctx, tx, t, legs)
+		return err
 	})
 	return booked, err
 }
 
-// Handle consumes payment.events and order.events.
+// Release moves what the event still holds in org_pending to org_available.
+// The marker transaction is booked even at zero, so later sales and
+// refunds for the event go straight to org_available.
+func (s *Server) Release(ctx context.Context, event, org string) (bool, error) {
+	booked := false
+	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		if err := lockEvent(ctx, tx, event); err != nil {
+			return err
+		}
+		var pending int64 // credit-normal: the balance is -sum
+		if err := tx.QueryRow(ctx, `SELECT COALESCE(-sum(e.amount), 0) FROM entries e JOIN transactions t ON t.id = e.transaction_id
+			WHERE t.event_id = $1 AND e.account = 'org_pending' AND e.organization_id = $2`, event, org).Scan(&pending); err != nil {
+			return err
+		}
+		var err error
+		booked, err = insert(ctx, tx, Txn{Kind: "release", Source: "funds_released:" + event, Reference: event, Org: org, Event: event},
+			[]Leg{{Account: "org_pending", Org: org, Amount: pending}, {Account: "org_available", Org: org, Amount: -pending}})
+		return err
+	})
+	return booked, err
+}
+
+// Handle consumes payment.events, order.events and payout.events.
 //
 //	PaymentSucceeded  Dr midtrans_clearing  A   / Cr suspense A
 //	OrderIssued       Dr suspense           A   / Cr org_pending A-F, Cr platform_fee_revenue F
 //	OrderRefunded     reverses OrderIssued
 //	PaymentRefunded   reverses PaymentSucceeded
+//	FundsReleased     Dr org_pending        P   / Cr org_available P (the event's pending)
+//	PayoutCompleted   Dr org_available      A   / Cr midtrans_clearing A
 //
 // suspense nets to zero per order once both sides arrive, whatever order
 // the two topics deliver them in.
@@ -97,7 +174,7 @@ func (s *Server) Handle(ctx context.Context, r *kgo.Record) error {
 			return nil
 		}
 		a := ev.GetAmount().GetIdr()
-		_, err = s.Book(ctx, "payment", "payment_succeeded:"+ev.GetOrderId(), ev.GetOrderId(), "",
+		_, err = s.Book(ctx, Txn{Kind: "payment", Source: "payment_succeeded:" + ev.GetOrderId(), Reference: ev.GetOrderId()},
 			Leg{Account: "midtrans_clearing", Amount: a}, Leg{Account: "suspense", Amount: -a})
 	case string(proto.MessageName(&paymentv1.PaymentRefunded{})):
 		var ev paymentv1.PaymentRefunded
@@ -105,7 +182,7 @@ func (s *Server) Handle(ctx context.Context, r *kgo.Record) error {
 			return nil
 		}
 		a := ev.GetAmount().GetIdr()
-		_, err = s.Book(ctx, "payment_refund", "payment_refunded:"+ev.GetOrderId(), ev.GetOrderId(), "",
+		_, err = s.Book(ctx, Txn{Kind: "payment_refund", Source: "payment_refunded:" + ev.GetOrderId(), Reference: ev.GetOrderId()},
 			Leg{Account: "suspense", Amount: a}, Leg{Account: "midtrans_clearing", Amount: -a})
 	case string(proto.MessageName(&orderv1.OrderIssued{})):
 		var ev orderv1.OrderIssued
@@ -116,8 +193,8 @@ func (s *Server) Handle(ctx context.Context, r *kgo.Record) error {
 		if a == 0 {
 			return nil // free tickets move no money
 		}
-		_, err = s.Book(ctx, "order_issued", "order_issued:"+ev.GetOrderId(), ev.GetOrderId(), org,
-			Leg{Account: "suspense", Amount: a}, Leg{Account: "org_pending", Org: org, Amount: -(a - f)},
+		_, err = s.Book(ctx, Txn{Kind: "order_issued", Source: "order_issued:" + ev.GetOrderId(), Reference: ev.GetOrderId(), Org: org, Event: ev.GetEventId()},
+			Leg{Account: "suspense", Amount: a}, Leg{Account: Held, Org: org, Amount: -(a - f)},
 			Leg{Account: "platform_fee_revenue", Amount: -f})
 	case string(proto.MessageName(&orderv1.OrderRefunded{})):
 		var ev orderv1.OrderRefunded
@@ -128,12 +205,46 @@ func (s *Server) Handle(ctx context.Context, r *kgo.Record) error {
 		if a == 0 {
 			return nil
 		}
-		// ponytail: always takes back from org_pending — once phase 6 moves money to org_available, refund from whichever account holds it.
-		_, err = s.Book(ctx, "order_refund", "order_refunded:"+ev.GetOrderId(), ev.GetOrderId(), org,
-			Leg{Account: "org_pending", Org: org, Amount: a - f}, Leg{Account: "platform_fee_revenue", Amount: f},
+		// Takes back from org_available when the event was already released;
+		// if that money was paid out too, the organizer's balance goes
+		// negative and future sales net it off.
+		_, err = s.Book(ctx, Txn{Kind: "order_refund", Source: "order_refunded:" + ev.GetOrderId(), Reference: ev.GetOrderId(), Org: org, Event: ev.GetEventId()},
+			Leg{Account: Held, Org: org, Amount: a - f}, Leg{Account: "platform_fee_revenue", Amount: f},
 			Leg{Account: "suspense", Amount: -a})
+	case string(proto.MessageName(&payoutv1.FundsReleased{})):
+		var ev payoutv1.FundsReleased
+		if proto.Unmarshal(r.Value, &ev) != nil {
+			return nil
+		}
+		_, err = s.Release(ctx, ev.GetEventId(), ev.GetOrganizationId())
+	case string(proto.MessageName(&payoutv1.PayoutCompleted{})):
+		var ev payoutv1.PayoutCompleted
+		if proto.Unmarshal(r.Value, &ev) != nil {
+			return nil
+		}
+		// The money left Midtrans for the organizer's bank.
+		a, org := ev.GetAmount().GetIdr(), ev.GetOrganizationId()
+		_, err = s.Book(ctx, Txn{Kind: "payout", Source: "payout_completed:" + ev.GetBatchId(), Reference: ev.GetReferenceNo(), Org: org},
+			Leg{Account: "org_available", Org: org, Amount: a}, Leg{Account: "midtrans_clearing", Amount: -a})
 	}
 	return err
+}
+
+// GetReleased is internal (payout-svc): everything ever made withdrawable
+// for the organizer, net of refunds, before payouts. payout-svc subtracts
+// its own withdrawals, so a payout this service has not booked yet can
+// never be withdrawn twice.
+func (s *Server) GetReleased(ctx context.Context, r *ledgerv1.GetReleasedRequest) (*ledgerv1.GetReleasedResponse, error) {
+	if _, err := uuid.Parse(r.GetOrganizationId()); err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid organization id")
+	}
+	var v int64
+	err := s.DB.QueryRow(ctx, `SELECT COALESCE(-sum(e.amount), 0) FROM entries e JOIN transactions t ON t.id = e.transaction_id
+		WHERE e.organization_id = $1 AND e.account = 'org_available' AND t.kind <> 'payout'`, r.GetOrganizationId()).Scan(&v)
+	if err != nil {
+		return nil, err
+	}
+	return &ledgerv1.GetReleasedResponse{Released: &commonv1.Money{Idr: v}}, nil
 }
 
 func (s *Server) finance(ctx context.Context, org string) error {

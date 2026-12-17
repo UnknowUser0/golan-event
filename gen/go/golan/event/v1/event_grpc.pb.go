@@ -30,6 +30,8 @@ const (
 	EventService_SetSpeakers_FullMethodName            = "/golan.event.v1.EventService/SetSpeakers"
 	EventService_PublishEvent_FullMethodName           = "/golan.event.v1.EventService/PublishEvent"
 	EventService_CancelEvent_FullMethodName            = "/golan.event.v1.EventService/CancelEvent"
+	EventService_ModerateEvent_FullMethodName          = "/golan.event.v1.EventService/ModerateEvent"
+	EventService_ListHiddenEvents_FullMethodName       = "/golan.event.v1.EventService/ListHiddenEvents"
 	EventService_GetTier_FullMethodName                = "/golan.event.v1.EventService/GetTier"
 )
 
@@ -53,6 +55,11 @@ type EventServiceClient interface {
 	SetSpeakers(ctx context.Context, in *SetSpeakersRequest, opts ...grpc.CallOption) (*SetSpeakersResponse, error)
 	PublishEvent(ctx context.Context, in *PublishEventRequest, opts ...grpc.CallOption) (*PublishEventResponse, error)
 	CancelEvent(ctx context.Context, in *CancelEventRequest, opts ...grpc.CallOption) (*CancelEventResponse, error)
+	// Super admin only: hide a published event from the public and from sale
+	// (moderation), or restore it.
+	ModerateEvent(ctx context.Context, in *ModerateEventRequest, opts ...grpc.CallOption) (*ModerateEventResponse, error)
+	// Super admin only: hidden events, newest first.
+	ListHiddenEvents(ctx context.Context, in *ListHiddenEventsRequest, opts ...grpc.CallOption) (*ListHiddenEventsResponse, error)
 	// Internal: order-svc reads price and limits from here at checkout.
 	GetTier(ctx context.Context, in *GetTierRequest, opts ...grpc.CallOption) (*GetTierResponse, error)
 }
@@ -175,6 +182,26 @@ func (c *eventServiceClient) CancelEvent(ctx context.Context, in *CancelEventReq
 	return out, nil
 }
 
+func (c *eventServiceClient) ModerateEvent(ctx context.Context, in *ModerateEventRequest, opts ...grpc.CallOption) (*ModerateEventResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ModerateEventResponse)
+	err := c.cc.Invoke(ctx, EventService_ModerateEvent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventServiceClient) ListHiddenEvents(ctx context.Context, in *ListHiddenEventsRequest, opts ...grpc.CallOption) (*ListHiddenEventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListHiddenEventsResponse)
+	err := c.cc.Invoke(ctx, EventService_ListHiddenEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *eventServiceClient) GetTier(ctx context.Context, in *GetTierRequest, opts ...grpc.CallOption) (*GetTierResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetTierResponse)
@@ -205,6 +232,11 @@ type EventServiceServer interface {
 	SetSpeakers(context.Context, *SetSpeakersRequest) (*SetSpeakersResponse, error)
 	PublishEvent(context.Context, *PublishEventRequest) (*PublishEventResponse, error)
 	CancelEvent(context.Context, *CancelEventRequest) (*CancelEventResponse, error)
+	// Super admin only: hide a published event from the public and from sale
+	// (moderation), or restore it.
+	ModerateEvent(context.Context, *ModerateEventRequest) (*ModerateEventResponse, error)
+	// Super admin only: hidden events, newest first.
+	ListHiddenEvents(context.Context, *ListHiddenEventsRequest) (*ListHiddenEventsResponse, error)
 	// Internal: order-svc reads price and limits from here at checkout.
 	GetTier(context.Context, *GetTierRequest) (*GetTierResponse, error)
 	mustEmbedUnimplementedEventServiceServer()
@@ -249,6 +281,12 @@ func (UnimplementedEventServiceServer) PublishEvent(context.Context, *PublishEve
 }
 func (UnimplementedEventServiceServer) CancelEvent(context.Context, *CancelEventRequest) (*CancelEventResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelEvent not implemented")
+}
+func (UnimplementedEventServiceServer) ModerateEvent(context.Context, *ModerateEventRequest) (*ModerateEventResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ModerateEvent not implemented")
+}
+func (UnimplementedEventServiceServer) ListHiddenEvents(context.Context, *ListHiddenEventsRequest) (*ListHiddenEventsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListHiddenEvents not implemented")
 }
 func (UnimplementedEventServiceServer) GetTier(context.Context, *GetTierRequest) (*GetTierResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTier not implemented")
@@ -472,6 +510,42 @@ func _EventService_CancelEvent_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventService_ModerateEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ModerateEventRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventServiceServer).ModerateEvent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventService_ModerateEvent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventServiceServer).ModerateEvent(ctx, req.(*ModerateEventRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventService_ListHiddenEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListHiddenEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventServiceServer).ListHiddenEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventService_ListHiddenEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventServiceServer).ListHiddenEvents(ctx, req.(*ListHiddenEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EventService_GetTier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetTierRequest)
 	if err := dec(in); err != nil {
@@ -540,6 +614,14 @@ var EventService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelEvent",
 			Handler:    _EventService_CancelEvent_Handler,
+		},
+		{
+			MethodName: "ModerateEvent",
+			Handler:    _EventService_ModerateEvent_Handler,
+		},
+		{
+			MethodName: "ListHiddenEvents",
+			Handler:    _EventService_ListHiddenEvents_Handler,
 		},
 		{
 			MethodName: "GetTier",

@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package golan.audit.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/audit/v1;auditv1";
+
+// Kafka topic "audit.events" (key = target id). Every admin and finance
+// action, written through the acting service's outbox; user-svc keeps the
+// searchable trail behind the admin audit page.
+message AuditRecorded {
+  // Unique per record: consumers drop duplicates by it.
+  string id = 1;
+  string service = 2;
+  string actor_id = 3;
+  string action = 4;
+  string target_type = 5;
+  string target_id = 6;
+  // JSON object; never secrets or full account numbers.
+  string detail_json = 7;
+  google.protobuf.Timestamp at = 8;
+}

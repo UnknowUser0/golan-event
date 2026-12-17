@@ -5,8 +5,14 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/google/uuid"
+	"github.com/twmb/franz-go/pkg/kgo"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	auditv1 "github.com/UnknowUser0/golan-event/gen/go/golan/audit/v1"
 
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
@@ -136,5 +142,60 @@ func TestGetMeNeedsLoginAndEmail(t *testing.T) {
 	}
 	if _, err := s.GetMe(as("x", "", true), nil); status.Code(err) != codes.FailedPrecondition {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestAuditTrail(t *testing.T) {
+	s := &Server{DB: pgtest.Pool(t, migrations.FS)}
+	ctx := context.Background()
+	s.GetMe(as("boss", "boss@example.com", true), nil)
+	// Granting goes through record(): it must stage a fact in the outbox.
+	if err := GrantSuperAdmin(ctx, s.DB, "boss@example.com", "cli"); err != nil {
+		t.Fatal(err)
+	}
+	var staged int
+	s.DB.QueryRow(ctx, `SELECT count(*) FROM outbox WHERE topic = 'audit.events'`).Scan(&staged)
+	if staged != 1 {
+		t.Fatalf("outbox has %d audit facts, want 1", staged)
+	}
+	rec := func(id, service, actor, target string) *kgo.Record {
+		b, _ := proto.Marshal(&auditv1.AuditRecorded{Id: id, Service: service, ActorId: actor, Action: "x.y",
+			TargetType: "t", TargetId: target, DetailJson: `{"k":1}`, At: timestamppb.Now()})
+		return &kgo.Record{Value: b, Headers: []kgo.RecordHeader{{Key: "type", Value: []byte(proto.MessageName(&auditv1.AuditRecorded{}))}}}
+	}
+	ids := []string{uuid.NewString(), uuid.NewString(), uuid.NewString()}
+	for i, id := range ids {
+		svcName := "order-svc"
+		if i == 2 {
+			svcName = "payout-svc"
+		}
+		if err := s.HandleAudit(ctx, rec(id, svcName, "boss", "target-"+id)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.HandleAudit(ctx, rec(ids[0], "order-svc", "boss", "dup")) // redelivery is a no-op
+	s.HandleAudit(ctx, &kgo.Record{Value: []byte("junk"), Headers: []kgo.RecordHeader{{Key: "type", Value: []byte(proto.MessageName(&auditv1.AuditRecorded{}))}}})
+
+	if _, err := s.ListAuditLog(as("nobody", "n@example.com", true), &userv1.ListAuditLogRequest{}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("non-admin: %v", err)
+	}
+	boss := as("boss", "boss@example.com", true)
+	p1, err := s.ListAuditLog(boss, &userv1.ListAuditLogRequest{PageSize: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p1.Entries) != 2 || p1.NextPageToken == "" || p1.Entries[0].Id != ids[2] || p1.Entries[0].ActorEmail != "boss@example.com" {
+		t.Fatalf("page 1 = %v", p1)
+	}
+	p2, _ := s.ListAuditLog(boss, &userv1.ListAuditLogRequest{PageSize: 2, PageToken: p1.NextPageToken})
+	if len(p2.Entries) != 1 || p2.NextPageToken != "" || p2.Entries[0].Id != ids[0] {
+		t.Fatalf("page 2 = %v", p2)
+	}
+	f, _ := s.ListAuditLog(boss, &userv1.ListAuditLogRequest{Service: "payout-svc"})
+	if len(f.Entries) != 1 || f.Entries[0].DetailJson != `{"k": 1}` {
+		t.Fatalf("filtered = %v", f)
+	}
+	if _, err := s.ListAuditLog(boss, &userv1.ListAuditLogRequest{PageToken: "x"}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("bad token: %v", err)
 	}
 }

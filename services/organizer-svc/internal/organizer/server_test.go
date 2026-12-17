@@ -170,6 +170,19 @@ func TestKycAndPayoutAccount(t *testing.T) {
 	if p, err := s.Sealer.Open(sealed, []byte(id)); err != nil || string(p) != "1234567890" {
 		t.Fatalf("open = %q, %v", p, err)
 	}
+	// Internal-only (no HTTP route): payout-svc needs the number to pay out.
+	rv, err := s.RevealPayoutAccount(context.Background(), &orgv1.RevealPayoutAccountRequest{OrganizationId: id})
+	if err != nil || rv.AccountNumber != "1234567890" || rv.BankCode != "bca" {
+		t.Fatalf("reveal = %v, %v", rv, err)
+	}
+	_, err = s.RevealPayoutAccount(context.Background(), &orgv1.RevealPayoutAccountRequest{OrganizationId: createOrg(t, s, "bob", "no-acct")})
+	code(t, err, codes.NotFound)
+	// Every action is staged for the central trail, without the number.
+	var facts, leaked int
+	s.DB.QueryRow(context.Background(), `SELECT count(*), count(*) FILTER (WHERE position('1234567890' in convert_from(payload, 'LATIN1')) > 0) FROM outbox WHERE topic = 'audit.events'`).Scan(&facts, &leaked)
+	if facts < 4 || leaked != 0 {
+		t.Fatalf("audit facts = %d, leaked = %d", facts, leaked)
+	}
 
 	s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "fin@example.com", Role: orgv1.Role_ROLE_FINANCE})
 	s.AddMember(as("alice"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "staff@example.com", Role: orgv1.Role_ROLE_STAFF_CHECKIN})
