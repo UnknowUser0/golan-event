@@ -1,0 +1,32 @@
+{
+  "name": "@golan/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@logto/sveltekit": "^1.1.2"
+  },
+  "devDependencies": {
+    "@golan/ui": "^0.0.0",
+    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}

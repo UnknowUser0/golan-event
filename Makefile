@@ -10,7 +10,7 @@ PROTOC_GEN_GO_VERSION := v1.36.12
 PROTOC_GEN_GO_GRPC_VERSION := v1.6.2
 ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
 
-.PHONY: tools gen lint test ui-test compose-check envoy-check check up down
+.PHONY: tools gen lint test ui-test web-check compose-check envoy-check check up down
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
@@ -33,6 +33,14 @@ test:
 ui-test:
 	cd packages/ui && npm test
 
+# Dummy env satisfies SvelteKit's build-time validators only; the real values
+# are validated again when the server starts.
+WEB_DUMMY_ENV := WEB_ORIGIN=x API_URL=x LOGTO_ENDPOINT=x LOGTO_APP_ID=x LOGTO_APP_SECRET=x \
+  LOGTO_API_RESOURCE=x LOGTO_COOKIE_ENCRYPTION_KEY=check-only-placeholder-0000000000000
+web-check:
+	npm ci
+	cd apps/web && $(WEB_DUMMY_ENV) npm run check && npm test && $(WEB_DUMMY_ENV) npm run build
+
 # Uses .env.example so the check never depends on a developer's local .env.
 compose-check:
 	docker compose --env-file .env.example config -q
@@ -45,7 +53,7 @@ envoy-check:
 	  -e LOGTO_INTERNAL_PORT=3001 --entrypoint /etc/envoy/entrypoint.sh \
 	  $(ENVOY_IMAGE) --mode validate
 
-check: lint test ui-test compose-check envoy-check
+check: lint test ui-test web-check compose-check envoy-check
 
 up:
 	test -f .env || cp .env.example .env

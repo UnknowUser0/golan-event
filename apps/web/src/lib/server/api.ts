@@ -1,0 +1,50 @@
+import { API_URL, LOGTO_API_RESOURCE } from '$app/env/private';
+import type { RequestEvent } from '@sveltejs/kit';
+
+/** An error the gateway returned, with the gRPC code name and message. */
+export class ApiError extends Error {
+	constructor(
+		readonly status: number,
+		readonly code: number,
+		message: string
+	) {
+		super(message);
+	}
+}
+
+type Init = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown };
+
+/**
+ * Calls the Envoy gateway from the server. Signed-in users' calls carry
+ * their access token for the Golan API resource; anonymous calls only reach
+ * /api/public/*.
+ */
+export async function api<T>(event: RequestEvent, path: string, init: Init = {}): Promise<T> {
+	const headers: Record<string, string> = { accept: 'application/json' };
+	if (await event.locals.logtoClient.isAuthenticated()) {
+		headers.authorization = `Bearer ${await event.locals.logtoClient.getAccessToken(LOGTO_API_RESOURCE)}`;
+	}
+	if (init.body !== undefined) headers['content-type'] = 'application/json';
+	const res = await fetch(API_URL + path, {
+		method: init.method ?? 'GET',
+		headers,
+		body: init.body === undefined ? undefined : JSON.stringify(init.body),
+		signal: AbortSignal.timeout(10_000)
+	});
+	const text = await res.text();
+	const data = text ? JSON.parse(text) : {};
+	if (!res.ok) {
+		throw new ApiError(res.status, data.code ?? 0, data.message ?? res.statusText);
+	}
+	return data as T;
+}
+
+/** Turns an ApiError into a message a person can act on. */
+export function friendly(err: unknown): string {
+	if (!(err instanceof ApiError)) throw err;
+	if (err.status === 401) return 'Sesi Anda berakhir. Silakan masuk lagi.';
+	if (err.status === 403) return 'Anda tidak punya akses untuk tindakan ini.';
+	if (err.status === 429) return 'Terlalu banyak permintaan. Coba lagi sebentar lagi.';
+	if (err.status >= 500) return 'Layanan sedang bermasalah. Coba lagi sebentar lagi.';
+	return err.message;
+}

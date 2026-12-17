@@ -355,6 +355,32 @@ services:
       NATS_PASSWORD: ${NATS_PASSWORD:?set in .env}
       USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
 
+  # SvelteKit SSR + BFF. For day-to-day work run `npm run dev -w apps/web` on
+  # the host instead (WEB_ORIGIN=http://localhost:5173). In a container the
+  # Logto issuer must resolve the same from the browser and from inside the
+  # network, which `localhost` can't, so this service targets deployments
+  # where LOGTO_ENDPOINT is a real hostname.
+  web:
+    build: { context: ../.., dockerfile: apps/web/Dockerfile }
+    image: golan/web:dev
+    profiles: [web, full]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      envoy: { condition: service_healthy, required: false }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      ORIGIN: ${WEB_ORIGIN:?set in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
+      API_URL: http://envoy:8080
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?set in .env}
+      LOGTO_APP_ID: ${LOGTO_APP_ID:-}  # empty: the web refuses to start
+      LOGTO_APP_SECRET: ${LOGTO_APP_SECRET:-}
+      LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set in .env}
+      LOGTO_COOKIE_ENCRYPTION_KEY: ${LOGTO_COOKIE_ENCRYPTION_KEY:?set in .env}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports: ["127.0.0.1:3000:3000"]
+
   meilisearch:
     image: getmeili/meilisearch:v1.60.1
     profiles: [meilisearch, full]

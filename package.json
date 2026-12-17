@@ -1,0 +1,6 @@
+{
+  "name": "golan-event",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22" }
+}

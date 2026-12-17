@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!packages/ui/**
+!apps/web/**
+apps/web/node_modules
+apps/web/.svelte-kit
+apps/web/build
+**/.env
+**/.env.*

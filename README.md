@@ -23,6 +23,39 @@ Grafana 3300 · Centrifugo 8000 · Postgres 5432 · Redis 6379 · Kafka 29092 ·
 NATS 4222 · S3 8333 · Meilisearch 7700 · Qdrant 6333 · imgproxy 8088 ·
 Novu API 3010 / dashboard 4000.
 
+## Signing in locally (Logto + Google)
+
+Logto runs in the `core` profile; its admin console is http://localhost:3002.
+Everything that can be automated is done by one idempotent job:
+
+```bash
+docker compose run --rm logto-bootstrap
+```
+
+On the first run it stops and prints a short checklist (create the
+"Golan Bootstrap" machine-to-machine app with Management API access, put its
+id/secret in `.env`). Run it again and it creates the API resource, the web
+and mobile apps, the access-token claims and the Google-only sign-in, then
+prints `LOGTO_APP_ID`, `LOGTO_APP_SECRET` and `LOGTO_MOBILE_APP_ID` for
+`.env`. With `GOOGLE_CLIENT_ID/SECRET` empty it prints the Google Cloud steps
+and the redirect URI to register. Re-running never duplicates anything.
+
+The first super admin is the Google account whose verified email matches
+`BOOTSTRAP_SUPERADMIN_EMAIL` (only while no super admin exists). Later ones:
+`docker compose exec user-svc /app grant-superadmin --email <addr>` (audited).
+
+## Web app
+
+```bash
+npm ci
+npm run dev -w apps/web          # http://localhost:5173, talks to Envoy :8080
+```
+
+`apps/web` reads its env at start and refuses to boot with a missing value.
+The `web` compose profile builds the production image (`apps/web/Dockerfile`)
+for environments where `LOGTO_ENDPOINT` is a real hostname: `localhost` can't
+mean the same thing to the browser and to a container.
+
 ## Layout
 
 ```
