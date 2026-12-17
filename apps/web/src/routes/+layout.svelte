@@ -1,7 +1,13 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { startSentry } from '@golan/ui/sentry';
 	let { data, children } = $props();
+
+	onMount(() => {
+		startSentry(data.sentry);
+	});
 </script>
 
 <a class="sr-only" href="#isi">Lewati ke konten</a>

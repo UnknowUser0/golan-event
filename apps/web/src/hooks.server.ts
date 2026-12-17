@@ -1,11 +1,14 @@
+import * as Sentry from '@sentry/node';
 import { handleLogto, UserScope } from '@logto/sveltekit';
+import type { HandleServerError } from '@sveltejs/kit/hooks';
 import {
 	APP_ENV,
 	LOGTO_API_RESOURCE,
 	LOGTO_APP_ID,
 	LOGTO_APP_SECRET,
 	LOGTO_COOKIE_ENCRYPTION_KEY,
-	LOGTO_ENDPOINT
+	LOGTO_ENDPOINT,
+	SENTRY_DSN
 } from '$app/env/private';
 
 // Mirrors pkg/config.Secret: the dev-only key from .env.example must never
@@ -26,3 +29,30 @@ export const handle = handleLogto(
 	},
 	{ encryptionKey: LOGTO_COOKIE_ENCRYPTION_KEY }
 );
+
+// Sentry stays off until SENTRY_DSN is set (spec §3). Collection is cut to the
+// error itself: the session cookie, headers, bodies and query strings can carry
+// tokens or order ids, and the user's identity is not needed to fix a crash.
+if (SENTRY_DSN) {
+	Sentry.init({
+		dsn: SENTRY_DSN,
+		environment: APP_ENV,
+		dataCollection: {
+			userInfo: false,
+			cookies: false,
+			httpHeaders: false,
+			httpBodies: [],
+			urlQueryParams: false,
+			stackFrameVariables: false
+		}
+	});
+}
+
+// Only unknown errors (bugs) are reported: app errors such as a 404 or a sold
+// out tier, and framework errors, are expected outcomes.
+export const handleError: HandleServerError = (caught) => {
+	if (caught.kind !== 'unknown') return;
+	// The route id, not the URL: URLs can carry ticket or order ids.
+	if (SENTRY_DSN) Sentry.captureException(caught.error, { tags: { route: caught.event.route.id ?? 'unknown' } });
+	return { message: 'Terjadi kesalahan. Silakan coba lagi.' };
+};

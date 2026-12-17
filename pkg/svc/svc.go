@@ -48,7 +48,7 @@ func New(name string) *Service {
 	s := &Service{Name: name, HTTP: http.NewServeMux(), hc: health.NewServer()}
 	s.GRPC = grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
-		grpc.ChainUnaryInterceptor(recoverer, deadline, auth.UnaryInterceptor),
+		grpc.ChainUnaryInterceptor(recoverer, internal, deadline, auth.UnaryInterceptor),
 	)
 	healthpb.RegisterHealthServer(s.GRPC, s.hc)
 	reflection.Register(s.GRPC)
@@ -74,6 +74,17 @@ func recoverer(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.
 		}
 	}()
 	return h(ctx, req)
+}
+
+// internal logs server-side failures (Internal, Unknown, DataLoss) at
+// Error, which also sends them to Sentry. Client mistakes are not logged.
+func internal(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.UnaryHandler) (any, error) {
+	resp, err := h(ctx, req)
+	switch status.Code(err) {
+	case codes.Internal, codes.Unknown, codes.DataLoss:
+		slog.ErrorContext(ctx, "rpc failed", "method", info.FullMethod, "err", err)
+	}
+	return resp, err
 }
 
 // Run serves gRPC on GRPC_ADDR (default :9000) and health on HTTP_ADDR

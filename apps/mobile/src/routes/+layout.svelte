@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { listen, logto } from '#lib/auth.ts';
 	import { register } from '#lib/push.ts';
+	import { startSentry } from '@golan/ui/sentry';
 	let { children } = $props();
 
 	const tabs = [
@@ -18,6 +19,8 @@
 	const bare = $derived(page.url.pathname.startsWith('/panitia/pindai'));
 
 	onMount(() => {
+		const dsn = import.meta.env.VITE_SENTRY_DSN;
+		startSentry(dsn ? { dsn, environment: import.meta.env.MODE } : null);
 		listen(() => {
 			register();
 			goto('/profil', { invalidateAll: true });

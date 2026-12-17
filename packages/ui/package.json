@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Golan Event design tokens (Ruang Tamu) and the TypeScript both apps share: API types, formatting, the rotating ticket QR.",
+  "description": "Golan Event design tokens (Ruang Tamu) and the TypeScript both apps share: API types, formatting, the rotating ticket QR, Sentry start-up.",
   "exports": {
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
@@ -17,12 +17,14 @@
     "./TicketQR.svelte": {
       "svelte": "./src/TicketQR.svelte",
       "default": "./src/TicketQR.svelte"
-    }
+    },
+    "./sentry": "./src/sentry.ts"
   },
   "scripts": {
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "@sentry/browser": "^11.28.0"
   }
 }
