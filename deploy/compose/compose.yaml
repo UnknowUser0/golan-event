@@ -252,6 +252,7 @@ services:
       order-svc: { condition: service_started, required: false }
       ticket-svc: { condition: service_started, required: false }
       ledger-svc: { condition: service_started, required: false }
+      queue-svc: { condition: service_started, required: false }
     entrypoint: ["/etc/envoy/entrypoint.sh"]
     environment:
       WEB_ORIGIN: ${WEB_ORIGIN:?set in .env}
@@ -469,6 +470,43 @@ services:
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
       ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
 
+  queue-svc:
+    <<: *go-service
+    build: { context: ../.., args: { SVC: queue-svc } }
+    image: golan/queue-svc:dev
+    depends_on:
+      redis: { condition: service_healthy, required: false }
+      centrifugo: { condition: service_healthy, required: false }
+      event-svc: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_SERVICE_NAME: queue-svc
+      REDIS_URL: ${REDIS_URL:?set in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set in .env}
+      QUEUE_ADMIT_PER_SECOND: ${QUEUE_ADMIT_PER_SECOND:-200}
+      QUEUE_ADMISSION_TTL: ${QUEUE_ADMISSION_TTL:-5m}
+      QUEUE_OPENS_BEFORE: ${QUEUE_OPENS_BEFORE:-30m}
+
+  # War-ticket load test, run by `make war-test` (never by `docker compose up`).
+  k6:
+    image: grafana/k6:1.5.0
+    profiles: [load]
+    restart: "no"
+    volumes: [../../tests/load:/scripts:ro]
+    environment:
+      EVENT_SVC_ADDR: ${EVENT_SVC_ADDR:?set in .env}
+      ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
+      QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
+      ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
+
   # End-to-end test, run by `make e2e` (never by `docker compose up`).
   e2e:
     build: { context: ../.., target: e2e }
@@ -483,6 +521,9 @@ services:
       ORDER_SVC_ADDR: ${ORDER_SVC_ADDR:?set in .env}
       TICKET_SVC_ADDR: ${TICKET_SVC_ADDR:?set in .env}
       LEDGER_SVC_ADDR: ${LEDGER_SVC_ADDR:?set in .env}
+      QUEUE_SVC_ADDR: ${QUEUE_SVC_ADDR:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
       E2E_GATEWAY_URL: http://envoy:8080
       E2E_FAKE_MIDTRANS_URL: http://fake-midtrans:8080
       # Presigned S3 URLs name the host the browser uses; dial the container.
@@ -511,6 +552,8 @@ services:
       LOGTO_APP_SECRET: ${LOGTO_APP_SECRET:-}
       LOGTO_API_RESOURCE: ${LOGTO_API_RESOURCE:?set in .env}
       LOGTO_COOKIE_ENCRYPTION_KEY: ${LOGTO_COOKIE_ENCRYPTION_KEY:?set in .env}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set in .env}
+      CENTRIFUGO_PUBLIC_URL: ${CENTRIFUGO_PUBLIC_URL:?set in .env}
       SENTRY_DSN: ${SENTRY_DSN:-}
     ports: ["127.0.0.1:3000:3000"]
 

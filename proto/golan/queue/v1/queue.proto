@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package golan.queue.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/queue/v1;queuev1";
+
+// Waiting room for war-ticket events (spec §7). Everyone who joins before
+// sales open is shuffled into a random order; later joiners queue behind
+// them in arrival order. Buyers are let through in batches and get a short,
+// account-bound admission token that order-svc requires.
+service QueueService {
+  // Joins the event's waiting room. Idempotent per account: joining again
+  // keeps the same place, unless the earlier admission expired unused, in
+  // which case the buyer goes to the back.
+  rpc Join(JoinRequest) returns (JoinResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/events/{event_id}/queue"
+      body: "*"
+    };
+  }
+  // The buyer's place, and the admission token once their turn has come.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
+    option (google.api.http) = {get: "/api/v1/events/{event_id}/queue"};
+  }
+}
+
+enum QueueState {
+  QUEUE_STATE_UNSPECIFIED = 0;
+  QUEUE_STATE_NOT_JOINED = 1;
+  // Joined before sales open; the order is drawn when they open.
+  QUEUE_STATE_WAITING_FOR_OPEN = 2;
+  QUEUE_STATE_WAITING = 3;
+  QUEUE_STATE_ADMITTED = 4;
+  // Admitted but the token ran out unused; Join again to requeue at the back.
+  QUEUE_STATE_EXPIRED = 5;
+}
+
+message JoinRequest {
+  string event_id = 1;
+  // Cloudflare Turnstile response from the browser widget.
+  string turnstile_token = 2;
+}
+
+message JoinResponse {
+  Status status = 1;
+}
+
+message GetStatusRequest {
+  string event_id = 1;
+}
+
+message GetStatusResponse {
+  Status status = 1;
+}
+
+message Status {
+  QueueState state = 1;
+  // People ahead of this buyer (WAITING only).
+  int64 ahead = 2;
+  // Everyone in the queue so far.
+  int64 total = 3;
+  // How many have been let through so far.
+  int64 admitted = 4;
+  google.protobuf.Timestamp opens_at = 5;
+  // Clients count down from this, never from their own clock.
+  google.protobuf.Timestamp server_time = 6;
+  // Set when ADMITTED: pass to CreateOrder before it expires.
+  string admission_token = 7;
+  google.protobuf.Timestamp admission_expires_at = 8;
+  // Centrifugo connection token and channel for live progress
+  // ({"admitted": n, "total": n} messages); polling GetStatus also works.
+  string realtime_token = 9;
+  string realtime_channel = 10;
+  // The buyer's place in line (1-based) once sales are open.
+  int64 position = 11;
+}

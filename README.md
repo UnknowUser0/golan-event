@@ -56,6 +56,22 @@ The `web` compose profile builds the production image (`apps/web/Dockerfile`)
 for environments where `LOGTO_ENDPOINT` is a real hostname: `localhost` can't
 mean the same thing to the browser and to a container.
 
+## War tests (spec §12)
+
+```bash
+make war-test  WAR_VUS=50000 WAR_QUOTA=1000 WAR_OPEN_IN_SECONDS=60
+make war-chaos WAR_VUS=2000  WAR_QUOTA=300  WAR_OPEN_IN_SECONDS=25
+```
+
+k6 runs in the `load` compose profile against the stack you have up. Every
+buyer signs in, joins the waiting room, waits for admission and orders one
+free ticket. The run fails if more tickets are sold than the quota or if any
+buyer hits an unexpected error; `tests/load/referee.sh` then checks seats,
+orders and tickets agree in Postgres. `war-chaos` kills inventory, restarts
+order and queue and freezes Redis mid-sale, and passes only if nothing is
+oversold. 50,000 virtual users need a dedicated load machine; a laptop
+manages a few thousand.
+
 ## Layout
 
 ```

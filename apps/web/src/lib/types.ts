@@ -132,3 +132,24 @@ export type Promo = {
 	startsAt?: string;
 	endsAt?: string;
 };
+
+export type QueueState =
+	| 'QUEUE_STATE_NOT_JOINED'
+	| 'QUEUE_STATE_WAITING_FOR_OPEN'
+	| 'QUEUE_STATE_WAITING'
+	| 'QUEUE_STATE_ADMITTED'
+	| 'QUEUE_STATE_EXPIRED';
+
+export type QueueStatus = {
+	state: QueueState;
+	ahead?: string;
+	total?: string;
+	admitted?: string;
+	position?: string;
+	opensAt?: string;
+	serverTime: string;
+	admissionToken?: string;
+	admissionExpiresAt?: string;
+	realtimeToken?: string;
+	realtimeChannel?: string;
+};

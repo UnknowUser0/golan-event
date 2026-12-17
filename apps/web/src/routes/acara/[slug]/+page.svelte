@@ -60,7 +60,8 @@
 		<aside class="card" aria-labelledby="tiket">
 			<h2 id="tiket">Tiket</h2>
 			{#if ev.waitingRoom}
-				<p class="hint">Acara ini ramai peminat. Saat penjualan dibuka, kamu masuk ruang tunggu dulu supaya semua dapat giliran yang adil.</p>
+				<p class="hint">Acara ini ramai peminat. Pembelian lewat ruang tunggu supaya semua dapat giliran yang adil.</p>
+				<a class="btn" href="/acara/{ev.slug || ev.id}/antre">{data.signedIn ? 'Masuk ruang tunggu' : 'Masuk untuk antre'}</a>
 			{/if}
 			{#each ev.tiers ?? [] as t (t.id)}
 				{@const s = saleState(t)}

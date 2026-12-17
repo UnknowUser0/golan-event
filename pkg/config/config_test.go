@@ -3,6 +3,7 @@ package config
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRequiredReportsAllMissingAtOnce(t *testing.T) {
@@ -72,5 +73,22 @@ func TestSecretRejectsDevPlaceholdersInProduction(t *testing.T) {
 	}
 	if strings.Contains(err.Error(), "CFG_REAL") {
 		t.Errorf("Err() rejected a real secret: %q", err)
+	}
+}
+
+func TestNumbers(t *testing.T) {
+	t.Setenv("CFG_N", "12")
+	t.Setenv("CFG_BAD_N", "twelve")
+	t.Setenv("CFG_D", "90s")
+	var e Env
+	if e.Int("CFG_N", 1) != 12 || e.Int("CFG_UNSET_N", 7) != 7 || e.Duration("CFG_D", time.Minute) != 90*time.Second {
+		t.Fatal("wrong values")
+	}
+	if e.Err() != nil {
+		t.Fatal(e.Err())
+	}
+	e.Int("CFG_BAD_N", 1)
+	if err := e.Err(); err == nil || !strings.Contains(err.Error(), "CFG_BAD_N") {
+		t.Fatalf("a bad number must be reported, got %v", err)
 	}
 }

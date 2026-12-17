@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Env collects lookups and remembers which required keys were missing.
@@ -53,6 +55,27 @@ func (e *Env) Optional(key, def string) string {
 }
 
 // Err reports every missing required key at once, or nil.
+// Int is Optional for a whole number; a value that doesn't parse is
+// reported with the missing keys rather than silently replaced by def.
+func (e *Env) Int(key string, def int) int {
+	v := e.Optional(key, strconv.Itoa(def))
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		e.missing = append(e.missing, key+" (not a whole number)")
+	}
+	return n
+}
+
+// Duration is Optional for a Go duration such as "5m" or "90s".
+func (e *Env) Duration(key string, def time.Duration) time.Duration {
+	v := e.Optional(key, def.String())
+	d, err := time.ParseDuration(v)
+	if err != nil {
+		e.missing = append(e.missing, key+" (not a duration like 5m)")
+	}
+	return d
+}
+
 func (e *Env) Err() error {
 	if len(e.missing) == 0 {
 		return nil

@@ -22,6 +22,8 @@ export const variables = defineEnvVars({
 	LOGTO_APP_SECRET: { schema: required('LOGTO_APP_SECRET') },
 	LOGTO_API_RESOURCE: { schema: required('LOGTO_API_RESOURCE') },
 	LOGTO_COOKIE_ENCRYPTION_KEY: { schema: cookieKey, description: '>=32 chars; encrypts the session cookie' },
+	TURNSTILE_SITE_KEY: { schema: required('TURNSTILE_SITE_KEY'), description: 'Cloudflare Turnstile widget key (waiting room)' },
+	CENTRIFUGO_PUBLIC_URL: { schema: required('CENTRIFUGO_PUBLIC_URL'), description: 'WebSocket URL browsers use for live queue progress' },
 	APP_ENV: { schema: (v) => v || 'development', description: 'development | production' },
 	SENTRY_DSN: { schema: (v) => v ?? '' }
 });

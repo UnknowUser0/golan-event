@@ -10,7 +10,7 @@ PROTOC_GEN_GO_VERSION := v1.36.12
 PROTOC_GEN_GO_GRPC_VERSION := v1.6.2
 ENVOY_IMAGE := envoyproxy/envoy:v1.36-latest
 
-.PHONY: tools gen lint test ui-test web-check compose-check envoy-check check up down e2e e2e-fresh
+.PHONY: tools gen lint test ui-test web-check compose-check envoy-check check up down e2e e2e-fresh war-test war-chaos
 
 tools:
 	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
@@ -21,6 +21,7 @@ tools:
 gen:
 	buf generate
 	buf build -o deploy/envoy/descriptor.pb
+	buf build --exclude-source-info --path proto/golan/queue --path proto/golan/order --path proto/golan/event --path proto/golan/organizer -o tests/load/war.pb
 
 lint:
 	buf lint
@@ -70,7 +71,7 @@ e2e:
 	docker compose --profile e2e build e2e
 	docker compose --profile e2e run --rm e2e -test.run TestSignIn
 	docker compose exec -T user-svc /app grant-superadmin --email $(E2E_ADMIN_EMAIL)
-	docker compose --profile e2e run --rm e2e -test.run TestFlow
+	docker compose --profile e2e run --rm e2e -test.run 'TestFlow|TestWaitingRoom'
 
 # The required test: from empty volumes, twice. DESTROYS local data.
 e2e-fresh:
@@ -80,3 +81,20 @@ e2e-fresh:
 	  docker compose up -d --build --wait && \
 	  $(MAKE) e2e || exit 1; \
 	done
+
+# War-ticket load test (spec §12). Defaults: 50,000 buyers, 1,000 seats.
+# The run fails on any oversold seat, any error, or slow p95/p99.
+WAR_VUS ?= 50000
+WAR_QUOTA ?= 1000
+WAR_OPEN_IN_SECONDS ?= 60
+war-test:
+	docker compose --profile load run --rm \
+	  -e WAR_VUS=$(WAR_VUS) -e WAR_QUOTA=$(WAR_QUOTA) -e WAR_OPEN_IN_SECONDS=$(WAR_OPEN_IN_SECONDS) \
+	  -e WAR_ALLOW_ERRORS=$(WAR_ALLOW_ERRORS) k6 run /scripts/war.js
+	./tests/load/referee.sh
+
+# The same war while services and Redis are knocked over mid-sale. Passing
+# means still zero overselling once everything is back.
+war-chaos:
+	WAR_OPEN_IN_SECONDS=$(WAR_OPEN_IN_SECONDS) ./tests/load/chaos.sh \
+	  "$(MAKE) war-test WAR_VUS=$(WAR_VUS) WAR_QUOTA=$(WAR_QUOTA) WAR_OPEN_IN_SECONDS=$(WAR_OPEN_IN_SECONDS) WAR_ALLOW_ERRORS=1"
