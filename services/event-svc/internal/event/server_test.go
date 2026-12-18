@@ -46,7 +46,7 @@ func (f *fakeOrgs) GetOrganization(context.Context, *orgv1.GetOrganizationReques
 var now = time.Date(2027, 1, 10, 9, 0, 0, 0, time.UTC)
 
 func newServer(t *testing.T) (*Server, *fakeOrgs) {
-	f := &fakeOrgs{}
+	f := &fakeOrgs{kyc: orgv1.KycStatus_KYC_STATUS_APPROVED} // verified by default; tests of the gate unset it
 	return &Server{DB: pgtest.Pool(t, migrations.FS), Orgs: f, Users: fakeUsers{}, Now: func() time.Time { return now }}, f
 }
 
@@ -109,6 +109,7 @@ func TestEventLifecycle(t *testing.T) {
 	code(t, err, codes.FailedPrecondition) // no tiers
 	_, err = s.UpsertTier(as("owner"), &eventv1.UpsertTierRequest{EventId: e.Id, Tier: tier(MaxPriceIDR+1, 10)})
 	code(t, err, codes.InvalidArgument)
+	orgs.kyc = orgv1.KycStatus_KYC_STATUS_UNSPECIFIED
 	paid, err := s.UpsertTier(as("owner"), &eventv1.UpsertTierRequest{EventId: e.Id, Tier: tier(150_000, 500)})
 	if err != nil {
 		t.Fatal(err)
