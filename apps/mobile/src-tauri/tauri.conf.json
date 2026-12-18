@@ -12,7 +12,7 @@
 	"app": {
 		"windows": [{ "title": "Golan", "width": 420, "height": 860 }],
 		"security": {
-			"csp": "default-src 'self'; img-src 'self' data: https: http:; connect-src 'self' ipc: http://ipc.localhost https: http:; style-src 'self' 'unsafe-inline'; font-src 'self'"
+			"csp": "default-src 'self'; img-src 'self' data: https: http:; connect-src 'self' ipc: http://ipc.localhost https: http:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
 		}
 	},
 	"bundle": {

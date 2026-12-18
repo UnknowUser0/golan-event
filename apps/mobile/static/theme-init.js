@@ -1,0 +1,1 @@
+try{var t=localStorage.getItem('golan-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0A0E26'}catch(e){}

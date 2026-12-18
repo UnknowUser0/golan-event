@@ -2,7 +2,10 @@
 	import { enhance } from '$app/forms';
 	import EventCard from '@golan/ui/EventCard.svelte';
 	import { formatDate, formatPrice, formatTime } from '@golan/ui/format';
-	import Logo from '@golan/ui/Logo.svelte';
+	import Icon from '@golan/ui/Icon.svelte';
+	import Words from '@golan/ui/Words.svelte';
+	import { reveal } from '@golan/ui/motion';
+	import { placeholderCover, burst3d } from '@golan/ui/images';
 	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
@@ -35,38 +38,37 @@
 		{#if data.cover}
 			<img class="cover" src={data.cover} alt="" width="1600" height="900" />
 		{:else}
-			<div class="art" aria-hidden="true"><Logo size={320} word={false} /></div>
+			<img class="cover" src={placeholderCover(ev.category, ev.id)} alt="" width="1600" height="900" />
+			<img class="art parallax" src={burst3d} alt="" width="900" height="900" />
 		{/if}
 		<div class="title">
 			<p class="chip org">{data.org.name}</p>
-			<h1>{ev.title}</h1>
+			<h1><Words text={ev.title} /></h1>
 			<p class="muted">{ev.summary}</p>
 		</div>
 	</header>
 
 	<div class="layout">
 		<div class="stack">
-			<section class="card">
+			<section class="card" use:reveal>
 				<h2>Waktu dan tempat</h2>
-				<p>
-					{formatDate(ev.startsAt, tz)}<br />
-					{formatTime(ev.startsAt, tz)} – {formatTime(ev.endsAt, tz)}
-				</p>
+				<p class="fact"><span class="fi"><Icon name="calendar" size={20} /></span><span>{formatDate(ev.startsAt, tz)}</span></p>
+				<p class="fact"><span class="fi"><Icon name="clock" size={20} /></span><span>{formatTime(ev.startsAt, tz)} – {formatTime(ev.endsAt, tz)}</span></p>
 				{#if ev.venue?.onlineUrl}
-					<p>Online. Tautan dikirim bersama tiket.</p>
+					<p class="fact"><span class="fi"><Icon name="smartphone" size={20} /></span><span>Online. Tautan dikirim bersama tiket.</span></p>
 				{:else}
-					<p><strong>{ev.venue?.name}</strong><br />{ev.venue?.address}<br />{ev.venue?.city}</p>
+					<p class="fact"><span class="fi"><Icon name="pin" size={20} /></span><span><strong>{ev.venue?.name}</strong><br />{ev.venue?.address}<br />{ev.venue?.city}</span></p>
 				{/if}
 			</section>
 			{#if ev.description}
-				<section class="card desc">
+				<section class="card desc" use:reveal>
 					<h2>Tentang acara</h2>
 					<p>{ev.description}</p>
 				</section>
 			{/if}
 		</div>
 
-		<aside class="card" aria-labelledby="tiket">
+		<aside class="card side" aria-labelledby="tiket">
 			<h2 id="tiket">Tiket</h2>
 			{#if ev.waitingRoom}
 				<p class="hint">Acara ini ramai peminat. Pembelian lewat ruang tunggu supaya semua dapat giliran yang adil.</p>
@@ -92,13 +94,13 @@
 								<select id="qty-{t.id}" name="quantity">
 									{#each Array.from({ length: maxQty(t) }, (_, i) => i + 1) as n}<option value={n}>{n} tiket</option>{/each}
 								</select>
-								<button class="btn" disabled={busy}>{data.signedIn ? 'Beli' : 'Masuk untuk beli'}</button>
+								<button class="btn" disabled={busy}>{data.signedIn ? 'Beli' : 'Masuk untuk beli'} <Icon name="arrow-right" size={18} /></button>
 							</div>
 							{#if Number(t.price?.idr ?? 0) > 0}
 								<details>
 									<summary class="hint">Punya kode promo?</summary>
 									<label class="sr-only" for="promo-{t.id}">Kode promo</label>
-									<input id="promo-{t.id}" name="promoCode" autocomplete="off" maxlength="32" />
+									<input id="promo-{t.id}" name="promoCode" autocomplete="off" maxlength="32" data-filter="code" />
 								</details>
 							{/if}
 							{#if form?.error && form.tierId === t.id}<p class="alert error" role="alert">{form.error}</p>{/if}
@@ -129,10 +131,15 @@
 
 <style>
 	.head-hero { padding: 0; min-height: 220px; display: flex; align-items: flex-end; }
-	.head-hero .art { position: absolute; right: -80px; top: -60px; pointer-events: none; }
-	.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+	.head-hero .art { position: absolute; right: -60px; top: -50px; width: 300px; pointer-events: none; z-index: 1; opacity: 0.9; }
+	.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }
+	.head-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(14 19 48 / 0.92), rgb(14 19 48 / 0.2) 70%); }
+	.title { z-index: 1; }
 	.title { position: relative; padding: var(--space-8) var(--space-6) var(--space-6); max-width: 46rem; }
 	.title h1 { color: var(--color-on-hero); font-size: clamp(1.9rem, 6vw, 3rem); }
+	.fact { display: flex; gap: var(--space-3); align-items: flex-start; }
+	.fi { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
+	.side { position: sticky; top: 84px; }
 	.org { background: var(--kuning); color: var(--tinta); border: 0; margin-bottom: var(--space-3); }
 	.go { width: 100%; margin-bottom: var(--space-4); }
 	.status { margin: var(--space-1) 0 0 var(--space-4); }

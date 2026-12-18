@@ -23,3 +23,10 @@ Use the logo as the visual language.
 - `contrast.test.js` checks the new pairs in light and dark; yellow/orange text on white is not used.
 - The logo SVG is traced from the PDF raster; replace `Logo.svelte` with the vector master when available.
 - ADR 0007 is superseded.
+
+## Addendum 2026-12-18: interaction rules
+- Icons only from `Icon.svelte`; no emoji or text glyphs.
+- Motion: word-rise headlines (CSS), scroll reveal (`reveal` action), scroll-linked parallax and header shadow, view-transition page fades and a circular light/dark reveal. All off under `prefers-reduced-motion`.
+- Native UI themed: `color-scheme`, scrollbars, custom select/checkbox/radio, autofill, `theme-color`, SVG favicon.
+- Inputs: `data-filter` (phone, digits, money, percent, name, code, slug, id, bank) plus `maxlength`, enforced by `installInputGuards`; `type=number` refuses e, +, - and decimals.
+- Imagery: Unsplash photos (credits in `packages/ui/src/img/CREDITS.md`) and a Blender-rendered logo burst.

@@ -28,6 +28,6 @@ export default defineConfig(({ mode }) => {
 		],
 		// Tauri's dev server conventions (fixed port, host for a phone on LAN).
 		clearScreen: false,
-		server: { port: 1420, strictPort: true, host: process.env.TAURI_DEV_HOST || false }
+		server: { port: 1420, strictPort: true, host: process.env.TAURI_DEV_HOST || false, fs: { allow: ['../..'] } }
 	};
 });

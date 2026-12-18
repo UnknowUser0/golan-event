@@ -22,11 +22,11 @@
 <section class="card">
 	<form method="POST" action="?/set" use:enhance={({ cancel }) => { if (!confirm('Ubah biaya platform untuk semua pesanan baru?')) cancel(); }}>
 		<div class="row fields">
-			<div class="field"><label for="percent">Persentase dari total (%)</label><input id="percent" name="percent" inputmode="decimal" required bind:value={percent} /></div>
-			<div class="field"><label for="flat">Tambahan per tiket (Rp)</label><input id="flat" name="flat" inputmode="numeric" bind:value={flat} /></div>
+			<div class="field"><label for="percent">Persentase dari total (%)</label><input id="percent" name="percent" inputmode="decimal" data-filter="percent" maxlength="5" required bind:value={percent} /></div>
+			<div class="field"><label for="flat">Tambahan per tiket (Rp)</label><input id="flat" name="flat" inputmode="numeric" data-filter="money" maxlength="9" bind:value={flat} /></div>
 		</div>
 		<p class="hint" aria-live="polite">
-			{#if preview === null}Periksa isian di atas.{:else}Contoh: tiket Rp100.000 → biaya {formatRupiah(preview)}, penyelenggara menerima {formatRupiah(100_000 - preview)}.{/if}
+			{#if preview === null}Periksa isian di atas.{:else}Contoh: tiket Rp100.000 jadi biaya {formatRupiah(preview)}, penyelenggara menerima {formatRupiah(100_000 - preview)}.{/if}
 		</p>
 		<button class="btn">Simpan</button>
 	</form>

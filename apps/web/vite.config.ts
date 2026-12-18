@@ -3,6 +3,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// The shared UI package (images included) lives outside the app folder.
+	server: { fs: { allow: ['../..'] } },
 	plugins: [
 		sveltekit({
 			adapter: adapter(),

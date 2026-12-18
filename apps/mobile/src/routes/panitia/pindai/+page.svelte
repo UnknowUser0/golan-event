@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '@golan/ui/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { cancel, checkPermissions, Format, openAppSettings, requestPermissions, scan } from '@tauri-apps/plugin-barcode-scanner';
@@ -123,9 +124,9 @@
 
 <div class="gate">
 	<header class="bar">
-		<a href="/panitia" class="close" aria-label="Selesai memindai">✕</a>
+		<a href="/panitia" class="close" aria-label="Selesai memindai"><Icon name="x" size={24} /></a>
 		<div class="title"><strong>{title}</strong><span>{admitted} masuk dari HP ini</span></div>
-		<span class="net" class:off={isOffline} role="status">{isOffline ? 'Offline' : 'Online'}{queued ? ` · ${queued} antre` : ''}</span>
+		<span class="net" class:off={isOffline} role="status"><Icon name={isOffline ? 'wifi-off' : 'check'} size={14} /> {isOffline ? 'Offline' : 'Online'}{queued ? ` · ${queued} antre` : ''}</span>
 	</header>
 
 	{#if camera === 'denied'}
@@ -146,7 +147,7 @@
 	{#if shown}
 		<!-- Full-screen colour: readable at arm's length in a noisy queue. -->
 		<button class="verdict" class:ok={shown.ok} onclick={() => (shown = null)} aria-live="assertive">
-			<span class="icon" aria-hidden="true">{shown.ok ? '✓' : '✕'}</span>
+			<span class="icon" aria-hidden="true"><Icon name={shown.ok ? 'check' : 'x'} size={96} /></span>
 			<strong>{shown.head}</strong>
 			{#if shown.line}<span>{shown.line}</span>{/if}
 		</button>

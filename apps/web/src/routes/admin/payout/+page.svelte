@@ -28,7 +28,7 @@
 			</select>
 		</div>
 		<div><label for="hold-{orgId}">Masa tahan (hari)</label><input id="hold-{orgId}" name="holdDays" type="number" min="0" max="365" required value={p?.holdDaysAfterEvent ?? 7} /></div>
-		<div><label for="min-{orgId}">Minimal penarikan (Rp)</label><input id="min-{orgId}" name="minWithdrawal" inputmode="numeric" required value={p?.minWithdrawalAmount?.idr ?? '50000'} /></div>
+		<div><label for="min-{orgId}">Minimal penarikan (Rp)</label><input id="min-{orgId}" name="minWithdrawal" inputmode="numeric" data-filter="money" maxlength="10" required value={p?.minWithdrawalAmount?.idr ?? '50000'} /></div>
 		<div class="check"><label><input type="checkbox" name="shift" checked={p?.shiftToNextBusinessDay ?? true} /> Geser ke hari kerja berikutnya</label></div>
 		<button class="btn">Simpan</button>
 	</form>
@@ -59,12 +59,12 @@
 	<details>
 		<summary>Tambah aturan khusus</summary>
 		<form method="POST" action="?/setPolicy" use:enhance class="policy">
-			<div class="wide"><label for="new-org">ID organisasi</label><input id="new-org" name="organizationId" required /></div>
+			<div class="wide"><label for="new-org">ID organisasi</label><input id="new-org" name="organizationId" required data-filter="id" maxlength="64" /></div>
 			<div><label for="new-day">Tanggal cair</label><input id="new-day" name="day" type="number" min="1" max="28" required value="5" /></div>
 			<div><label for="new-cut">Batas pengajuan</label><input id="new-cut" name="cutoff" type="time" required value="10:00" /></div>
 			<input type="hidden" name="timezone" value="Asia/Jakarta" />
 			<div><label for="new-hold">Masa tahan (hari)</label><input id="new-hold" name="holdDays" type="number" min="0" max="365" required value="7" /></div>
-			<div><label for="new-min">Minimal penarikan (Rp)</label><input id="new-min" name="minWithdrawal" inputmode="numeric" required value="50000" /></div>
+			<div><label for="new-min">Minimal penarikan (Rp)</label><input id="new-min" name="minWithdrawal" inputmode="numeric" data-filter="money" maxlength="10" required value="50000" /></div>
 			<div class="check"><label><input type="checkbox" name="shift" checked /> Geser ke hari kerja berikutnya</label></div>
 			<button class="btn">Tambah</button>
 		</form>
@@ -108,7 +108,7 @@
 									<form method="POST" action="?/approve" use:enhance={({ cancel }) => { if (!confirm(`Setujui transfer ${formatRupiah(b.amount?.idr)}? Uang akan dikirim.`)) cancel(); }} class="row">
 										<input type="hidden" name="id" value={b.id} />
 										<label class="sr-only" for="otp-{b.id}">OTP</label>
-										<input id="otp-{b.id}" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="OTP (jika diminta)" />
+										<input id="otp-{b.id}" name="otp" inputmode="numeric" data-filter="digits" maxlength="8" autocomplete="one-time-code" placeholder="OTP (jika diminta)" />
 										<button class="btn">Setujui</button>
 									</form>
 								{/if}
@@ -116,7 +116,7 @@
 								<form method="POST" action="?/resolve" use:enhance class="row">
 									<input type="hidden" name="id" value={b.id} />
 									<label class="sr-only" for="ref-{b.id}">Nomor referensi</label>
-									<input id="ref-{b.id}" name="referenceNo" placeholder="Ref dari portal Midtrans (kosongkan jika tidak ada)" />
+									<input id="ref-{b.id}" name="referenceNo" data-filter="id" maxlength="64" placeholder="Ref dari portal Midtrans (kosongkan jika tidak ada)" />
 									<button class="btn soft">Selesaikan</button>
 								</form>
 							{/if}

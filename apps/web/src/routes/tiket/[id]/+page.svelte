@@ -34,7 +34,7 @@
 			<form method="POST" action="?/transfer" class="stack">
 				<div class="field">
 					<label for="email">Email Google temanmu</label>
-					<input id="email" name="email" type="email" required autocomplete="email" value={form?.email ?? ''} />
+					<input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value={form?.email ?? ''} />
 					<p class="hint">Tiket pindah tangan setelah dia menerimanya. Kode lamamu langsung tidak berlaku.</p>
 				</div>
 				<button class="btn">Kirim tiket</button>

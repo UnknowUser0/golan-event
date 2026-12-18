@@ -31,6 +31,8 @@ p { margin: 0 0 var(--space-3); }
 	box-shadow: var(--shadow-card);
 	padding: var(--space-4);
 }
+.grid > div { display: flex; }
+.grid > div > a.card { flex: 1; }
 .stack > * + * { margin-top: var(--space-4); }
 .grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
@@ -59,6 +61,7 @@ input, textarea, select {
 	background: var(--color-surface); color: var(--color-text); font: inherit;
 }
 textarea { min-height: 120px; }
+input::placeholder, textarea::placeholder { color: var(--color-text-muted); opacity: 0.75; }
 .field { margin-bottom: var(--space-4); }
 .hint { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1); }
 
@@ -78,6 +81,8 @@ textarea { min-height: 120px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--color-border); }
 
+.back { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); text-decoration: none; color: var(--color-text-muted); }
+.back:hover { color: var(--color-text); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* "Ledakan": the logo's round bars as UI. Text on pink, orange and yellow is
@@ -115,3 +120,88 @@ th, td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var
 }
 @keyframes golan-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .live::before { animation: none; } }
+
+/* ---- Native browser UI follows the theme ---- */
+:root { color-scheme: light; accent-color: var(--biru); caret-color: var(--merah-muda); scrollbar-width: thin; scrollbar-color: #c3c8e0 transparent; }
+:root[data-theme="dark"] { color-scheme: dark; accent-color: var(--kuning); scrollbar-color: #3a4390 transparent; }
+::selection { background: var(--merah-muda); color: var(--tinta); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c3c8e0; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a4390; background-clip: content-box; }
+select {
+	appearance: none; padding-right: 44px; cursor: pointer;
+	background-repeat: no-repeat; background-position: right 16px center; background-size: 16px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E1330' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] select {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F5FB' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+input[type="checkbox"], input[type="radio"] {
+	appearance: none; flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; margin: 0;
+	border: 2px solid var(--color-text-muted); background: var(--color-surface); cursor: pointer;
+	display: inline-grid; place-content: center; vertical-align: middle;
+	transition: background var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast) var(--ease-out);
+}
+input[type="checkbox"] { border-radius: 8px; }
+input[type="radio"] { border-radius: 50%; }
+input[type="checkbox"]:checked, input[type="radio"]:checked { background: var(--color-primary); border-color: var(--color-primary); }
+input[type="checkbox"]:checked::after {
+	content: ""; width: 11px; height: 6px; border: solid var(--color-on-primary); border-width: 0 0 3px 3px;
+	transform: translate(0, -1px) rotate(-45deg); animation: golan-pop 0.2s var(--ease-out);
+}
+input[type="radio"]:checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-on-primary); animation: golan-pop 0.2s var(--ease-out); }
+input[type="checkbox"]:active, input[type="radio"]:active { transform: scale(0.88); }
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator, input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.7; border-radius: 6px; }
+:root[data-theme="dark"] input::-webkit-calendar-picker-indicator { filter: invert(1); }
+input[type="file"]::file-selector-button {
+	margin-right: var(--space-3); border: 0; border-radius: var(--radius-pill); padding: 8px var(--space-4);
+	background: var(--color-primary-soft); color: var(--color-on-primary-soft); font: inherit; font-weight: var(--weight-bold); cursor: pointer;
+}
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--color-surface) inset; -webkit-text-fill-color: var(--color-text); caret-color: var(--color-text); }
+input:focus, textarea:focus, select:focus { border-color: var(--color-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent); outline: none; }
+input, textarea, select { transition: border-color var(--duration-fast), box-shadow var(--duration-base) var(--ease-out); }
+progress { appearance: none; height: 10px; border: 0; border-radius: 999px; overflow: hidden; background: var(--color-unlit); }
+progress::-webkit-progress-bar { background: var(--color-unlit); }
+progress::-webkit-progress-value { background: var(--merah-muda); border-radius: 999px; }
+details > summary { cursor: pointer; }
+a { text-underline-offset: 3px; }
+
+/* ---- Motion: calm, short, never blocks content ---- */
+@keyframes golan-pop { from { transform: translate(0, -1px) rotate(-45deg) scale(0.3); opacity: 0; } to { opacity: 1; } }
+@keyframes golan-rise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes golan-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes golan-spin { to { transform: rotate(360deg); } }
+.words .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.words .w > span { display: inline-block; transform: translateY(105%); animation: golan-rise 0.8s var(--ease-out) forwards; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.enter { animation: golan-fade-up 0.7s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+[data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease-out) var(--d, 0ms), transform 0.7s var(--ease-out) var(--d, 0ms); }
+[data-reveal].in { opacity: 1; transform: none; }
+.btn, .pill, .chip { transition: transform var(--duration-base) var(--ease-out), filter var(--duration-fast), box-shadow var(--duration-base) var(--ease-out), background var(--duration-fast); }
+.btn:active, .pill:active { transform: scale(0.97); }
+a.pill:hover, button.pill:hover { transform: translateY(-2px); }
+.btn .ico { transition: transform var(--duration-base) var(--ease-out); }
+.btn:hover .ico { transform: translateX(3px); }
+.card { transition: box-shadow var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out); }
+.spin { animation: golan-spin 0.9s linear infinite; }
+.slow-spin { animation: golan-spin 90s linear infinite; }
+@supports (animation-timeline: scroll()) {
+	.parallax { animation: golan-par linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+	@keyframes golan-par { to { transform: translateY(80px) rotate(22deg); } }
+	.scroll-shadow { animation: golan-head linear both; animation-timeline: scroll(root); animation-range: 0 100px; }
+	@keyframes golan-head { from { box-shadow: 0 0 0 transparent; } to { box-shadow: 0 10px 30px rgb(14 19 48 / 0.1); } }
+}
+/* Theme switch: the new theme grows from the toggle; page changes just cross-fade. */
+@keyframes golan-vt-out { to { opacity: 0; } }
+@keyframes golan-vt-in { from { opacity: 0; } }
+::view-transition-old(root) { animation: golan-vt-out 0.18s ease both; }
+::view-transition-new(root) { animation: golan-vt-in 0.28s ease both; }
+:root.theming::view-transition-old(root), :root.theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root.theming::view-transition-new(root) { z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+	.words .w > span { transform: none; }
+	[data-reveal] { opacity: 1; transform: none; }
+}

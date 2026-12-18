@@ -150,7 +150,7 @@
 			<div class="field">
 				<label for="payload">Isi QR</label>
 				<!-- Hardware scanners type the QR and press Enter, so this field submits on its own. -->
-				<input id="payload" name="payload" bind:this={payloadInput} autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Arahkan pemindai ke sini" />
+				<input id="payload" name="payload" bind:this={payloadInput} maxlength="512" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Arahkan pemindai ke sini" />
 			</div>
 			<button class="btn" disabled={busy}>{busy ? 'Memeriksa…' : 'Periksa'}</button>
 		</form>

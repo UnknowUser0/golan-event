@@ -77,7 +77,7 @@
 			<p class="muted">Belum ada kode promo.</p>
 		{/each}
 		<form method="POST" action="?/promo" use:enhance class="cols">
-			<div class="field"><label for="pcode">Kode</label><input id="pcode" name="code" required pattern="[A-Za-z0-9_\-]{'{3,32}'}" placeholder="HEMAT10" /></div>
+			<div class="field"><label for="pcode">Kode</label><input id="pcode" name="code" required data-filter="code" maxlength="32" pattern="[A-Za-z0-9_\-]{'{3,32}'}" placeholder="HEMAT10" /></div>
 			<div class="field">
 				<label for="pkind">Jenis</label>
 				<select id="pkind" name="kind"><option value="percent">Persen (%)</option><option value="amount">Potongan (Rp)</option></select>

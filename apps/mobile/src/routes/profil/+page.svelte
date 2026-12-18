@@ -5,6 +5,7 @@
 	import * as gate from '#lib/gate.ts';
 	import { unregister } from '#lib/push.ts';
 	import * as tickets from '#lib/tickets.ts';
+	import ThemeToggle from '@golan/ui/ThemeToggle.svelte';
 	let { data } = $props();
 
 	let busy = $state(false);
@@ -44,7 +45,7 @@
 	}
 </script>
 
-<h1>Profil</h1>
+<div class="row head"><h1>Profil</h1><ThemeToggle /></div>
 {#if error || data.error}<p class="alert error" role="alert">{error || data.error}</p>{/if}
 
 {#if signedIn}
@@ -70,6 +71,7 @@
 {/if}
 
 <style>
+	.head { justify-content: space-between; }
 	.avatar { width: 48px; height: 48px; border-radius: 50%; }
 	.link { color: inherit; text-decoration: none; min-height: var(--tap-min); }
 	.grow { flex: 1; }

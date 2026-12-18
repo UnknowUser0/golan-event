@@ -82,9 +82,9 @@
 		{/if}
 		{#if owner && data.org.kycStatus === 'KYC_STATUS_APPROVED'}
 			<form method="POST" action="?/payout" use:enhance class="cols">
-				<div class="field"><label for="bankCode">Kode bank</label><input id="bankCode" name="bankCode" required placeholder="bca" /></div>
-				<div class="field"><label for="accountNumber">Nomor rekening</label><input id="accountNumber" name="accountNumber" required inputmode="numeric" autocomplete="off" /></div>
-				<div class="field"><label for="accountHolder">Nama pemilik</label><input id="accountHolder" name="accountHolder" required /></div>
+				<div class="field"><label for="bankCode">Kode bank</label><input id="bankCode" name="bankCode" required data-filter="bank" maxlength="16" placeholder="bca" /></div>
+				<div class="field"><label for="accountNumber">Nomor rekening</label><input id="accountNumber" name="accountNumber" required inputmode="numeric" data-filter="digits" maxlength="20" autocomplete="off" /></div>
+				<div class="field"><label for="accountHolder">Nama pemilik</label><input id="accountHolder" name="accountHolder" required data-filter="name" maxlength="80" /></div>
 				<button class="btn">Simpan rekening</button>
 			</form>
 		{/if}
@@ -114,7 +114,7 @@
 	</table>
 	{#if owner}
 		<form method="POST" action="?/addMember" use:enhance class="cols">
-			<div class="field"><label for="email">Email (sudah pernah masuk)</label><input id="email" name="email" type="email" required /></div>
+			<div class="field"><label for="email">Email (sudah pernah masuk)</label><input id="email" name="email" type="email" required maxlength="254" /></div>
 			<div class="field">
 				<label for="role">Peran</label>
 				<select id="role" name="role">

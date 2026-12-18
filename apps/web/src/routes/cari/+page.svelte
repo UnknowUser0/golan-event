@@ -1,5 +1,6 @@
 <script lang="ts">
 	import EventCard from '@golan/ui/EventCard.svelte';
+	import Icon from '@golan/ui/Icon.svelte';
 	let { data } = $props();
 	const f = $derived(data.f);
 
@@ -32,8 +33,8 @@
 
 {#if data.res.categories?.length || data.res.cities?.length || f.kategori || f.kota}
 	<div class="facets">
-		{#if f.kategori}<a class="chip on" href={link({ kategori: '' })} aria-label="Hapus filter kategori">{f.kategori} ✕</a>{/if}
-		{#if f.kota}<a class="chip on" href={link({ kota: '' })} aria-label="Hapus filter kota">{f.kota} ✕</a>{/if}
+		{#if f.kategori}<a class="chip on" href={link({ kategori: '' })} aria-label="Hapus filter kategori">{f.kategori} <Icon name="x" size={14} /></a>{/if}
+		{#if f.kota}<a class="chip on" href={link({ kota: '' })} aria-label="Hapus filter kota">{f.kota} <Icon name="x" size={14} /></a>{/if}
 		{#if !f.kategori}
 			{#each data.res.categories ?? [] as c (c.value)}
 				<a class="chip" href={link({ kategori: c.value })}>{c.value} <span class="muted">{c.count}</span></a>

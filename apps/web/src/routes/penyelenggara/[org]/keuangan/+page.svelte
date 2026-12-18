@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Icon from '@golan/ui/Icon.svelte';
 	import { withdrawalLabel } from '#lib/admin.ts';
 	import { formatDate, formatRupiah, formatShort, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
@@ -11,7 +12,7 @@
 
 <svelte:head><title>Keuangan — {data.org.name}</title></svelte:head>
 
-<p><a href="/penyelenggara/{data.org.id}">← {data.org.name}</a></p>
+<p><a class="back" href="/penyelenggara/{data.org.id}"><Icon name="arrow-left" size={16} /> {data.org.name}</a></p>
 <h1>Keuangan &amp; penarikan</h1>
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
@@ -37,7 +38,7 @@
 		<form method="POST" action="?/withdraw" use:enhance={({ cancel }) => { if (!confirm('Ajukan penarikan ini ke rekening pencairan Anda?')) cancel(); }} class="row">
 			<div class="grow">
 				<label for="amount">Jumlah (Rp)</label>
-				<input id="amount" name="amount" inputmode="numeric" required value={String(withdrawable)} aria-describedby="amount-hint" />
+				<input id="amount" name="amount" inputmode="numeric" data-filter="money" maxlength="12" required value={String(withdrawable)} aria-describedby="amount-hint" />
 				<p class="hint" id="amount-hint">Minimal {formatRupiah(min)}, paling banyak {formatRupiah(withdrawable)}. Bisa dibatalkan sebelum diproses.</p>
 			</div>
 			<button class="btn">Ajukan</button>

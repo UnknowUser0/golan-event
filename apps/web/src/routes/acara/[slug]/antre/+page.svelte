@@ -4,6 +4,7 @@
 	import { Centrifuge } from 'centrifuge';
 	import { countdown, formatDate, formatPrice, formatTime } from '@golan/ui/format';
 	import Burst from '@golan/ui/Burst.svelte';
+	import Icon from '@golan/ui/Icon.svelte';
 	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
@@ -87,7 +88,7 @@
 
 <article class="stack narrow">
 	<header>
-		<p class="muted"><a href="/acara/{ev.slug || ev.id}">← {ev.title}</a></p>
+		<p class="muted"><a class="back" href="/acara/{ev.slug || ev.id}"><Icon name="arrow-left" size={16} /> {ev.title}</a></p>
 		<h1>Ruang tunggu</h1>
 	</header>
 

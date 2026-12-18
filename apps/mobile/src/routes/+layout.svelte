@@ -6,13 +6,15 @@
 	import { listen, logto } from '#lib/auth.ts';
 	import { register } from '#lib/push.ts';
 	import { startSentry } from '@golan/ui/sentry';
+	import { installInputGuards } from '@golan/ui/inputs';
+	import Icon from '@golan/ui/Icon.svelte';
 	let { children } = $props();
 
 	const tabs = [
-		{ href: '/', label: 'Jelajah', icon: 'M12 3 3 10v11h6v-6h6v6h6V10z' },
-		{ href: '/cari', label: 'Cari', icon: 'M10 4a6 6 0 1 0 3.9 10.6L19 20l1-1-5.4-5.1A6 6 0 0 0 10 4z' },
-		{ href: '/tiket', label: 'Tiket', icon: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z' },
-		{ href: '/profil', label: 'Profil', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c0-4 4-6 8-6s8 2 8 6z' }
+		{ href: '/', label: 'Jelajah', icon: 'home' },
+		{ href: '/cari', label: 'Cari', icon: 'search' },
+		{ href: '/tiket', label: 'Tiket', icon: 'ticket' },
+		{ href: '/profil', label: 'Profil', icon: 'user' }
 	];
 	const current = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 	// The gate's scanner is full screen: no tabs to tap by accident.
@@ -21,6 +23,7 @@
 	onMount(() => {
 		const dsn = import.meta.env.VITE_SENTRY_DSN;
 		startSentry(dsn ? { dsn, environment: import.meta.env.MODE } : null);
+		installInputGuards();
 		listen(() => {
 			register();
 			goto('/profil', { invalidateAll: true });
@@ -37,7 +40,7 @@
 		<nav class="tabs" aria-label="Utama">
 			{#each tabs as t (t.href)}
 				<a href={t.href} aria-current={current(t.href) ? 'page' : undefined}>
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
+					<span class="ti"><Icon name={t.icon} size={22} /></span>
 					<span>{t.label}</span>
 				</a>
 			{/each}
@@ -60,7 +63,7 @@
 		min-height: 64px; color: var(--color-text-muted); transition: color var(--duration-fast); text-decoration: none; font-size: var(--text-xs); font-weight: var(--weight-medium);
 	}
 	.tabs a[aria-current='page'] { color: var(--color-text); font-weight: var(--weight-extrabold); }
-	.tabs a[aria-current='page'] svg { background: var(--kuning); color: var(--tinta); padding: 4px 14px; width: 56px; height: 32px; border-radius: var(--radius-pill); box-sizing: border-box; }
-	.tabs a[aria-current='page'] svg { fill: var(--tinta); }
-	.tabs svg { width: 24px; height: 24px; fill: currentColor; }
+	.tabs a[aria-current='page'] .ti { background: var(--kuning); color: var(--tinta); }
+	.ti { width: 56px; height: 32px; border-radius: 999px; display: grid; place-items: center; transition: background var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out); }
+	.tabs a:active .ti { transform: scale(0.9); }
 </style>

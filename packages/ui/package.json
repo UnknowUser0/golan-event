@@ -26,10 +26,26 @@
       "svelte": "./src/Burst.svelte",
       "default": "./src/Burst.svelte"
     },
+    "./Icon.svelte": {
+      "svelte": "./src/Icon.svelte",
+      "default": "./src/Icon.svelte"
+    },
+    "./ThemeToggle.svelte": {
+      "svelte": "./src/ThemeToggle.svelte",
+      "default": "./src/ThemeToggle.svelte"
+    },
+    "./Words.svelte": {
+      "svelte": "./src/Words.svelte",
+      "default": "./src/Words.svelte"
+    },
+    "./motion": "./src/motion.ts",
+    "./theme": "./src/theme.ts",
+    "./images": "./src/images.ts",
+    "./inputs": "./src/inputs.ts",
     "./sentry": "./src/sentry.ts"
   },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --experimental-strip-types --test test/*.test.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
