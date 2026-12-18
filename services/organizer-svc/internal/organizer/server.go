@@ -94,12 +94,12 @@ func (s *Server) requireSuperAdmin(ctx context.Context) (auth.Claims, error) {
 	if err != nil {
 		return c, err
 	}
-	r, err := s.Users.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub})
+	r, err := s.Users.HasPermission(ctx, &userv1.HasPermissionRequest{UserId: c.Sub, Permission: "org.verify"})
 	if err != nil {
 		return c, err
 	}
-	if !r.SuperAdmin {
-		return c, status.Error(codes.PermissionDenied, "super admin only")
+	if !r.Allowed {
+		return c, status.Error(codes.PermissionDenied, "you do not have permission: org.verify")
 	}
 	return c, nil
 }

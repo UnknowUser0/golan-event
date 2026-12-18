@@ -27,6 +27,10 @@ type fakeUsers struct {
 func (f fakeUsers) IsSuperAdmin(_ context.Context, r *userv1.IsSuperAdminRequest, _ ...grpc.CallOption) (*userv1.IsSuperAdminResponse, error) {
 	return &userv1.IsSuperAdminResponse{SuperAdmin: f.admins[r.UserId]}, nil
 }
+func (f fakeUsers) HasPermission(_ context.Context, r *userv1.HasPermissionRequest, _ ...grpc.CallOption) (*userv1.HasPermissionResponse, error) {
+	return &userv1.HasPermissionResponse{Allowed: f.admins[r.UserId]}, nil
+}
+
 
 func (f fakeUsers) FindUserByEmail(_ context.Context, r *userv1.FindUserByEmailRequest, _ ...grpc.CallOption) (*userv1.FindUserByEmailResponse, error) {
 	id, _, _ := strings.Cut(r.Email, "@")

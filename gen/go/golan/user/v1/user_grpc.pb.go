@@ -23,6 +23,11 @@ const (
 	UserService_GetUser_FullMethodName         = "/golan.user.v1.UserService/GetUser"
 	UserService_FindUserByEmail_FullMethodName = "/golan.user.v1.UserService/FindUserByEmail"
 	UserService_IsSuperAdmin_FullMethodName    = "/golan.user.v1.UserService/IsSuperAdmin"
+	UserService_HasPermission_FullMethodName   = "/golan.user.v1.UserService/HasPermission"
+	UserService_ListRoles_FullMethodName       = "/golan.user.v1.UserService/ListRoles"
+	UserService_SaveRole_FullMethodName        = "/golan.user.v1.UserService/SaveRole"
+	UserService_DeleteRole_FullMethodName      = "/golan.user.v1.UserService/DeleteRole"
+	UserService_SetUserRoles_FullMethodName    = "/golan.user.v1.UserService/SetUserRoles"
 	UserService_ListUsers_FullMethodName       = "/golan.user.v1.UserService/ListUsers"
 	UserService_ListAuditLog_FullMethodName    = "/golan.user.v1.UserService/ListAuditLog"
 )
@@ -41,7 +46,19 @@ type UserServiceClient interface {
 	// Internal: look a user up by email (organizer invites by email).
 	FindUserByEmail(ctx context.Context, in *FindUserByEmailRequest, opts ...grpc.CallOption) (*FindUserByEmailResponse, error)
 	// Internal: other services ask before allowing super-admin actions.
+	// Deprecated: ask HasPermission for the specific action instead.
 	IsSuperAdmin(ctx context.Context, in *IsSuperAdminRequest, opts ...grpc.CallOption) (*IsSuperAdminResponse, error)
+	// Internal: may this user do this platform action? Super admin may do all.
+	HasPermission(ctx context.Context, in *HasPermissionRequest, opts ...grpc.CallOption) (*HasPermissionResponse, error)
+	// Needs roles.manage: every role, its permissions and member count, plus the
+	// permission catalog (what a role can be given).
+	ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesResponse, error)
+	// Needs roles.manage: create a role or replace its name and permissions.
+	SaveRole(ctx context.Context, in *SaveRoleRequest, opts ...grpc.CallOption) (*SaveRoleResponse, error)
+	// Needs roles.manage: delete a custom role that nobody holds.
+	DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...grpc.CallOption) (*DeleteRoleResponse, error)
+	// Needs roles.manage: replace the roles a user holds.
+	SetUserRoles(ctx context.Context, in *SetUserRolesRequest, opts ...grpc.CallOption) (*SetUserRolesResponse, error)
 	// Super admin only.
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error)
 	// Super admin only: the platform audit trail (every service's admin and
@@ -97,6 +114,56 @@ func (c *userServiceClient) IsSuperAdmin(ctx context.Context, in *IsSuperAdminRe
 	return out, nil
 }
 
+func (c *userServiceClient) HasPermission(ctx context.Context, in *HasPermissionRequest, opts ...grpc.CallOption) (*HasPermissionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HasPermissionResponse)
+	err := c.cc.Invoke(ctx, UserService_HasPermission_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListRolesResponse)
+	err := c.cc.Invoke(ctx, UserService_ListRoles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) SaveRole(ctx context.Context, in *SaveRoleRequest, opts ...grpc.CallOption) (*SaveRoleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveRoleResponse)
+	err := c.cc.Invoke(ctx, UserService_SaveRole_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...grpc.CallOption) (*DeleteRoleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteRoleResponse)
+	err := c.cc.Invoke(ctx, UserService_DeleteRole_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) SetUserRoles(ctx context.Context, in *SetUserRolesRequest, opts ...grpc.CallOption) (*SetUserRolesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetUserRolesResponse)
+	err := c.cc.Invoke(ctx, UserService_SetUserRoles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userServiceClient) ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListUsersResponse)
@@ -131,7 +198,19 @@ type UserServiceServer interface {
 	// Internal: look a user up by email (organizer invites by email).
 	FindUserByEmail(context.Context, *FindUserByEmailRequest) (*FindUserByEmailResponse, error)
 	// Internal: other services ask before allowing super-admin actions.
+	// Deprecated: ask HasPermission for the specific action instead.
 	IsSuperAdmin(context.Context, *IsSuperAdminRequest) (*IsSuperAdminResponse, error)
+	// Internal: may this user do this platform action? Super admin may do all.
+	HasPermission(context.Context, *HasPermissionRequest) (*HasPermissionResponse, error)
+	// Needs roles.manage: every role, its permissions and member count, plus the
+	// permission catalog (what a role can be given).
+	ListRoles(context.Context, *ListRolesRequest) (*ListRolesResponse, error)
+	// Needs roles.manage: create a role or replace its name and permissions.
+	SaveRole(context.Context, *SaveRoleRequest) (*SaveRoleResponse, error)
+	// Needs roles.manage: delete a custom role that nobody holds.
+	DeleteRole(context.Context, *DeleteRoleRequest) (*DeleteRoleResponse, error)
+	// Needs roles.manage: replace the roles a user holds.
+	SetUserRoles(context.Context, *SetUserRolesRequest) (*SetUserRolesResponse, error)
 	// Super admin only.
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)
 	// Super admin only: the platform audit trail (every service's admin and
@@ -158,6 +237,21 @@ func (UnimplementedUserServiceServer) FindUserByEmail(context.Context, *FindUser
 }
 func (UnimplementedUserServiceServer) IsSuperAdmin(context.Context, *IsSuperAdminRequest) (*IsSuperAdminResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method IsSuperAdmin not implemented")
+}
+func (UnimplementedUserServiceServer) HasPermission(context.Context, *HasPermissionRequest) (*HasPermissionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HasPermission not implemented")
+}
+func (UnimplementedUserServiceServer) ListRoles(context.Context, *ListRolesRequest) (*ListRolesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRoles not implemented")
+}
+func (UnimplementedUserServiceServer) SaveRole(context.Context, *SaveRoleRequest) (*SaveRoleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveRole not implemented")
+}
+func (UnimplementedUserServiceServer) DeleteRole(context.Context, *DeleteRoleRequest) (*DeleteRoleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteRole not implemented")
+}
+func (UnimplementedUserServiceServer) SetUserRoles(context.Context, *SetUserRolesRequest) (*SetUserRolesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUserRoles not implemented")
 }
 func (UnimplementedUserServiceServer) ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListUsers not implemented")
@@ -258,6 +352,96 @@ func _UserService_IsSuperAdmin_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_HasPermission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HasPermissionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).HasPermission(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_HasPermission_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).HasPermission(ctx, req.(*HasPermissionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ListRoles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListRolesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ListRoles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ListRoles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ListRoles(ctx, req.(*ListRolesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_SaveRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveRoleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).SaveRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_SaveRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).SaveRole(ctx, req.(*SaveRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_DeleteRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteRoleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).DeleteRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_DeleteRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).DeleteRole(ctx, req.(*DeleteRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_SetUserRoles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUserRolesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).SetUserRoles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_SetUserRoles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).SetUserRoles(ctx, req.(*SetUserRolesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _UserService_ListUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListUsersRequest)
 	if err := dec(in); err != nil {
@@ -316,6 +500,26 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "IsSuperAdmin",
 			Handler:    _UserService_IsSuperAdmin_Handler,
+		},
+		{
+			MethodName: "HasPermission",
+			Handler:    _UserService_HasPermission_Handler,
+		},
+		{
+			MethodName: "ListRoles",
+			Handler:    _UserService_ListRoles_Handler,
+		},
+		{
+			MethodName: "SaveRole",
+			Handler:    _UserService_SaveRole_Handler,
+		},
+		{
+			MethodName: "DeleteRole",
+			Handler:    _UserService_DeleteRole_Handler,
+		},
+		{
+			MethodName: "SetUserRoles",
+			Handler:    _UserService_SetUserRoles_Handler,
 		},
 		{
 			MethodName: "ListUsers",

@@ -14,7 +14,6 @@ import (
 
 	auditv1 "github.com/UnknowUser0/golan-event/gen/go/golan/audit/v1"
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
-	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
 )
 
@@ -42,20 +41,15 @@ func (s *Server) HandleAudit(ctx context.Context, r *kgo.Record) error {
 }
 
 func (s *Server) ListAuditLog(ctx context.Context, r *userv1.ListAuditLogRequest) (*userv1.ListAuditLogResponse, error) {
-	c, err := auth.Require(ctx)
-	if err != nil {
+	if _, err := s.require(ctx, PermAuditRead); err != nil {
 		return nil, err
-	}
-	if ok, err := s.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub}); err != nil {
-		return nil, err
-	} else if !ok.SuperAdmin {
-		return nil, status.Error(codes.PermissionDenied, "super admin only")
 	}
 	size := r.GetPageSize()
 	if size <= 0 || size > 100 {
 		size = 50
 	}
 	var before int64 // newest first; the token is the last seq seen
+	var err error
 	if t := r.GetPageToken(); t != "" {
 		if before, err = strconv.ParseInt(t, 10, 64); err != nil {
 			return nil, status.Error(codes.InvalidArgument, "bad page_token")

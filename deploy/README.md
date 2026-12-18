@@ -18,6 +18,16 @@ Centrifugo, backup scripts, alert rules, Postgres init) live in
 
 ---
 
+## First super admin
+
+1. In Dokploy, Backend, Environment, set `BOOTSTRAP_SUPERADMIN_EMAIL=<your Google email>` and redeploy.
+2. Open the site and sign in with that Google account. The email must be verified by Google.
+3. The first `GetMe` call after sign-in grants `super_admin` (audited as `bootstrap`). A **Workspace** switcher with **Admin** now shows in the left menu.
+
+This only works while nobody is a super admin; afterwards the variable is ignored with a warning in the user-svc log.
+Add more with `docker compose exec user-svc /app grant-superadmin --email <addr>` (Dokploy: the Backend's user-svc terminal).
+You can empty the variable once the first one exists.
+
 ## Dokploy
 
 ### The idea

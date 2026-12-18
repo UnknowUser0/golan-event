@@ -76,6 +76,8 @@ export type User = {
 	name: string;
 	picture: string;
 	roles: string[];
+	/** What the roles allow on the platform, e.g. "payout.manage". */
+	permissions?: string[];
 };
 
 export type OrderStatus =

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@golan/ui/Check.svelte';
 	import EventCard from '@golan/ui/EventCard.svelte';
 	import type { EventHit, SearchResponse } from '@golan/ui/types';
 	import { api, friendly } from '#lib/api.ts';
@@ -37,7 +38,7 @@
 		<label for="q">Nama acara, artis, atau kota</label>
 		<input id="q" type="search" bind:value={q} enterkeyhint="search" autocomplete="off" />
 	</div>
-	<label class="row check"><input type="checkbox" bind:checked={gratis} /> Hanya yang gratis</label>
+	<Check bind:checked={gratis}>Hanya yang gratis</Check>
 	<button class="btn" disabled={loading}>{loading ? 'Mencari…' : 'Cari'}</button>
 </form>
 
@@ -53,7 +54,5 @@
 </div>
 
 <style>
-	.check { font-weight: var(--weight-medium); font-size: var(--text-base); }
-	.check input { width: 22px; min-height: 22px; }
 	.results { margin-top: var(--space-4); }
 </style>

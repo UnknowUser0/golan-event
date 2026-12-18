@@ -79,12 +79,12 @@ func (s *Server) superAdmin(ctx context.Context) (auth.Claims, error) {
 	if err != nil {
 		return c, err
 	}
-	r, err := s.Users.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub})
+	r, err := s.Users.HasPermission(ctx, &userv1.HasPermissionRequest{UserId: c.Sub, Permission: "payout.manage"})
 	if err != nil {
 		return c, err
 	}
-	if !r.SuperAdmin {
-		return c, status.Error(codes.PermissionDenied, "super admin only")
+	if !r.Allowed {
+		return c, status.Error(codes.PermissionDenied, "you do not have permission: payout.manage")
 	}
 	return c, nil
 }

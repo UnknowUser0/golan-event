@@ -54,6 +54,10 @@ type fakeUsers struct{ userv1.UserServiceClient }
 func (fakeUsers) IsSuperAdmin(_ context.Context, r *userv1.IsSuperAdminRequest, _ ...grpc.CallOption) (*userv1.IsSuperAdminResponse, error) {
 	return &userv1.IsSuperAdminResponse{SuperAdmin: r.UserId == "admin-a" || r.UserId == "admin-b"}, nil
 }
+func (fakeUsers) HasPermission(_ context.Context, r *userv1.HasPermissionRequest, _ ...grpc.CallOption) (*userv1.HasPermissionResponse, error) {
+	return &userv1.HasPermissionResponse{Allowed: r.UserId == "admin-a" || r.UserId == "admin-b"}, nil
+}
+
 
 type fakeLedger struct {
 	ledgerv1.LedgerServiceClient

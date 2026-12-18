@@ -33,6 +33,8 @@ type User struct {
 	Picture       string                 `protobuf:"bytes,5,opt,name=picture,proto3" json:"picture,omitempty"`
 	Roles         []string               `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// Everything the roles allow, so a UI can show only what works.
+	Permissions   []string `protobuf:"bytes,8,rep,name=permissions,proto3" json:"permissions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -112,6 +114,13 @@ func (x *User) GetRoles() []string {
 func (x *User) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *User) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
 	}
 	return nil
 }
@@ -803,11 +812,622 @@ func (x *ListAuditLogResponse) GetNextPageToken() string {
 	return ""
 }
 
+type HasPermissionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Permission    string                 `protobuf:"bytes,2,opt,name=permission,proto3" json:"permission,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HasPermissionRequest) Reset() {
+	*x = HasPermissionRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HasPermissionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HasPermissionRequest) ProtoMessage() {}
+
+func (x *HasPermissionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HasPermissionRequest.ProtoReflect.Descriptor instead.
+func (*HasPermissionRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *HasPermissionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *HasPermissionRequest) GetPermission() string {
+	if x != nil {
+		return x.Permission
+	}
+	return ""
+}
+
+type HasPermissionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Allowed       bool                   `protobuf:"varint,1,opt,name=allowed,proto3" json:"allowed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HasPermissionResponse) Reset() {
+	*x = HasPermissionResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HasPermissionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HasPermissionResponse) ProtoMessage() {}
+
+func (x *HasPermissionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HasPermissionResponse.ProtoReflect.Descriptor instead.
+func (*HasPermissionResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *HasPermissionResponse) GetAllowed() bool {
+	if x != nil {
+		return x.Allowed
+	}
+	return false
+}
+
+type Role struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Lowercase slug, e.g. "admin". Stored on users, so it never changes.
+	Id          string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name        string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// Built-in roles cannot be deleted; super_admin cannot be edited.
+	System        bool     `protobuf:"varint,4,opt,name=system,proto3" json:"system,omitempty"`
+	Permissions   []string `protobuf:"bytes,5,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	Members       int32    `protobuf:"varint,6,opt,name=members,proto3" json:"members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Role) Reset() {
+	*x = Role{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Role) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Role) ProtoMessage() {}
+
+func (x *Role) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Role.ProtoReflect.Descriptor instead.
+func (*Role) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *Role) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Role) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Role) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *Role) GetSystem() bool {
+	if x != nil {
+		return x.System
+	}
+	return false
+}
+
+func (x *Role) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+func (x *Role) GetMembers() int32 {
+	if x != nil {
+		return x.Members
+	}
+	return 0
+}
+
+type PermissionInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PermissionInfo) Reset() {
+	*x = PermissionInfo{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PermissionInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PermissionInfo) ProtoMessage() {}
+
+func (x *PermissionInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PermissionInfo.ProtoReflect.Descriptor instead.
+func (*PermissionInfo) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *PermissionInfo) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PermissionInfo) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type ListRolesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRolesRequest) Reset() {
+	*x = ListRolesRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRolesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRolesRequest) ProtoMessage() {}
+
+func (x *ListRolesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRolesRequest.ProtoReflect.Descriptor instead.
+func (*ListRolesRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{18}
+}
+
+type ListRolesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Roles         []*Role                `protobuf:"bytes,1,rep,name=roles,proto3" json:"roles,omitempty"`
+	Catalog       []*PermissionInfo      `protobuf:"bytes,2,rep,name=catalog,proto3" json:"catalog,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRolesResponse) Reset() {
+	*x = ListRolesResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRolesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRolesResponse) ProtoMessage() {}
+
+func (x *ListRolesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRolesResponse.ProtoReflect.Descriptor instead.
+func (*ListRolesResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ListRolesResponse) GetRoles() []*Role {
+	if x != nil {
+		return x.Roles
+	}
+	return nil
+}
+
+func (x *ListRolesResponse) GetCatalog() []*PermissionInfo {
+	if x != nil {
+		return x.Catalog
+	}
+	return nil
+}
+
+type SaveRoleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Permissions   []string               `protobuf:"bytes,4,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveRoleRequest) Reset() {
+	*x = SaveRoleRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveRoleRequest) ProtoMessage() {}
+
+func (x *SaveRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveRoleRequest.ProtoReflect.Descriptor instead.
+func (*SaveRoleRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *SaveRoleRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SaveRoleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SaveRoleRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *SaveRoleRequest) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+type SaveRoleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Role          *Role                  `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveRoleResponse) Reset() {
+	*x = SaveRoleResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveRoleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveRoleResponse) ProtoMessage() {}
+
+func (x *SaveRoleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveRoleResponse.ProtoReflect.Descriptor instead.
+func (*SaveRoleResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *SaveRoleResponse) GetRole() *Role {
+	if x != nil {
+		return x.Role
+	}
+	return nil
+}
+
+type DeleteRoleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteRoleRequest) Reset() {
+	*x = DeleteRoleRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteRoleRequest) ProtoMessage() {}
+
+func (x *DeleteRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteRoleRequest.ProtoReflect.Descriptor instead.
+func (*DeleteRoleRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *DeleteRoleRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeleteRoleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteRoleResponse) Reset() {
+	*x = DeleteRoleResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteRoleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteRoleResponse) ProtoMessage() {}
+
+func (x *DeleteRoleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteRoleResponse.ProtoReflect.Descriptor instead.
+func (*DeleteRoleResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{23}
+}
+
+type SetUserRolesRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// The full set. "user" is implicit and ignored.
+	Roles         []string `protobuf:"bytes,2,rep,name=roles,proto3" json:"roles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUserRolesRequest) Reset() {
+	*x = SetUserRolesRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUserRolesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUserRolesRequest) ProtoMessage() {}
+
+func (x *SetUserRolesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUserRolesRequest.ProtoReflect.Descriptor instead.
+func (*SetUserRolesRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SetUserRolesRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SetUserRolesRequest) GetRoles() []string {
+	if x != nil {
+		return x.Roles
+	}
+	return nil
+}
+
+type SetUserRolesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUserRolesResponse) Reset() {
+	*x = SetUserRolesResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUserRolesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUserRolesResponse) ProtoMessage() {}
+
+func (x *SetUserRolesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUserRolesResponse.ProtoReflect.Descriptor instead.
+func (*SetUserRolesResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SetUserRolesResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 var File_golan_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18golan/user/v1/user.proto\x12\rgolan.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd2\x01\n" +
+	"\x18golan/user/v1/user.proto\x12\rgolan.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12%\n" +
@@ -816,7 +1436,8 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\apicture\x18\x05 \x01(\tR\apicture\x12\x14\n" +
 	"\x05roles\x18\x06 \x03(\tR\x05roles\x129\n" +
 	"\n" +
-	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x0e\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12 \n" +
+	"\vpermissions\x18\b \x03(\tR\vpermissions\"\x0e\n" +
 	"\fGetMeRequest\"8\n" +
 	"\rGetMeResponse\x12'\n" +
 	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\" \n" +
@@ -863,13 +1484,55 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\ttarget_id\x18\x04 \x01(\tR\btargetId\"s\n" +
 	"\x14ListAuditLogResponse\x123\n" +
 	"\aentries\x18\x01 \x03(\v2\x19.golan.user.v1.AuditEntryR\aentries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xd1\x04\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"O\n" +
+	"\x14HasPermissionRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\n" +
+	"permission\x18\x02 \x01(\tR\n" +
+	"permission\"1\n" +
+	"\x15HasPermissionResponse\x12\x18\n" +
+	"\aallowed\x18\x01 \x01(\bR\aallowed\"\xa0\x01\n" +
+	"\x04Role\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x16\n" +
+	"\x06system\x18\x04 \x01(\bR\x06system\x12 \n" +
+	"\vpermissions\x18\x05 \x03(\tR\vpermissions\x12\x18\n" +
+	"\amembers\x18\x06 \x01(\x05R\amembers\"B\n" +
+	"\x0ePermissionInfo\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\x12\n" +
+	"\x10ListRolesRequest\"w\n" +
+	"\x11ListRolesResponse\x12)\n" +
+	"\x05roles\x18\x01 \x03(\v2\x13.golan.user.v1.RoleR\x05roles\x127\n" +
+	"\acatalog\x18\x02 \x03(\v2\x1d.golan.user.v1.PermissionInfoR\acatalog\"y\n" +
+	"\x0fSaveRoleRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12 \n" +
+	"\vpermissions\x18\x04 \x03(\tR\vpermissions\";\n" +
+	"\x10SaveRoleResponse\x12'\n" +
+	"\x04role\x18\x01 \x01(\v2\x13.golan.user.v1.RoleR\x04role\"#\n" +
+	"\x11DeleteRoleRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x14\n" +
+	"\x12DeleteRoleResponse\"D\n" +
+	"\x13SetUserRolesRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
+	"\x05roles\x18\x02 \x03(\tR\x05roles\"?\n" +
+	"\x14SetUserRolesResponse\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user2\x8b\t\n" +
 	"\vUserService\x12V\n" +
 	"\x05GetMe\x12\x1b.golan.user.v1.GetMeRequest\x1a\x1c.golan.user.v1.GetMeResponse\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/api/v1/me\x12H\n" +
 	"\aGetUser\x12\x1d.golan.user.v1.GetUserRequest\x1a\x1e.golan.user.v1.GetUserResponse\x12`\n" +
 	"\x0fFindUserByEmail\x12%.golan.user.v1.FindUserByEmailRequest\x1a&.golan.user.v1.FindUserByEmailResponse\x12W\n" +
-	"\fIsSuperAdmin\x12\".golan.user.v1.IsSuperAdminRequest\x1a#.golan.user.v1.IsSuperAdminResponse\x12k\n" +
+	"\fIsSuperAdmin\x12\".golan.user.v1.IsSuperAdminRequest\x1a#.golan.user.v1.IsSuperAdminResponse\x12Z\n" +
+	"\rHasPermission\x12#.golan.user.v1.HasPermissionRequest\x1a$.golan.user.v1.HasPermissionResponse\x12k\n" +
+	"\tListRoles\x12\x1f.golan.user.v1.ListRolesRequest\x1a .golan.user.v1.ListRolesResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/roles\x12p\n" +
+	"\bSaveRole\x12\x1e.golan.user.v1.SaveRoleRequest\x1a\x1f.golan.user.v1.SaveRoleResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/api/v1/admin/roles/{id}\x12s\n" +
+	"\n" +
+	"DeleteRole\x12 .golan.user.v1.DeleteRoleRequest\x1a!.golan.user.v1.DeleteRoleResponse\" \x82\xd3\xe4\x93\x02\x1a*\x18/api/v1/admin/roles/{id}\x12\x87\x01\n" +
+	"\fSetUserRoles\x12\".golan.user.v1.SetUserRolesRequest\x1a#.golan.user.v1.SetUserRolesResponse\".\x82\xd3\xe4\x93\x02(:\x01*\x1a#/api/v1/admin/users/{user_id}/roles\x12k\n" +
 	"\tListUsers\x12\x1f.golan.user.v1.ListUsersRequest\x1a .golan.user.v1.ListUsersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/users\x12x\n" +
 	"\fListAuditLog\x12\".golan.user.v1.ListAuditLogRequest\x1a#.golan.user.v1.ListAuditLogResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/admin/audit-logB@Z>github.com/UnknowUser0/golan-event/gen/go/golan/user/v1;userv1b\x06proto3"
 
@@ -885,7 +1548,7 @@ func file_golan_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_golan_user_v1_user_proto_rawDescData
 }
 
-var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_golan_user_v1_user_proto_goTypes = []any{
 	(*User)(nil),                    // 0: golan.user.v1.User
 	(*GetMeRequest)(nil),            // 1: golan.user.v1.GetMeRequest
@@ -901,33 +1564,59 @@ var file_golan_user_v1_user_proto_goTypes = []any{
 	(*AuditEntry)(nil),              // 11: golan.user.v1.AuditEntry
 	(*ListAuditLogRequest)(nil),     // 12: golan.user.v1.ListAuditLogRequest
 	(*ListAuditLogResponse)(nil),    // 13: golan.user.v1.ListAuditLogResponse
-	(*timestamppb.Timestamp)(nil),   // 14: google.protobuf.Timestamp
+	(*HasPermissionRequest)(nil),    // 14: golan.user.v1.HasPermissionRequest
+	(*HasPermissionResponse)(nil),   // 15: golan.user.v1.HasPermissionResponse
+	(*Role)(nil),                    // 16: golan.user.v1.Role
+	(*PermissionInfo)(nil),          // 17: golan.user.v1.PermissionInfo
+	(*ListRolesRequest)(nil),        // 18: golan.user.v1.ListRolesRequest
+	(*ListRolesResponse)(nil),       // 19: golan.user.v1.ListRolesResponse
+	(*SaveRoleRequest)(nil),         // 20: golan.user.v1.SaveRoleRequest
+	(*SaveRoleResponse)(nil),        // 21: golan.user.v1.SaveRoleResponse
+	(*DeleteRoleRequest)(nil),       // 22: golan.user.v1.DeleteRoleRequest
+	(*DeleteRoleResponse)(nil),      // 23: golan.user.v1.DeleteRoleResponse
+	(*SetUserRolesRequest)(nil),     // 24: golan.user.v1.SetUserRolesRequest
+	(*SetUserRolesResponse)(nil),    // 25: golan.user.v1.SetUserRolesResponse
+	(*timestamppb.Timestamp)(nil),   // 26: google.protobuf.Timestamp
 }
 var file_golan_user_v1_user_proto_depIdxs = []int32{
-	14, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	26, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: golan.user.v1.GetMeResponse.user:type_name -> golan.user.v1.User
 	0,  // 2: golan.user.v1.GetUserResponse.user:type_name -> golan.user.v1.User
 	0,  // 3: golan.user.v1.FindUserByEmailResponse.user:type_name -> golan.user.v1.User
 	0,  // 4: golan.user.v1.ListUsersResponse.users:type_name -> golan.user.v1.User
-	14, // 5: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
+	26, // 5: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
 	11, // 6: golan.user.v1.ListAuditLogResponse.entries:type_name -> golan.user.v1.AuditEntry
-	1,  // 7: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
-	3,  // 8: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
-	5,  // 9: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
-	7,  // 10: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
-	9,  // 11: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
-	12, // 12: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
-	2,  // 13: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
-	4,  // 14: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
-	6,  // 15: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
-	8,  // 16: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
-	10, // 17: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
-	13, // 18: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
-	13, // [13:19] is the sub-list for method output_type
-	7,  // [7:13] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	16, // 7: golan.user.v1.ListRolesResponse.roles:type_name -> golan.user.v1.Role
+	17, // 8: golan.user.v1.ListRolesResponse.catalog:type_name -> golan.user.v1.PermissionInfo
+	16, // 9: golan.user.v1.SaveRoleResponse.role:type_name -> golan.user.v1.Role
+	0,  // 10: golan.user.v1.SetUserRolesResponse.user:type_name -> golan.user.v1.User
+	1,  // 11: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
+	3,  // 12: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
+	5,  // 13: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
+	7,  // 14: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
+	14, // 15: golan.user.v1.UserService.HasPermission:input_type -> golan.user.v1.HasPermissionRequest
+	18, // 16: golan.user.v1.UserService.ListRoles:input_type -> golan.user.v1.ListRolesRequest
+	20, // 17: golan.user.v1.UserService.SaveRole:input_type -> golan.user.v1.SaveRoleRequest
+	22, // 18: golan.user.v1.UserService.DeleteRole:input_type -> golan.user.v1.DeleteRoleRequest
+	24, // 19: golan.user.v1.UserService.SetUserRoles:input_type -> golan.user.v1.SetUserRolesRequest
+	9,  // 20: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
+	12, // 21: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
+	2,  // 22: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
+	4,  // 23: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
+	6,  // 24: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
+	8,  // 25: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
+	15, // 26: golan.user.v1.UserService.HasPermission:output_type -> golan.user.v1.HasPermissionResponse
+	19, // 27: golan.user.v1.UserService.ListRoles:output_type -> golan.user.v1.ListRolesResponse
+	21, // 28: golan.user.v1.UserService.SaveRole:output_type -> golan.user.v1.SaveRoleResponse
+	23, // 29: golan.user.v1.UserService.DeleteRole:output_type -> golan.user.v1.DeleteRoleResponse
+	25, // 30: golan.user.v1.UserService.SetUserRoles:output_type -> golan.user.v1.SetUserRolesResponse
+	10, // 31: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
+	13, // 32: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
+	22, // [22:33] is the sub-list for method output_type
+	11, // [11:22] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_golan_user_v1_user_proto_init() }
@@ -941,7 +1630,7 @@ func file_golan_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_user_v1_user_proto_rawDesc), len(file_golan_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

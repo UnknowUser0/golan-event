@@ -46,7 +46,28 @@
     "./theme": "./src/theme.ts",
     "./images": "./src/images.ts",
     "./inputs": "./src/inputs.ts",
-    "./sentry": "./src/sentry.ts"
+    "./sentry": "./src/sentry.ts",
+    "./Select.svelte": {
+      "svelte": "./src/Select.svelte",
+      "default": "./src/Select.svelte"
+    },
+    "./Check.svelte": {
+      "svelte": "./src/Check.svelte",
+      "default": "./src/Check.svelte"
+    },
+    "./NumberField.svelte": {
+      "svelte": "./src/NumberField.svelte",
+      "default": "./src/NumberField.svelte"
+    },
+    "./DateTime.svelte": {
+      "svelte": "./src/DateTime.svelte",
+      "default": "./src/DateTime.svelte"
+    },
+    "./Disclosure.svelte": {
+      "svelte": "./src/Disclosure.svelte",
+      "default": "./src/Disclosure.svelte"
+    },
+    "./confirm": "./src/confirm.ts"
   },
   "scripts": {
     "test": "node --experimental-strip-types --test test/*.test.js"

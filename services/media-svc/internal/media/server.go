@@ -181,17 +181,17 @@ func (s *Server) GetMedia(ctx context.Context, r *mediav1.GetMediaRequest) (*med
 	}
 	out := m.proto()
 	if m.purpose == "private_document" {
-		// Only the uploader or a super admin may know it exists.
+		// Only the uploader or someone with media.review may know it exists.
 		c, ok := auth.FromContext(ctx)
 		if !ok {
 			return nil, status.Error(codes.NotFound, "media not found")
 		}
 		if c.Sub != m.owner {
-			a, err := s.Users.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub})
+			a, err := s.Users.HasPermission(ctx, &userv1.HasPermissionRequest{UserId: c.Sub, Permission: "media.review"})
 			if err != nil {
 				return nil, err
 			}
-			if !a.SuperAdmin {
+			if !a.Allowed {
 				return nil, status.Error(codes.NotFound, "media not found")
 			}
 		}

@@ -28,8 +28,24 @@ const m = (n: number) => ({ idr: String(n) });
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 // ---------------------------------------------------------------- people
-const ME: User = { id: uuid(1), email: 'dewi@example.com', name: 'Dewi Lestari', picture: '', roles: ['user'] };
-const ADMIN: User = { ...ME, id: uuid(2), email: 'admin@example.com', name: 'Admin Golan', roles: ['user', 'super_admin'] };
+const CATALOG = [
+	['users.read', 'Melihat daftar pengguna'], ['audit.read', 'Membaca log audit'], ['org.verify', 'Memverifikasi (KYC) penyelenggara'],
+	['moderation.manage', 'Menyembunyikan dan menayangkan kembali acara'], ['payout.manage', 'Mengatur dan menyetujui pencairan dana'],
+	['fee.manage', 'Mengubah biaya platform'], ['media.review', 'Melihat dokumen pribadi untuk verifikasi'], ['roles.manage', 'Mengatur peran dan pemegangnya']
+].map(([id, description]) => ({ id, description }));
+const ME: User = { id: uuid(1), email: 'dewi@example.com', name: 'Dewi Lestari', picture: '', roles: ['user'], permissions: [] };
+const ADMIN: User = { ...ME, id: uuid(2), email: 'admin@example.com', name: 'Admin Golan', roles: ['user', 'super_admin'], permissions: CATALOG.map((c) => c.id) };
+type MockRole = { id: string; name: string; description: string; system: boolean; permissions: string[] };
+const ROLES: MockRole[] = [
+	{ id: 'user', name: 'Pengguna', description: 'Semua akun. Membeli tiket.', system: true, permissions: [] },
+	{ id: 'organizer', name: 'Penyelenggara', description: 'Menjual tiket. Hak per organisasi diatur di organisasinya.', system: true, permissions: [] },
+	{ id: 'admin', name: 'Admin', description: 'Mengelola platform sehari-hari.', system: true, permissions: CATALOG.filter((c) => c.id !== 'roles.manage').map((c) => c.id) },
+	{ id: 'super_admin', name: 'Super admin', description: 'Boleh semuanya, termasuk mengatur peran.', system: true, permissions: CATALOG.map((c) => c.id) }
+];
+const HELD = new Map<string, string[]>([[ADMIN.id, ['super_admin']], [uuid(3), ['admin']]]);
+const USERS = () => [ME, ADMIN, { ...ME, id: uuid(3), name: 'Bagas Pratama', email: 'bagas@example.com' }, { ...ME, id: uuid(4), name: 'Sari Wulandari', email: 'sari@example.com' }]
+	.map((u) => ({ ...u, roles: ['user', ...(HELD.get(u.id) ?? [])] }));
+const roleView = (r: MockRole) => ({ ...r, members: [...HELD.values()].filter((v) => v.includes(r.id)).length });
 
 const ORGS: Organization[] = [
 	{ id: 'org-1', slug: 'senandika', name: 'Senandika Musik', description: 'Kolektif penyelenggara konser dan pertunjukan kecil di Jakarta dan Bandung.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED' },
@@ -273,7 +289,35 @@ const routes: [string, RegExp, H][] = [
 	['PATCH', /^\/api\/v1\/events\/[^/]+$/, () => ({})],
 	// admin
 	['GET', /^\/api\/v1\/admin\/kyc$/, () => ({ submissions: [{ organizationId: 'org-2', organizationName: ORGS[1].name, legalName: 'CV Kopi Nusantara Kolektif', documentMediaId: 'doc-1', submittedAt: at(-1) }] })],
-	['GET', /^\/api\/v1\/admin\/users$/, () => ({ users: [ME, ADMIN, { ...ME, id: uuid(3), name: 'Bagas Pratama', email: 'bagas@example.com' }, { ...ME, id: uuid(4), name: 'Sari Wulandari', email: 'sari@example.com' }] })],
+	['GET', /^\/api\/v1\/admin\/users$/, () => ({ users: USERS() })],
+	['GET', /^\/api\/v1\/admin\/roles$/, () => ({ roles: ROLES.map(roleView), catalog: CATALOG })],
+	['PUT', /^\/api\/v1\/admin\/roles\/([^/]+)$/, ([id], _, c) => {
+		if (id === 'super_admin') throw new ApiError(400, 9, 'super_admin cannot be edited: it always may do everything');
+		if (!/^[a-z][a-z0-9_]{1,31}$/.test(id)) throw new ApiError(400, 3, 'role id: 2-32 chars, lowercase letters, digits or _, starting with a letter');
+		const next: MockRole = { id, name: String(c.body.name ?? '').trim(), description: String(c.body.description ?? ''), system: false, permissions: (c.body.permissions as string[]) ?? [] };
+		if (!next.name) throw new ApiError(400, 3, 'name is required (max 60 chars)');
+		const i = ROLES.findIndex((r) => r.id === id);
+		if (i >= 0) ROLES[i] = { ...next, system: ROLES[i].system };
+		else ROLES.push(next);
+		return { role: roleView(ROLES.find((r) => r.id === id)!) };
+	}],
+	['DELETE', /^\/api\/v1\/admin\/roles\/([^/]+)$/, ([id]) => {
+		const r = ROLES.find((x) => x.id === id);
+		if (!r) throw new ApiError(404, 5, 'role not found');
+		if (r.system) throw new ApiError(400, 9, 'built-in roles cannot be deleted');
+		if (roleView(r).members) throw new ApiError(400, 9, 'this role still has members: remove it from them first');
+		ROLES.splice(ROLES.indexOf(r), 1);
+		return {};
+	}],
+	['PUT', /^\/api\/v1\/admin\/users\/([^/]+)\/roles$/, ([id], _, c) => {
+		const want = ((c.body.roles as string[]) ?? []).filter((r) => r !== 'user');
+		const bad = want.find((r) => !ROLES.some((x) => x.id === r));
+		if (bad) throw new ApiError(400, 3, `unknown role "${bad}"`);
+		const others = [...HELD].some(([u, v]) => u !== id && v.includes('super_admin'));
+		if ((HELD.get(id) ?? []).includes('super_admin') && !want.includes('super_admin') && !others) throw new ApiError(400, 9, 'there must always be at least one super admin');
+		HELD.set(id, want);
+		return { user: USERS().find((u) => u.id === id) };
+	}],
 	['POST', /^\/api\/v1\/admin\/organizations\/[^/]+\/kyc:review$/, () => ({})],
 	['GET', /^\/api\/v1\/admin\/audit-log$/, () => ({ entries: AUDIT, nextPageToken: '' })],
 	['GET', /^\/api\/v1\/admin\/platform-fee$/, () => ({ fee: { bps: 500, flat: m(2500), updatedAt: at(-20), updatedBy: 'admin@example.com' } })],
@@ -338,7 +382,8 @@ export const devPages = (): { group: string; label: string; href: string; needs?
 	{ group: 'Admin', label: 'Moderasi', href: '/admin/moderasi', needs: 'admin' },
 	{ group: 'Admin', label: 'Pencairan', href: '/admin/payout', needs: 'admin' },
 	{ group: 'Admin', label: 'Biaya platform', href: '/admin/biaya-platform', needs: 'admin' },
-	{ group: 'Admin', label: 'Log audit', href: '/admin/audit', needs: 'admin' }
+	{ group: 'Admin', label: 'Log audit', href: '/admin/audit', needs: 'admin' },
+	{ group: 'Admin', label: 'Peran dan izin', href: '/admin/peran', needs: 'admin' }
 ];
 
 export const _types = null as unknown as { a: Order; b: Ticket };

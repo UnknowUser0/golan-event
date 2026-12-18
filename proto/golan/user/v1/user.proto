@@ -19,7 +19,27 @@ service UserService {
   // Internal: look a user up by email (organizer invites by email).
   rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
   // Internal: other services ask before allowing super-admin actions.
+  // Deprecated: ask HasPermission for the specific action instead.
   rpc IsSuperAdmin(IsSuperAdminRequest) returns (IsSuperAdminResponse);
+  // Internal: may this user do this platform action? Super admin may do all.
+  rpc HasPermission(HasPermissionRequest) returns (HasPermissionResponse);
+  // Needs roles.manage: every role, its permissions and member count, plus the
+  // permission catalog (what a role can be given).
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/roles"};
+  }
+  // Needs roles.manage: create a role or replace its name and permissions.
+  rpc SaveRole(SaveRoleRequest) returns (SaveRoleResponse) {
+    option (google.api.http) = {put: "/api/v1/admin/roles/{id}" body: "*"};
+  }
+  // Needs roles.manage: delete a custom role that nobody holds.
+  rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse) {
+    option (google.api.http) = {delete: "/api/v1/admin/roles/{id}"};
+  }
+  // Needs roles.manage: replace the roles a user holds.
+  rpc SetUserRoles(SetUserRolesRequest) returns (SetUserRolesResponse) {
+    option (google.api.http) = {put: "/api/v1/admin/users/{user_id}/roles" body: "*"};
+  }
   // Super admin only.
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
     option (google.api.http) = {get: "/api/v1/admin/users"};
@@ -40,6 +60,8 @@ message User {
   string picture = 5;
   repeated string roles = 6;
   google.protobuf.Timestamp created_at = 7;
+  // Everything the roles allow, so a UI can show only what works.
+  repeated string permissions = 8;
 }
 
 message GetMeRequest {}
@@ -108,4 +130,63 @@ message ListAuditLogRequest {
 message ListAuditLogResponse {
   repeated AuditEntry entries = 1;
   string next_page_token = 2;
+}
+
+message HasPermissionRequest {
+  string user_id = 1;
+  string permission = 2;
+}
+
+message HasPermissionResponse {
+  bool allowed = 1;
+}
+
+message Role {
+  // Lowercase slug, e.g. "admin". Stored on users, so it never changes.
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  // Built-in roles cannot be deleted; super_admin cannot be edited.
+  bool system = 4;
+  repeated string permissions = 5;
+  int32 members = 6;
+}
+
+message PermissionInfo {
+  string id = 1;
+  string description = 2;
+}
+
+message ListRolesRequest {}
+
+message ListRolesResponse {
+  repeated Role roles = 1;
+  repeated PermissionInfo catalog = 2;
+}
+
+message SaveRoleRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permissions = 4;
+}
+
+message SaveRoleResponse {
+  Role role = 1;
+}
+
+message DeleteRoleRequest {
+  string id = 1;
+}
+
+message DeleteRoleResponse {}
+
+message SetUserRolesRequest {
+  string user_id = 1;
+  // The full set. "user" is implicit and ignored.
+  repeated string roles = 2;
+}
+
+message SetUserRolesResponse {
+  User user = 1;
 }

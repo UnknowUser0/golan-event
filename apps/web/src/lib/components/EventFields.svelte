@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Select from '@golan/ui/Select.svelte';
+	import DateTime from '@golan/ui/DateTime.svelte';
+	import Check from '@golan/ui/Check.svelte';
 	import Upload from './Upload.svelte';
 	import { isoToLocal } from '@golan/ui/format';
 	import type { GolanEvent } from '@golan/ui/types';
@@ -16,16 +19,12 @@
 	<div class="field"><label for="category">Kategori</label><input id="category" name="category" placeholder="Musik, Seminar, …" value={ev?.category ?? ''} /></div>
 	<div class="field">
 		<label for="timezone">Zona waktu</label>
-		<select id="timezone" name="timezone">
-			<option value="Asia/Jakarta" selected={tz === 'Asia/Jakarta'}>WIB (Jakarta)</option>
-			<option value="Asia/Makassar" selected={tz === 'Asia/Makassar'}>WITA (Makassar)</option>
-			<option value="Asia/Jayapura" selected={tz === 'Asia/Jayapura'}>WIT (Jayapura)</option>
-		</select>
+		<Select id="timezone" name="timezone" value={tz} options={[{ value: 'Asia/Jakarta', label: 'WIB (Jakarta)' }, { value: 'Asia/Makassar', label: 'WITA (Makassar)' }, { value: 'Asia/Jayapura', label: 'WIT (Jayapura)' }]} />
 	</div>
-	<div class="field"><label for="startsAt">Mulai</label><input id="startsAt" name="startsAt" type="datetime-local" required value={isoToLocal(ev?.startsAt, tz)} /></div>
-	<div class="field"><label for="endsAt">Selesai</label><input id="endsAt" name="endsAt" type="datetime-local" required value={isoToLocal(ev?.endsAt, tz)} /></div>
+	<div class="field"><label for="startsAt">Mulai</label><DateTime id="startsAt" name="startsAt" required value={isoToLocal(ev?.startsAt, tz)} /></div>
+	<div class="field"><label for="endsAt">Selesai</label><DateTime id="endsAt" name="endsAt" required value={isoToLocal(ev?.endsAt, tz)} /></div>
 </div>
-<div class="field check"><input id="online" name="online" type="checkbox" bind:checked={online} /><label for="online">Acara online</label></div>
+<div class="field"><Check name="online" bind:checked={online}>Acara online</Check></div>
 {#if online}
 	<div class="field"><label for="onlineUrl">Tautan acara (https)</label><input id="onlineUrl" name="onlineUrl" type="url" pattern="https://.*" required value={ev?.venue?.onlineUrl ?? ''} /></div>
 {:else}
@@ -36,14 +35,8 @@
 	<div class="field"><label for="venueAddress">Alamat</label><input id="venueAddress" name="venueAddress" value={ev?.venue?.address ?? ''} /></div>
 {/if}
 <Upload name="coverMediaId" label="Gambar sampul (16:9)" value={ev?.coverMediaId ?? ''} preview={cover} />
-<div class="field check">
-	<input id="waitingRoom" name="waitingRoom" type="checkbox" checked={ev?.waitingRoom ?? false} />
-	<label for="waitingRoom">Ruang tunggu (untuk acara yang diperkirakan war tiket)</label>
-</div>
+<div class="field"><Check name="waitingRoom" checked={ev?.waitingRoom ?? false}>Ruang tunggu (untuk acara yang diperkirakan war tiket)</Check></div>
 
 <style>
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-	.check { display: flex; gap: var(--space-2); align-items: center; }
-	.check input { width: auto; min-height: 0; }
-	.check label { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 </style>

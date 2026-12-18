@@ -30,6 +30,10 @@ type noAdmins struct{ userv1.UserServiceClient }
 func (noAdmins) IsSuperAdmin(_ context.Context, r *userv1.IsSuperAdminRequest, _ ...grpc.CallOption) (*userv1.IsSuperAdminResponse, error) {
 	return &userv1.IsSuperAdminResponse{SuperAdmin: r.UserId == "admin"}, nil
 }
+func (noAdmins) HasPermission(_ context.Context, r *userv1.HasPermissionRequest, _ ...grpc.CallOption) (*userv1.HasPermissionResponse, error) {
+	return &userv1.HasPermissionResponse{Allowed: r.UserId == "admin"}, nil
+}
+
 
 func container(t *testing.T, req testcontainers.ContainerRequest, port string) string {
 	t.Helper()

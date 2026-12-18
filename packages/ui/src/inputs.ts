@@ -40,7 +40,43 @@ function numberKind(el: HTMLInputElement) {
 	return { signed, decimal };
 }
 
+/** Browser validation bubbles are native UI: show the message under the field instead. */
+function installValidation(root: Document): () => void {
+	const text = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
+		const v = el.validity;
+		if (v.valueMissing) return 'Isi kolom ini.';
+		if (v.typeMismatch) return el.type === 'email' ? 'Tulis alamat email yang benar.' : 'Format belum sesuai.';
+		if (v.tooShort) return `Minimal ${el.getAttribute('minlength')} karakter.`;
+		if (v.patternMismatch) return el.title || 'Format belum sesuai.';
+		return 'Isian belum benar.';
+	};
+	const clear = (e: Event) => {
+		const el = e.target as HTMLElement;
+		if (el.getAttribute?.('aria-invalid') !== 'true') return;
+		el.removeAttribute('aria-invalid');
+		(el.nextElementSibling?.classList.contains('field-error') ? el.nextElementSibling : null)?.remove();
+	};
+	const invalid = (e: Event) => {
+		e.preventDefault();
+		const el = e.target as HTMLInputElement;
+		el.setAttribute('aria-invalid', 'true');
+		if (!el.nextElementSibling?.classList.contains('field-error')) {
+			const m = document.createElement('p');
+			m.className = 'field-error';
+			m.setAttribute('role', 'alert');
+			el.after(m);
+		}
+		el.nextElementSibling!.textContent = text(el);
+		// only the first bad field takes focus, like the browser would
+		if (!root.querySelector('[aria-invalid="true"]:focus')) (root.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
+	};
+	root.addEventListener('invalid', invalid, true);
+	root.addEventListener('input', clear, true);
+	return () => { root.removeEventListener('invalid', invalid, true); root.removeEventListener('input', clear, true); };
+}
+
 export function installInputGuards(root: Document = document): () => void {
+	const offValidation = installValidation(root);
 	const kindOf = (t: EventTarget | null) => (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement ? t : null);
 	const onBefore = (e: Event) => {
 		const ie = e as InputEvent;
@@ -79,6 +115,7 @@ export function installInputGuards(root: Document = document): () => void {
 	root.addEventListener('beforeinput', onBefore, true);
 	root.addEventListener('input', onInput, true);
 	return () => {
+		offValidation();
 		root.removeEventListener('beforeinput', onBefore, true);
 		root.removeEventListener('input', onInput, true);
 	};

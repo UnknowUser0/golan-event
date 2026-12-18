@@ -159,6 +159,9 @@ func (s *Server) get(ctx context.Context, id string) (*userv1.User, error) {
 		return nil, err
 	}
 	u.CreatedAt = timestamppb.New(created)
+	if u.Permissions, err = s.permissionsOf(ctx, s.DB, id); err != nil {
+		return nil, err
+	}
 	return u, nil
 }
 
@@ -201,14 +204,8 @@ func (s *Server) IsSuperAdmin(ctx context.Context, r *userv1.IsSuperAdminRequest
 }
 
 func (s *Server) ListUsers(ctx context.Context, r *userv1.ListUsersRequest) (*userv1.ListUsersResponse, error) {
-	c, err := auth.Require(ctx)
-	if err != nil {
+	if _, err := s.require(ctx, PermUsersRead); err != nil {
 		return nil, err
-	}
-	if ok, err := s.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub}); err != nil {
-		return nil, err
-	} else if !ok.SuperAdmin {
-		return nil, status.Error(codes.PermissionDenied, "super admin only")
 	}
 	size := r.GetPageSize()
 	if size <= 0 || size > 100 {
