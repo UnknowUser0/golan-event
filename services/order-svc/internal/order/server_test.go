@@ -482,3 +482,34 @@ func TestOrganizerSalesView(t *testing.T) {
 		t.Fatalf("buyer saw the sales list: %v", err)
 	}
 }
+
+func TestOrderPageGetsLiveStatus(t *testing.T) {
+	r := setup(t, 150_000, 100, 0)
+	var pushed []string
+	r.s.RealtimeKey = []byte("test-realtime-key-0123456789abcdef")
+	r.s.Publish = func(_ context.Context, ch string, data any) error {
+		pushed = append(pushed, ch+" "+data.(map[string]string)["status"])
+		return nil
+	}
+	o, err := r.buy(t, "budi", 1, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.s.GetOrder(as("budi"), &orderv1.GetOrderRequest{Id: o.Id})
+	if err != nil || got.RealtimeChannel != "order:"+o.Id || got.RealtimeToken == "" || got.RealtimeSubscriptionToken == "" {
+		t.Fatalf("pending order must carry live-update tokens: %+v %v", got, err)
+	}
+	r.pay_(t, o)
+	if want := "order:" + o.Id + " issued"; len(pushed) != 1 || pushed[0] != want {
+		t.Fatalf("pushed %v, want [%s]", pushed, want)
+	}
+	if got, _ := r.s.GetOrder(as("budi"), &orderv1.GetOrderRequest{Id: o.Id}); got.RealtimeToken != "" {
+		t.Fatal("a settled order has nothing to wait for")
+	}
+	// an expired order is pushed too
+	o2, _ := r.buy(t, "ani", 1, "")
+	r.s.abandon(context.Background(), uuid.MustParse(o2.Id), "expired")
+	if len(pushed) != 2 || pushed[1] != "order:"+o2.Id+" expired" {
+		t.Fatalf("pushed %v", pushed)
+	}
+}

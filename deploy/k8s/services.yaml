@@ -994,6 +994,21 @@ spec:
             secretKeyRef:
               name: golan-secrets
               key: ADMISSION_TOKEN_KEY
+        - name: CENTRIFUGO_URL
+          valueFrom:
+            configMapKeyRef:
+              name: golan-config
+              key: CENTRIFUGO_URL
+        - name: CENTRIFUGO_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_API_KEY
+        - name: CENTRIFUGO_TOKEN_HMAC_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: golan-secrets
+              key: CENTRIFUGO_TOKEN_HMAC_SECRET
         livenessProbe:
           httpGet:
             path: /healthz

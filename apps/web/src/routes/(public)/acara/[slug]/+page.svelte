@@ -15,6 +15,23 @@
 	const tones = ['var(--biru)', 'var(--merah-muda)', 'var(--kuning)', 'var(--color-primary)'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
+	// Seats left refresh slowly while the tab is open; war events skip it (the queue meters them).
+	let fresh = $state<Record<string, number>>({});
+	const left = $derived({ ...data.left, ...fresh });
+	$effect(() => {
+		data.left;
+		fresh = {};
+	});
+	$effect(() => {
+		if (ev.waitingRoom || !ev.tiers?.length) return;
+		const q = ev.tiers.map((x) => `tier_ids=${encodeURIComponent(x.id)}`).join('&');
+		const t = setInterval(async () => {
+			if (document.visibilityState !== 'visible') return;
+			const r = await fetch(`/acara/${ev.id}/stok?${q}`).catch(() => null);
+			if (r?.ok) fresh = await r.json();
+		}, 20_000);
+		return () => clearInterval(t);
+	});
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
 	let busy = $state(false);
 	// Back to where they came from; a fresh tab has no history, so go to search.
@@ -44,7 +61,7 @@
 			name: t.name,
 			price: t.price?.idr ?? '0',
 			priceCurrency: 'IDR',
-			availability: data.left[t.id] === 0 ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+			availability: left[t.id] === 0 ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
 			validFrom: t.saleStartsAt || undefined
 		}))
 	});
@@ -55,8 +72,8 @@
 		if (ev.status !== 'EVENT_STATUS_PUBLISHED') return { label: 'Belum dijual', open: false };
 		if (data.now < start) return { label: `Dibuka ${formatDate(t.saleStartsAt!, tz)}, ${formatTime(t.saleStartsAt!, tz)}`, open: false };
 		if (data.now > end) return { label: 'Penjualan ditutup', open: false };
-		if (data.left[t.id] === 0) return { label: 'Habis', open: false };
-		const n = data.left[t.id];
+		if (left[t.id] === 0) return { label: 'Habis', open: false };
+		const n = left[t.id];
 		return { label: n !== undefined && n <= 20 ? `Sisa ${n}` : 'Tersedia', open: true };
 	}
 	const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('id-ID', { timeZone: tz, ...o }).format(new Date(ev.startsAt));
@@ -64,7 +81,7 @@
 	const from = $derived(prices.length ? Math.min(...prices) : null);
 	const mapUrl = $derived(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ev.venue?.name ?? ''} ${ev.venue?.address ?? ''} ${ev.venue?.city ?? ''}`)}`);
 	// Never offer more than the account limit, the order cap or what's left.
-	const maxQty = (t: { id: string; perAccountLimit: number }) => Math.max(1, Math.min(t.perAccountLimit || 10, 10, data.left[t.id] ?? 10));
+	const maxQty = (t: { id: string; perAccountLimit: number }) => Math.max(1, Math.min(t.perAccountLimit || 10, 10, left[t.id] ?? 10));
 </script>
 
 <!-- Preview card and Google rich result for this one event. -->

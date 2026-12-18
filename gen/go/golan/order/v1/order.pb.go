@@ -461,11 +461,16 @@ func (x *GetOrderRequest) GetId() string {
 }
 
 type GetOrderResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Order         *Order                 `protobuf:"bytes,1,opt,name=order,proto3" json:"order,omitempty"`
-	ServerTime    *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Order      *Order                 `protobuf:"bytes,1,opt,name=order,proto3" json:"order,omitempty"`
+	ServerTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
+	// Only while the order waits for payment: the page subscribes to hear the new status
+	// at once instead of polling. The channel is private, hence the subscription token.
+	RealtimeToken             string `protobuf:"bytes,3,opt,name=realtime_token,json=realtimeToken,proto3" json:"realtime_token,omitempty"`
+	RealtimeSubscriptionToken string `protobuf:"bytes,4,opt,name=realtime_subscription_token,json=realtimeSubscriptionToken,proto3" json:"realtime_subscription_token,omitempty"`
+	RealtimeChannel           string `protobuf:"bytes,5,opt,name=realtime_channel,json=realtimeChannel,proto3" json:"realtime_channel,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *GetOrderResponse) Reset() {
@@ -510,6 +515,27 @@ func (x *GetOrderResponse) GetServerTime() *timestamppb.Timestamp {
 		return x.ServerTime
 	}
 	return nil
+}
+
+func (x *GetOrderResponse) GetRealtimeToken() string {
+	if x != nil {
+		return x.RealtimeToken
+	}
+	return ""
+}
+
+func (x *GetOrderResponse) GetRealtimeSubscriptionToken() string {
+	if x != nil {
+		return x.RealtimeSubscriptionToken
+	}
+	return ""
+}
+
+func (x *GetOrderResponse) GetRealtimeChannel() string {
+	if x != nil {
+		return x.RealtimeChannel
+	}
+	return ""
 }
 
 type ListMyOrdersRequest struct {
@@ -1419,11 +1445,14 @@ const file_golan_order_v1_order_proto_rawDesc = "" +
 	"\vserver_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"serverTime\"!\n" +
 	"\x0fGetOrderRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"|\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x8e\x02\n" +
 	"\x10GetOrderResponse\x12+\n" +
 	"\x05order\x18\x01 \x01(\v2\x15.golan.order.v1.OrderR\x05order\x12;\n" +
 	"\vserver_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"serverTime\"Q\n" +
+	"serverTime\x12%\n" +
+	"\x0erealtime_token\x18\x03 \x01(\tR\rrealtimeToken\x12>\n" +
+	"\x1brealtime_subscription_token\x18\x04 \x01(\tR\x19realtimeSubscriptionToken\x12)\n" +
+	"\x10realtime_channel\x18\x05 \x01(\tR\x0frealtimeChannel\"Q\n" +
 	"\x13ListMyOrdersRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +

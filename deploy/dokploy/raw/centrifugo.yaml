@@ -46,6 +46,9 @@ configs:
             },
             {
               "name": "gate"
+            },
+            {
+              "name": "order"
             }
           ]
         }

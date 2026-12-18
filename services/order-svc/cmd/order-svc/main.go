@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"time"
 
@@ -27,6 +28,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
 	"github.com/UnknowUser0/golan-event/pkg/pg"
+	"github.com/UnknowUser0/golan-event/pkg/realtime"
 	"github.com/UnknowUser0/golan-event/pkg/svc"
 	"github.com/UnknowUser0/golan-event/services/order-svc/internal/order"
 	"github.com/UnknowUser0/golan-event/services/order-svc/migrations"
@@ -53,6 +55,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	ttl := env.Optional("ORDER_PAYMENT_TTL", "10m")
 	admKey := env.Secret("ADMISSION_TOKEN_KEY")
+	rtKey, rtURL, rtAPIKey := env.Secret("CENTRIFUGO_TOKEN_HMAC_SECRET"), env.Required("CENTRIFUGO_URL"), env.Secret("CENTRIFUGO_API_KEY")
 	if err := env.Err(); err != nil {
 		return err
 	}
@@ -110,6 +113,8 @@ func run(ctx context.Context, args []string) error {
 		},
 		Users: userv1.NewUserServiceClient(conns["USER_SVC_ADDR"]),
 		TTL:   payTTL, AdmissionKey: []byte(admKey),
+		RealtimeKey: []byte(rtKey),
+		Publish:     (&realtime.Centrifugo{URL: rtURL, APIKey: rtAPIKey, Client: &http.Client{Timeout: 2 * time.Second}}).Publish,
 	}
 	s := svc.New(name)
 	orderv1.RegisterOrderServiceServer(s.GRPC, srv)

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Centrifuge } from 'centrifuge';
 	import { invalidateAll } from '$app/navigation';
 	import { countdown, formatPrice, orderLabel } from '@golan/ui/format';
 	import Burst from '@golan/ui/Burst.svelte';
@@ -7,16 +8,35 @@
 	const pending = $derived(o.status === 'ORDER_STATUS_PENDING_PAYMENT');
 	const label = $derived(orderLabel(o.status));
 
-	// Tick the countdown locally and re-ask the server every few seconds while
-	// unpaid, so the page flips to "Lunas" on its own after the scan.
+	// The server pushes the new status the moment it changes; polling stays as the
+	// safety net (every 3 s alone, every 30 s while the live connection is up).
+	let live = $state(false);
+	$effect(() => {
+		const rt = data.rt;
+		if (!rt) return;
+		const c = new Centrifuge(rt.url, { token: rt.token });
+		const sub = c.newSubscription(rt.channel, { token: rt.subToken });
+		sub.on('publication', () => invalidateAll());
+		sub.on('subscribed', () => (live = true));
+		sub.on('unsubscribed', () => (live = false));
+		c.on('disconnected', () => (live = false));
+		sub.subscribe();
+		c.connect();
+		return () => { c.disconnect(); live = false; };
+	});
+
+	// Tick the countdown locally and keep asking the server while unpaid, so the
+	// page flips to "Lunas" on its own after the scan.
 	let elapsed = $state(0);
 	$effect(() => {
 		if (!pending) return;
 		const loadedAt = performance.now();
 		elapsed = 0;
 		const tick = setInterval(() => (elapsed = performance.now() - loadedAt), 1000);
-		const poll = setInterval(() => document.visibilityState === 'visible' && invalidateAll(), 3000);
-		return () => { clearInterval(tick); clearInterval(poll); };
+		const poll = setInterval(() => document.visibilityState === 'visible' && !live && invalidateAll(), 3000);
+		// even with a live connection, a slow check catches a message that never arrived
+		const slow = setInterval(() => document.visibilityState === 'visible' && live && invalidateAll(), 30_000);
+		return () => { clearInterval(tick); clearInterval(poll); clearInterval(slow); };
 	});
 	const left = $derived(Math.max(0, data.msLeft - elapsed));
 	// The ring drains over the payment window (the largest time-left we have seen).
@@ -31,6 +51,7 @@
 		<p class="muted">{o.eventTitle}</p>
 		<h1>{o.quantity}× {o.tierName}</h1>
 		<span class="badge {label.tone}" role="status">{label.text}</span>
+		{#if data.rt}<small class="muted live" class:on={live} aria-live="polite">{live ? 'Terhubung langsung, status berubah otomatis' : 'Menghubungkan, sementara dicek tiap beberapa detik'}</small>{/if}
 	</header>
 
 
@@ -74,6 +95,8 @@
 
 <style>
 	.narrow { max-width: 32rem; margin-inline: auto; }
+	.live { display: block; margin-top: var(--space-2); }
+	.live.on { color: var(--color-ok-text); }
 	.pay { text-align: center; }
 	.total { font-size: var(--text-xl); font-weight: var(--weight-extrabold); margin: 0; }
 	.qr { width: 100%; margin-inline: auto; background: #fff; border-radius: var(--radius-sm); overflow: hidden; }

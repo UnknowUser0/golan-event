@@ -69,7 +69,7 @@
 	<span>{text || placeholder || (mode === 'time' ? 'Pilih jam' : 'Pilih tanggal')}</span><Icon name={mode === 'time' ? 'clock' : 'calendar'} size={18} />
 </button>
 {#if open && btn}
-	<div class="pop" transition:popIn role="dialog" tabindex="-1" aria-label="Pilih tanggal dan waktu" use:floating={{ anchor: btn, close: () => (open = false) }} onkeydown={(e) => e.key === 'Escape' && ((open = false), btn?.focus())}>
+	<div class="pop" transition:popIn role="dialog" tabindex="-1" aria-label="Pilih tanggal dan waktu" use:floating={{ anchor: btn, close: () => (open = false), max: 520 }} onkeydown={(e) => e.key === 'Escape' && ((open = false), btn?.focus())}>
 		{#if mode !== 'time'}
 			<div class="head">
 				<button type="button" aria-label="Bulan sebelumnya" onclick={() => go(-1)}><Icon name="prev" size={18} /></button>

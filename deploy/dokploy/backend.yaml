@@ -285,6 +285,9 @@ services:
       USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
       ORDER_PAYMENT_TTL: ${ORDER_PAYMENT_TTL:-10m}
       ADMISSION_TOKEN_KEY: ${ADMISSION_TOKEN_KEY:?set in .env}
+      CENTRIFUGO_URL: ${CENTRIFUGO_URL:?set in .env}
+      CENTRIFUGO_API_KEY: ${CENTRIFUGO_API_KEY:?set in .env}
+      CENTRIFUGO_TOKEN_HMAC_SECRET: ${CENTRIFUGO_TOKEN_HMAC_SECRET:?set in .env}
     ports:
     - 9007:9000
   ticket-svc:

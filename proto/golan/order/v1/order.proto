@@ -117,6 +117,11 @@ message GetOrderRequest {
 message GetOrderResponse {
   Order order = 1;
   google.protobuf.Timestamp server_time = 2;
+  // Only while the order waits for payment: the page subscribes to hear the new status
+  // at once instead of polling. The channel is private, hence the subscription token.
+  string realtime_token = 3;
+  string realtime_subscription_token = 4;
+  string realtime_channel = 5;
 }
 
 message ListMyOrdersRequest {

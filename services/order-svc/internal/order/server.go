@@ -33,6 +33,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/admission"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/paging"
+	"github.com/UnknowUser0/golan-event/pkg/realtime"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
 )
 
@@ -78,6 +79,9 @@ type Server struct {
 	fee          atomic.Pointer[Fee] // LoadFee/FeeLoop keep it fresh
 	TTL          time.Duration       // how long a QRIS stays payable (spec §5: 10 min)
 	AdmissionKey []byte
+	// RealtimeKey signs Centrifugo tokens; Publish sends to a channel. Either nil: no live updates, polling only.
+	RealtimeKey []byte
+	Publish     func(ctx context.Context, channel string, data any) error
 }
 
 const cols = `id, user_id, event_id, organization_id, tier_id, event_title, tier_name, quantity, unit_price, discount,
@@ -316,6 +320,7 @@ func (s *Server) abandon(ctx context.Context, id uuid.UUID, to string) {
 		return
 	}
 	if released {
+		s.push(ctx, id, to)
 		// A failure here is healed by inventory-svc's own expiry sweep.
 		if _, err := s.Inventory.Release(ctx, &inventoryv1.ReleaseRequest{OrderId: id.String()}); err != nil {
 			slog.Warn("order: release failed, inventory sweep will free it", "order", id, "err", err)
@@ -327,6 +332,14 @@ func (s *Server) abandon(ctx context.Context, id uuid.UUID, to string) {
 // that already gave its limit back (expired/cancelled, then paid late)
 // takes it again; errLimit means it can't.
 func (s *Server) issue(ctx context.Context, id uuid.UUID, paidAt time.Time) error {
+	if err := s.issueTx(ctx, id, paidAt); err != nil {
+		return err
+	}
+	s.push(ctx, id, "issued")
+	return nil
+}
+
+func (s *Server) issueTx(ctx context.Context, id uuid.UUID, paidAt time.Time) error {
 	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		var user string
 		var tier uuid.UUID
@@ -394,7 +407,32 @@ func (s *Server) GetOrder(ctx context.Context, r *orderv1.GetOrderRequest) (*ord
 	if err != nil {
 		return nil, err
 	}
-	return &orderv1.GetOrderResponse{Order: o, ServerTime: timestamppb.Now()}, nil
+	res := &orderv1.GetOrderResponse{Order: o, ServerTime: timestamppb.Now()}
+	if o.Status == orderv1.OrderStatus_ORDER_STATUS_PENDING_PAYMENT && len(s.RealtimeKey) > 0 {
+		c, _ := auth.Require(ctx) // owned() already checked
+		exp := time.Now().Add(time.Hour)
+		res.RealtimeChannel = orderChannel(o.Id)
+		if res.RealtimeToken, err = realtime.ConnToken(s.RealtimeKey, c.Sub, exp); err != nil {
+			return nil, err
+		}
+		if res.RealtimeSubscriptionToken, err = realtime.SubToken(s.RealtimeKey, c.Sub, res.RealtimeChannel, exp); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func orderChannel(id string) string { return "order:" + id }
+
+// push tells the buyer's open order page that the status changed. Best effort:
+// the page still polls slowly, so a lost message only delays it.
+func (s *Server) push(ctx context.Context, id uuid.UUID, st string) {
+	if s.Publish == nil {
+		return
+	}
+	if err := s.Publish(context.WithoutCancel(ctx), orderChannel(id.String()), map[string]string{"type": "order", "status": st}); err != nil {
+		slog.Warn("order: push failed", "order", id, "err", err)
+	}
 }
 
 func (s *Server) ListMyOrders(ctx context.Context, r *orderv1.ListMyOrdersRequest) (*orderv1.ListMyOrdersResponse, error) {

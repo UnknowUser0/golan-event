@@ -1,10 +1,13 @@
 // Shared by Select and DateTime: a popup that is fixed to the viewport (so no
 // card or hero can clip it), placed under its button, flipped above when short of room.
-export function floating(pop: HTMLElement, opts: { anchor: HTMLElement; close: () => void }) {
+export function floating(pop: HTMLElement, opts: { anchor: HTMLElement; close: () => void; max?: number }) {
+	// Moved to <body>: an ancestor with a view-transition-name (the workspace <main>) or a transform
+	// becomes the containing block of fixed children and would clip or shift the popup.
+	document.body.append(pop);
 	const place = () => {
 		const r = opts.anchor.getBoundingClientRect();
 		// tall lists scroll inside the popup instead of filling the screen
-		pop.style.maxHeight = `${Math.min(innerHeight - 16, 320)}px`;
+		pop.style.maxHeight = `${Math.min(innerHeight - 16, opts.max ?? 320)}px`;
 		pop.style.overscrollBehavior = 'contain';
 		pop.style.overflowY = 'auto';
 		const h = pop.offsetHeight;
