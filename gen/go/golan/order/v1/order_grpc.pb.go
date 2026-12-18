@@ -19,15 +19,17 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	OrderService_CreateOrder_FullMethodName     = "/golan.order.v1.OrderService/CreateOrder"
-	OrderService_GetOrder_FullMethodName        = "/golan.order.v1.OrderService/GetOrder"
-	OrderService_ListMyOrders_FullMethodName    = "/golan.order.v1.OrderService/ListMyOrders"
-	OrderService_CancelOrder_FullMethodName     = "/golan.order.v1.OrderService/CancelOrder"
-	OrderService_CreatePromo_FullMethodName     = "/golan.order.v1.OrderService/CreatePromo"
-	OrderService_ListPromos_FullMethodName      = "/golan.order.v1.OrderService/ListPromos"
-	OrderService_ListEventOrders_FullMethodName = "/golan.order.v1.OrderService/ListEventOrders"
-	OrderService_GetPlatformFee_FullMethodName  = "/golan.order.v1.OrderService/GetPlatformFee"
-	OrderService_SetPlatformFee_FullMethodName  = "/golan.order.v1.OrderService/SetPlatformFee"
+	OrderService_CreateOrder_FullMethodName       = "/golan.order.v1.OrderService/CreateOrder"
+	OrderService_GetOrder_FullMethodName          = "/golan.order.v1.OrderService/GetOrder"
+	OrderService_ListMyOrders_FullMethodName      = "/golan.order.v1.OrderService/ListMyOrders"
+	OrderService_CancelOrder_FullMethodName       = "/golan.order.v1.OrderService/CancelOrder"
+	OrderService_CreatePromo_FullMethodName       = "/golan.order.v1.OrderService/CreatePromo"
+	OrderService_ListPromos_FullMethodName        = "/golan.order.v1.OrderService/ListPromos"
+	OrderService_ListEventOrders_FullMethodName   = "/golan.order.v1.OrderService/ListEventOrders"
+	OrderService_GetPlatformFee_FullMethodName    = "/golan.order.v1.OrderService/GetPlatformFee"
+	OrderService_SetPlatformFee_FullMethodName    = "/golan.order.v1.OrderService/SetPlatformFee"
+	OrderService_CancelPlatformFee_FullMethodName = "/golan.order.v1.OrderService/CancelPlatformFee"
+	OrderService_GetFinanceSummary_FullMethodName = "/golan.order.v1.OrderService/GetFinanceSummary"
 )
 
 // OrderServiceClient is the client API for OrderService service.
@@ -50,6 +52,10 @@ type OrderServiceClient interface {
 	// Super admin only: the platform fee on every paid ticket.
 	GetPlatformFee(ctx context.Context, in *GetPlatformFeeRequest, opts ...grpc.CallOption) (*GetPlatformFeeResponse, error)
 	SetPlatformFee(ctx context.Context, in *SetPlatformFeeRequest, opts ...grpc.CallOption) (*SetPlatformFeeResponse, error)
+	// Drops a fee that has not taken effect yet.
+	CancelPlatformFee(ctx context.Context, in *CancelPlatformFeeRequest, opts ...grpc.CallOption) (*CancelPlatformFeeResponse, error)
+	// Super admin only: money in and out of the platform over a period.
+	GetFinanceSummary(ctx context.Context, in *GetFinanceSummaryRequest, opts ...grpc.CallOption) (*GetFinanceSummaryResponse, error)
 }
 
 type orderServiceClient struct {
@@ -150,6 +156,26 @@ func (c *orderServiceClient) SetPlatformFee(ctx context.Context, in *SetPlatform
 	return out, nil
 }
 
+func (c *orderServiceClient) CancelPlatformFee(ctx context.Context, in *CancelPlatformFeeRequest, opts ...grpc.CallOption) (*CancelPlatformFeeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelPlatformFeeResponse)
+	err := c.cc.Invoke(ctx, OrderService_CancelPlatformFee_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orderServiceClient) GetFinanceSummary(ctx context.Context, in *GetFinanceSummaryRequest, opts ...grpc.CallOption) (*GetFinanceSummaryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetFinanceSummaryResponse)
+	err := c.cc.Invoke(ctx, OrderService_GetFinanceSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OrderServiceServer is the server API for OrderService service.
 // All implementations must embed UnimplementedOrderServiceServer
 // for forward compatibility.
@@ -170,6 +196,10 @@ type OrderServiceServer interface {
 	// Super admin only: the platform fee on every paid ticket.
 	GetPlatformFee(context.Context, *GetPlatformFeeRequest) (*GetPlatformFeeResponse, error)
 	SetPlatformFee(context.Context, *SetPlatformFeeRequest) (*SetPlatformFeeResponse, error)
+	// Drops a fee that has not taken effect yet.
+	CancelPlatformFee(context.Context, *CancelPlatformFeeRequest) (*CancelPlatformFeeResponse, error)
+	// Super admin only: money in and out of the platform over a period.
+	GetFinanceSummary(context.Context, *GetFinanceSummaryRequest) (*GetFinanceSummaryResponse, error)
 	mustEmbedUnimplementedOrderServiceServer()
 }
 
@@ -206,6 +236,12 @@ func (UnimplementedOrderServiceServer) GetPlatformFee(context.Context, *GetPlatf
 }
 func (UnimplementedOrderServiceServer) SetPlatformFee(context.Context, *SetPlatformFeeRequest) (*SetPlatformFeeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetPlatformFee not implemented")
+}
+func (UnimplementedOrderServiceServer) CancelPlatformFee(context.Context, *CancelPlatformFeeRequest) (*CancelPlatformFeeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelPlatformFee not implemented")
+}
+func (UnimplementedOrderServiceServer) GetFinanceSummary(context.Context, *GetFinanceSummaryRequest) (*GetFinanceSummaryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFinanceSummary not implemented")
 }
 func (UnimplementedOrderServiceServer) mustEmbedUnimplementedOrderServiceServer() {}
 func (UnimplementedOrderServiceServer) testEmbeddedByValue()                      {}
@@ -390,6 +426,42 @@ func _OrderService_SetPlatformFee_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrderService_CancelPlatformFee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelPlatformFeeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServiceServer).CancelPlatformFee(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderService_CancelPlatformFee_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServiceServer).CancelPlatformFee(ctx, req.(*CancelPlatformFeeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrderService_GetFinanceSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFinanceSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServiceServer).GetFinanceSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderService_GetFinanceSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServiceServer).GetFinanceSummary(ctx, req.(*GetFinanceSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OrderService_ServiceDesc is the grpc.ServiceDesc for OrderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -432,6 +504,14 @@ var OrderService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetPlatformFee",
 			Handler:    _OrderService_SetPlatformFee_Handler,
+		},
+		{
+			MethodName: "CancelPlatformFee",
+			Handler:    _OrderService_CancelPlatformFee_Handler,
+		},
+		{
+			MethodName: "GetFinanceSummary",
+			Handler:    _OrderService_GetFinanceSummary_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

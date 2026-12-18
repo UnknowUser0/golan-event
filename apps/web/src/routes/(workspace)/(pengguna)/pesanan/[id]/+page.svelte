@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Centrifuge } from 'centrifuge';
 	import { invalidateAll } from '$app/navigation';
-	import { countdown, formatPrice, orderLabel } from '@golan/ui/format';
+	import { countdown, formatPrice, formatShort, orderLabel } from '@golan/ui/format';
 	import Burst from '@golan/ui/Burst.svelte';
+	import OrderThumb from '#lib/components/OrderThumb.svelte';
 	let { data, form } = $props();
 	const o = $derived(data.order);
 	const pending = $derived(o.status === 'ORDER_STATUS_PENDING_PAYMENT');
@@ -47,13 +48,15 @@
 <svelte:head><title>Pesanan · Golan Event</title></svelte:head>
 
 <section class="stack narrow">
-	<header>
-		<p class="muted">{o.eventTitle}</p>
-		<h1>{o.quantity}× {o.tierName}</h1>
-		<span class="badge {label.tone}" role="status">{label.text}</span>
-		{#if data.rt}<small class="muted live" class:on={live} aria-live="polite">{live ? 'Terhubung langsung, status berubah otomatis' : 'Menghubungkan, sementara dicek tiap beberapa detik'}</small>{/if}
+	<header class="hero">
+		<OrderThumb src={data.brief?.cover} id={o.eventId} size="lg" />
+		<div class="ht">
+			<span class="badge {label.tone}" role="status">{label.text}</span>
+			<h1 class="display">{o.eventTitle}</h1>
+			<p class="muted">{o.quantity}× {o.tierName}{#if data.brief} · {formatShort(data.brief.startsAt, data.brief.timezone)}{#if data.brief.city} · {data.brief.city}{/if}{/if}</p>
+			{#if data.rt}<small class="muted live" class:on={live} aria-live="polite">{live ? 'Terhubung langsung, status berubah otomatis' : 'Menghubungkan, sementara dicek tiap beberapa detik'}</small>{/if}
+		</div>
 	</header>
-
 
 	{#if pending}
 		<div class="card stack pay">
@@ -94,14 +97,17 @@
 </section>
 
 <style>
-	.narrow { max-width: 32rem; margin-inline: auto; }
+	.narrow { display: contents; max-width: 32rem; margin-inline: auto; gap: var(--space-4); }
+	.hero { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+	.hero h1 { margin: var(--space-2) 0 var(--space-1); }
+	.ht p { margin: 0; }
 	.live { display: block; margin-top: var(--space-2); }
 	.live.on { color: var(--color-ok-text); }
 	.pay { text-align: center; }
 	.total { font-size: var(--text-xl); font-weight: var(--weight-extrabold); margin: 0; }
 	.qr { width: 100%; margin-inline: auto; background: #fff; border-radius: var(--radius-sm); overflow: hidden; }
 	.qr :global(svg) { display: block; width: 100%; height: auto; }
-	.summary { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+	.summary { border-style: dashed; display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
 	.summary dd { margin: 0; text-align: right; }
 	.mono { font-family: ui-monospace, monospace; font-size: var(--text-xs); word-break: break-all; }
 </style>

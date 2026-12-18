@@ -25,6 +25,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/audit"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/crypto"
+	"github.com/UnknowUser0/golan-event/pkg/paging"
 )
 
 type Server struct {
@@ -523,6 +524,28 @@ func (s *Server) ListKycSubmissions(ctx context.Context, r *orgv1.ListKycSubmiss
 		resp.Submissions = append(resp.Submissions, k)
 	}
 	return resp, rows.Err()
+}
+
+func (s *Server) ListOrganizations(ctx context.Context, r *orgv1.ListOrganizationsRequest) (*orgv1.ListOrganizationsResponse, error) {
+	if _, err := s.requireSuperAdmin(ctx); err != nil {
+		return nil, err
+	}
+	limit, offset := paging.Parse(r.GetPageToken(), r.GetPageSize(), 24, 60)
+	like := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(strings.TrimSpace(r.GetQuery())) + "%"
+	rows, err := s.DB.Query(ctx, `SELECT `+orgCols+` FROM organizations o LEFT JOIN kyc k ON k.organization_id = o.id
+		WHERE o.name ILIKE $1 OR o.slug ILIKE $1 OR o.city ILIKE $1 ORDER BY lower(o.name), o.id LIMIT $2 OFFSET $3`, like, limit+1, offset)
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (*orgv1.Organization, error) { return scanOrg(r) })
+	if err != nil {
+		return nil, err
+	}
+	next := paging.Next(offset, limit, len(list))
+	if len(list) > limit {
+		list = list[:limit]
+	}
+	return &orgv1.ListOrganizationsResponse{Organizations: list, NextPageToken: next}, nil
 }
 
 func (s *Server) SetPayoutAccount(ctx context.Context, r *orgv1.SetPayoutAccountRequest) (*orgv1.SetPayoutAccountResponse, error) {

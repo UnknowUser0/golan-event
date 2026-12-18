@@ -13,7 +13,7 @@ export const load: PageServerLoad = async (event) => {
 const body = (f: FormData) => ({ name: f.get('name'), logoMediaId: f.get('logoMediaId') ?? '', websiteUrl: f.get('websiteUrl') ?? '' });
 
 export const actions: Actions = {
-	create: formAction((f, ev) => api(ev, '/api/v1/admin/partners', { method: 'POST', body: body(f) })),
-	update: formAction((f, ev) => api(ev, `/api/v1/admin/partners/${encodeURIComponent(String(f.get('id')))}`, { method: 'PATCH', body: body(f) })),
-	remove: formAction((f, ev) => api(ev, `/api/v1/admin/partners/${encodeURIComponent(String(f.get('id')))}`, { method: 'DELETE' }))
+	create: formAction((f, ev) => api(ev, '/api/v1/admin/partners', { method: 'POST', body: body(f) }), 'Mitra ditambahkan.'),
+	update: formAction((f, ev) => api(ev, `/api/v1/admin/partners/${encodeURIComponent(String(f.get('id')))}`, { method: 'PATCH', body: body(f) }), 'Mitra disimpan.'),
+	remove: formAction((f, ev) => api(ev, `/api/v1/admin/partners/${encodeURIComponent(String(f.get('id')))}`, { method: 'DELETE' }), 'Mitra dihapus.')
 };

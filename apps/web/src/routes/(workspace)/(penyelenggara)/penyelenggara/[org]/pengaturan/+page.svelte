@@ -44,8 +44,8 @@
 			<header class="sh"><h2 id="h-profil">Profil publik</h2><p class="muted">Yang dilihat pembeli di halaman organisasi dan kartu acara.</p></header>
 			<form method="POST" action="?/save" use:enhance class="form">
 				<div class="media">
-					<Upload name="bannerMediaId" label="Banner (disarankan 1600×400)" value={b.org.bannerMediaId ?? ''} preview={b.banner} />
-					<Upload name="logoMediaId" label="Foto profil atau logo" value={b.org.logoMediaId} preview={b.logo} />
+					<Upload name="bannerMediaId" label="Banner" aspect={4} outWidth={1600} value={b.org.bannerMediaId ?? ''} preview={b.banner} />
+					<Upload name="logoMediaId" label="Foto profil atau logo" aspect={1} outWidth={512} value={b.org.logoMediaId} preview={b.logo} />
 				</div>
 				<div class="field"><label for="name">Nama yang tampil</label><input id="name" name="name" required minlength="2" maxlength="100" value={b.org.name} /></div>
 				<div class="field"><span class="lbl">Topik, pilih 1 sampai 3</span><TopicPicker value={b.org.topics ?? []} /></div>

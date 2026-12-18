@@ -12,10 +12,10 @@
 </svelte:element>
 
 <style>
-	.m { display: grid; gap: 2px; align-content: start; color: inherit; text-decoration: none; transition: translate var(--duration-base) var(--ease-out); }
+	.m { container-type: inline-size; display: grid; gap: 2px; align-content: start; color: inherit; text-decoration: none; transition: translate var(--duration-base) var(--ease-out); }
 	a.m:hover { translate: 0 -3px; }
 	.ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--kuning); color: var(--tinta); margin-bottom: var(--space-2); }
 	.l { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: var(--weight-bold); }
-	.n { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+	.n { font-size: clamp(1.3rem, 12cqi, 2rem); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.h { font-size: var(--text-xs); color: var(--color-text-muted); }
 </style>

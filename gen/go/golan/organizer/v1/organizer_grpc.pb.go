@@ -29,6 +29,7 @@ const (
 	OrganizerService_SubmitKyc_FullMethodName             = "/golan.organizer.v1.OrganizerService/SubmitKyc"
 	OrganizerService_ReviewKyc_FullMethodName             = "/golan.organizer.v1.OrganizerService/ReviewKyc"
 	OrganizerService_ListKycSubmissions_FullMethodName    = "/golan.organizer.v1.OrganizerService/ListKycSubmissions"
+	OrganizerService_ListOrganizations_FullMethodName     = "/golan.organizer.v1.OrganizerService/ListOrganizations"
 	OrganizerService_SetPayoutAccount_FullMethodName      = "/golan.organizer.v1.OrganizerService/SetPayoutAccount"
 	OrganizerService_GetPayoutAccount_FullMethodName      = "/golan.organizer.v1.OrganizerService/GetPayoutAccount"
 	OrganizerService_ListUserOrganizations_FullMethodName = "/golan.organizer.v1.OrganizerService/ListUserOrganizations"
@@ -58,6 +59,8 @@ type OrganizerServiceClient interface {
 	ReviewKyc(ctx context.Context, in *ReviewKycRequest, opts ...grpc.CallOption) (*ReviewKycResponse, error)
 	// Super admin only.
 	ListKycSubmissions(ctx context.Context, in *ListKycSubmissionsRequest, opts ...grpc.CallOption) (*ListKycSubmissionsResponse, error)
+	// Super admin only: every organization, searchable by name, slug or city (for pickers).
+	ListOrganizations(ctx context.Context, in *ListOrganizationsRequest, opts ...grpc.CallOption) (*ListOrganizationsResponse, error)
 	// Owner only; needs approved KYC.
 	SetPayoutAccount(ctx context.Context, in *SetPayoutAccountRequest, opts ...grpc.CallOption) (*SetPayoutAccountResponse, error)
 	GetPayoutAccount(ctx context.Context, in *GetPayoutAccountRequest, opts ...grpc.CallOption) (*GetPayoutAccountResponse, error)
@@ -182,6 +185,16 @@ func (c *organizerServiceClient) ListKycSubmissions(ctx context.Context, in *Lis
 	return out, nil
 }
 
+func (c *organizerServiceClient) ListOrganizations(ctx context.Context, in *ListOrganizationsRequest, opts ...grpc.CallOption) (*ListOrganizationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOrganizationsResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_ListOrganizations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *organizerServiceClient) SetPayoutAccount(ctx context.Context, in *SetPayoutAccountRequest, opts ...grpc.CallOption) (*SetPayoutAccountResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetPayoutAccountResponse)
@@ -290,6 +303,8 @@ type OrganizerServiceServer interface {
 	ReviewKyc(context.Context, *ReviewKycRequest) (*ReviewKycResponse, error)
 	// Super admin only.
 	ListKycSubmissions(context.Context, *ListKycSubmissionsRequest) (*ListKycSubmissionsResponse, error)
+	// Super admin only: every organization, searchable by name, slug or city (for pickers).
+	ListOrganizations(context.Context, *ListOrganizationsRequest) (*ListOrganizationsResponse, error)
 	// Owner only; needs approved KYC.
 	SetPayoutAccount(context.Context, *SetPayoutAccountRequest) (*SetPayoutAccountResponse, error)
 	GetPayoutAccount(context.Context, *GetPayoutAccountRequest) (*GetPayoutAccountResponse, error)
@@ -343,6 +358,9 @@ func (UnimplementedOrganizerServiceServer) ReviewKyc(context.Context, *ReviewKyc
 }
 func (UnimplementedOrganizerServiceServer) ListKycSubmissions(context.Context, *ListKycSubmissionsRequest) (*ListKycSubmissionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListKycSubmissions not implemented")
+}
+func (UnimplementedOrganizerServiceServer) ListOrganizations(context.Context, *ListOrganizationsRequest) (*ListOrganizationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOrganizations not implemented")
 }
 func (UnimplementedOrganizerServiceServer) SetPayoutAccount(context.Context, *SetPayoutAccountRequest) (*SetPayoutAccountResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetPayoutAccount not implemented")
@@ -572,6 +590,24 @@ func _OrganizerService_ListKycSubmissions_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrganizerService_ListOrganizations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOrganizationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).ListOrganizations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_ListOrganizations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).ListOrganizations(ctx, req.(*ListOrganizationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrganizerService_SetPayoutAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SetPayoutAccountRequest)
 	if err := dec(in); err != nil {
@@ -780,6 +816,10 @@ var OrganizerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListKycSubmissions",
 			Handler:    _OrganizerService_ListKycSubmissions_Handler,
+		},
+		{
+			MethodName: "ListOrganizations",
+			Handler:    _OrganizerService_ListOrganizations_Handler,
 		},
 		{
 			MethodName: "SetPayoutAccount",

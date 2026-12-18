@@ -360,6 +360,7 @@ const routes: [string, RegExp, H][] = [
 	}],
 	['PATCH', /^\/api\/v1\/events\/[^/]+$/, () => ({})],
 	// admin
+	['GET', /^\/api\/v1\/admin\/organizations$/, (_, q) => { const t = (q.get('query') ?? '').toLowerCase(); const r = slice(ORGS.filter((o) => !t || [o.name, o.slug, o.city].some((v) => v?.toLowerCase().includes(t))), q); return { organizations: r.rows, nextPageToken: r.nextPageToken }; }],
 	['GET', /^\/api\/v1\/admin\/kyc$/, () => ({ submissions: [{ organizationId: 'org-2', organizationName: ORGS[1].name, legalName: 'CV Kopi Nusantara Kolektif', documentMediaId: 'doc-1', submittedAt: at(-1), organization: ORGS[1] }] })],
 	['GET', /^\/api\/v1\/admin\/users$/, (_, q) => {
 		const term = (q.get('query') ?? '').toLowerCase();
@@ -401,8 +402,34 @@ const routes: [string, RegExp, H][] = [
 		const { rows, nextPageToken } = slice(AUDIT.filter((a) => (!q.get('service') || a.service === q.get('service')) && (!q.get('targetId') || a.targetId === q.get('targetId'))), q);
 		return { entries: rows, nextPageToken };
 	}],
-	['GET', /^\/api\/v1\/admin\/platform-fee$/, () => ({ fee: { bps: 500, flat: m(2500), updatedAt: at(-20), updatedBy: 'admin@example.com' } })],
+	['GET', /^\/api\/v1\/admin\/platform-fee$/, () => {
+		const by = ADMIN.id;
+		const fees = [
+			{ id: 'fee-3', bps: 700, flat: m(2500), effectiveFrom: at(20, 0), updatedAt: at(-1), updatedBy: by },
+			{ id: 'fee-2', bps: 500, flat: m(2500), effectiveFrom: at(-20), updatedAt: at(-21), updatedBy: by },
+			{ id: 'fee-1', bps: 400, flat: m(0), effectiveFrom: at(-200), updatedAt: at(-200), updatedBy: 'migration' }
+		];
+		return { fee: fees[1], fees };
+	}],
 	['PUT', /^\/api\/v1\/admin\/platform-fee$/, () => ({})],
+	['DELETE', /^\/api\/v1\/admin\/platform-fee\/[^/]+$/, () => ({})],
+	['GET', /^\/api\/v1\/admin\/finance\/summary$/, (_, q) => {
+		const days = Number(q.get('days') ?? 30);
+		const series = Array.from({ length: days }, (_, i) => {
+			const d = new Date(Date.now() - (days - 1 - i) * 864e5 + 7 * 36e5);
+			const orders = (i * 7 + 3) % 11 + (i % 7 === 5 ? 9 : 0);
+			const gross = orders * 185_000;
+			return { date: d.toISOString().slice(0, 10), gross: m(gross), platformFee: m(Math.round(gross * 0.05) + orders * 2500), orders: String(orders) };
+		});
+		const sum = (f: (x: (typeof series)[number]) => number) => series.reduce((a, x) => a + f(x), 0);
+		const gross = sum((x) => Number(x.gross.idr)), fee = sum((x) => Number(x.platformFee.idr)), orders = sum((x) => Number(x.orders));
+		const totals = (k: number) => ({ gross: m(Math.round(gross * k)), platformFee: m(Math.round(fee * k)), orders: String(Math.round(orders * k)), tickets: String(Math.round(orders * 2.3 * k)), refunded: m(Math.round(gross * 0.03 * k)), refunds: String(Math.round(orders * 0.03 * k)), unpaid: String(Math.round(orders * 0.4 * k)) });
+		return {
+			days, totals: totals(1), previous: totals(0.85), series, lifetimeFee: m(fee * 6),
+			topEvents: [['Senandika Malam', 0.42], ['Jazz di Taman Kota', 0.3], ['Konferensi Pengembang', 0.18]].map(([name, k], i) => ({ id: 'ev-' + i, name, gross: m(Math.round(gross * Number(k))), platformFee: m(Math.round(fee * Number(k))), tickets: String(Math.round(orders * Number(k) * 2.3)) })),
+			topOrganizations: ORGS.map((o, i) => ({ id: o.id, name: '', gross: m(Math.round(gross * [0.6, 0.25, 0.15][i])), platformFee: m(Math.round(fee * [0.6, 0.25, 0.15][i])), tickets: '10' }))
+		};
+	}],
 	['GET', /^\/api\/v1\/admin\/events\/hidden$/, () => ({ events: EVENTS.filter((e) => e.status === 'EVENT_STATUS_HIDDEN') })],
 	['POST', /^\/api\/v1\/admin\/events\/[^/]+:moderate$/, () => ({})],
 	['GET', /^\/api\/v1\/admin\/payout-policies$/, () => ({ defaultPolicy: POLICY, overrides: [{ ...POLICY, organizationId: 'org-3', payoutDayOfMonth: 10 }] })],

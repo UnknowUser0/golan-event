@@ -99,7 +99,7 @@
 		<a class="btn ghost" href="/cari" onclick={back}><Icon name="arrow-left" size={18} /> Kembali</a>
 		<form method="POST" action={data.saved ? '?/hapus' : '?/simpan'} use:enhance>
 			<input type="hidden" name="eventId" value={ev.id} />
-			<button class="btn ghost" aria-pressed={data.saved}><Icon name="star" size={18} /> {data.saved ? 'Tersimpan' : 'Simpan acara'}</button>
+			<button class="btn save" class:on={data.saved} aria-pressed={data.saved}><span class="star"><Icon name="star" size={18} /></span> {data.saved ? 'Tersimpan' : 'Simpan acara'}</button>
 		</form>
 	</div>
 	{#if ev.status === 'EVENT_STATUS_DRAFT'}<p class="alert ok">Draf: hanya tim penyelenggara yang bisa melihat halaman ini.</p>{/if}
@@ -234,6 +234,17 @@
 
 <style>
 	.page { display: grid; gap: var(--space-6); }
+	/* Solid, so it never reads as the see-through Back button; the star pops when it flips. */
+	.save { background: var(--kuning); color: var(--tinta); border: 2px solid var(--color-text); box-shadow: 3px 4px 0 var(--color-text); }
+	.save:hover { transform: translate(-1px, -2px); box-shadow: 4px 6px 0 var(--color-text); }
+	.save:active:not(:disabled) { transform: translate(3px, 4px); box-shadow: 0 0 0 var(--color-text); }
+	.save.on { background: var(--tinta); color: #fff; }
+	.save.on .star { color: var(--kuning); }
+	.save.on .star :global(svg) { fill: currentColor; }
+	.save .star { display: inline-flex; }
+	.save:active .star { animation: pop 0.4s var(--ease-out); }
+	@keyframes pop { 0% { scale: 1; rotate: 0deg; } 40% { scale: 1.6; rotate: 25deg; } 100% { scale: 1; rotate: 0deg; } }
+	@media (prefers-reduced-motion: reduce) { .save:active .star { animation: none; } }
 	.bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 	.frame { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; border: 2px solid var(--color-text); box-shadow: 6px 6px 0 var(--color-text); background: var(--color-hero); }
 	@media (min-width: 860px) { .frame { aspect-ratio: 16 / 6; } }

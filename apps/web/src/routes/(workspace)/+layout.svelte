@@ -100,7 +100,7 @@
 		</div>
 	</aside>
 
-	<div class="col">
+	<div class="workspace-main">
 		<header class="bar">
 			<button type="button" class="burger" aria-expanded={open} aria-controls="ws-side" aria-label={open ? 'Tutup menu' : 'Buka menu'} onclick={() => (open = !open)}><Icon name={open ? 'x' : 'menu'} size={20} /></button>
 			{@render foldBtn()}
@@ -158,7 +158,7 @@
 	.me { min-height: 52px; border-color: transparent; background: transparent; padding: var(--space-1) var(--space-2); }
 	.av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; }
 	.ini { display: grid; place-items: center; background: var(--merah-muda); color: var(--tinta); font-weight: var(--weight-extrabold); }
-	.col { min-width: 0; min-height: 0; height: 100dvh; display: flex; flex-direction: column; }
+	.workspace-main { min-width: 0; min-height: 0; height: 100dvh; display: flex; flex-direction: column; }
 	/* Stays put while the page scrolls, so the page context and shortcuts are always in view. */
 	.bar { flex: none; min-height: 64px; z-index: 30; display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) var(--space-8) var(--space-4) 0; padding: var(--space-2) var(--space-3); background: var(--color-surface); border: 2px solid var(--color-text); border-radius: 28px; box-shadow: 5px 5px 0 var(--color-text); }
 	.ctx { display: grid; min-width: 0; flex: 1; line-height: 1.2; }

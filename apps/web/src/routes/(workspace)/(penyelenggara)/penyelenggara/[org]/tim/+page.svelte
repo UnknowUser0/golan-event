@@ -58,8 +58,8 @@
 
 <style>
 	h2 { font-size: var(--text-lg); }
-	.person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
-	.av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--kuning); color: var(--tinta); flex: none; }
+	.person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3); margin-top: var(--space-3); border: 2px solid var(--color-text); border-radius: 16px; box-shadow: 3px 4px 0 var(--color-text); background: var(--color-surface); }
+	.av { width: 44px; height: 44px; border: 2px solid var(--color-text); border-radius: 50%; display: grid; place-items: center; background: var(--kuning); color: var(--tinta); flex: none; }
 	.who { display: grid; gap: 2px; flex: 1 1 10rem; min-width: 0; }
 	.who span { overflow: hidden; text-overflow: ellipsis; }
 	.person form { margin: 0; }

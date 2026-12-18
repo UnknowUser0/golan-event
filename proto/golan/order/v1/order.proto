@@ -56,6 +56,14 @@ service OrderService {
       body: "*"
     };
   }
+  // Drops a fee that has not taken effect yet.
+  rpc CancelPlatformFee(CancelPlatformFeeRequest) returns (CancelPlatformFeeResponse) {
+    option (google.api.http) = {delete: "/api/v1/admin/platform-fee/{id}"};
+  }
+  // Super admin only: money in and out of the platform over a period.
+  rpc GetFinanceSummary(GetFinanceSummaryRequest) returns (GetFinanceSummaryResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/finance/summary"};
+  }
 }
 
 enum OrderStatus {
@@ -192,19 +200,81 @@ message ListEventOrdersResponse {
 message PlatformFee {
   int32 bps = 1;
   golan.common.v1.Money flat = 2;
+  // When the fee was entered, and by whom.
   google.protobuf.Timestamp updated_at = 3;
   string updated_by = 4;
+  string id = 5;
+  // From this moment on, orders use this fee (until a later one takes over).
+  google.protobuf.Timestamp effective_from = 6;
 }
 
 message GetPlatformFeeRequest {}
 
 message GetPlatformFeeResponse {
+  // The fee in force now.
   PlatformFee fee = 1;
+  // Every fee ever entered, newest effective date first.
+  repeated PlatformFee fees = 2;
 }
 
 message SetPlatformFeeRequest {
   int32 bps = 1;
   golan.common.v1.Money flat = 2;
+  // Empty means now; at most a year ahead.
+  google.protobuf.Timestamp effective_from = 3;
+}
+
+message CancelPlatformFeeRequest {
+  string id = 1;
+}
+
+message CancelPlatformFeeResponse {}
+
+message GetFinanceSummaryRequest {
+  // 7, 30, 90 or 365. Default 30.
+  int32 days = 1;
+}
+
+message FinanceTotals {
+  // Paid orders (status issued): what buyers paid, and our cut of it.
+  golan.common.v1.Money gross = 1;
+  golan.common.v1.Money platform_fee = 2;
+  int64 orders = 3;
+  int64 tickets = 4;
+  // Orders paid and then sent back.
+  golan.common.v1.Money refunded = 5;
+  int64 refunds = 6;
+  // Orders that ended without payment.
+  int64 unpaid = 7;
+}
+
+message FinanceDay {
+  // Jakarta calendar day, YYYY-MM-DD.
+  string date = 1;
+  golan.common.v1.Money gross = 2;
+  golan.common.v1.Money platform_fee = 3;
+  int64 orders = 4;
+}
+
+message FinanceTop {
+  string id = 1;
+  string name = 2;
+  golan.common.v1.Money gross = 3;
+  golan.common.v1.Money platform_fee = 4;
+  int64 tickets = 5;
+}
+
+message GetFinanceSummaryResponse {
+  int32 days = 1;
+  FinanceTotals totals = 2;
+  // The same length of time right before.
+  FinanceTotals previous = 3;
+  repeated FinanceDay series = 4;
+  repeated FinanceTop top_events = 5;
+  // id is the organization id; name is left for the caller to fill in.
+  repeated FinanceTop top_organizations = 6;
+  // Fee income since the platform started.
+  golan.common.v1.Money lifetime_fee = 7;
 }
 
 message SetPlatformFeeResponse {

@@ -25,30 +25,25 @@
 <div class="split">
 <section class="card">
 	<h2>Riwayat penarikan</h2>
-	<table>
-		<thead><tr><th>Tanggal</th><th>Jumlah</th><th>Status</th><th></th></tr></thead>
-		<tbody>
-			{#each o.withdrawals ?? [] as w (w.id)}
-				<tr>
-					<td>{formatShort(w.createdAt, tz)}</td>
-					<td>{formatRupiah(w.amount?.idr)}</td>
-					<td>
-						<span class="badge" class:good={w.status === 'WITHDRAWAL_STATUS_PAID'} class:urgent={w.status === 'WITHDRAWAL_STATUS_FAILED'}>{withdrawalLabel[w.status] ?? w.status}</span>
-						{#if w.failureReason}<br /><span class="hint">{w.failureReason}</span>{/if}
-					</td>
-					<td>
-						{#if w.status === 'WITHDRAWAL_STATUS_REQUESTED'}
-							<form method="POST" action="?/cancel" use:enhance>
-								<input type="hidden" name="id" value={w.id} /><button class="btn ghost">Batalkan</button>
-							</form>
-						{/if}
-					</td>
-				</tr>
-			{:else}
-				<tr><td colspan="4" class="muted">Belum ada penarikan.</td></tr>
-			{/each}
-		</tbody>
-	</table>
+	<div class="wds">
+		{#each o.withdrawals ?? [] as w (w.id)}
+			<div class="wd">
+				<div>
+					<strong class="display">{formatRupiah(w.amount?.idr)}</strong>
+					<p class="muted">{formatShort(w.createdAt, tz)}</p>
+					{#if w.failureReason}<p class="hint">{w.failureReason}</p>{/if}
+				</div>
+				<span class="badge" class:good={w.status === 'WITHDRAWAL_STATUS_PAID'} class:urgent={w.status === 'WITHDRAWAL_STATUS_FAILED'}>{withdrawalLabel[w.status] ?? w.status}</span>
+				{#if w.status === 'WITHDRAWAL_STATUS_REQUESTED'}
+					<form method="POST" action="?/cancel" use:enhance>
+						<input type="hidden" name="id" value={w.id} /><button class="btn ghost sm">Batalkan</button>
+					</form>
+				{/if}
+			</div>
+		{:else}
+			<p class="muted">Belum ada penarikan.</p>
+		{/each}
+	</div>
 </section>
 <section class="card">
 	<h2>Ajukan penarikan</h2>
@@ -77,4 +72,8 @@
 	.grow { width: 100%; }
 	form.row { display: grid; gap: var(--space-3); }
 	h2 { font-size: var(--text-lg); }
+	.wds { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+	.wd { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; justify-content: space-between; padding: var(--space-3); border: 2px solid var(--color-text); border-radius: 14px; background: var(--color-bg); }
+	.wd p { margin: 0; font-size: var(--text-sm); }
+	.wd form { margin: 0; }
 </style>

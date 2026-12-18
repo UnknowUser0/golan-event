@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '@golan/ui/Icon.svelte';
+	import { portal } from '@golan/ui/floating';
 	// A crop modal drawn by the app: drag to move, wheel or +/- to zoom, arrow keys to nudge.
 	// The picked area is drawn to a canvas at exactly the size the page needs and handed back as a Blob.
 	let { file, aspect, outWidth, round = false, title, onDone, onCancel }: {
@@ -74,7 +75,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="golan-modal crop" onkeydown={key} onpointerdown={(e) => e.target === e.currentTarget && onCancel()}>
+<div class="golan-modal crop" use:portal onkeydown={key} onpointerdown={(e) => e.target === e.currentTarget && onCancel()}>
 	<div class="golan-modal-box box" role="dialog" aria-modal="true" aria-label={title}>
 		<h2>{title}</h2>
 		<div class="frame" class:round bind:this={frame} bind:clientWidth={fw} style:aspect-ratio={aspect}

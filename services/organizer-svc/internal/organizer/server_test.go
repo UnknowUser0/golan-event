@@ -249,3 +249,29 @@ func TestParseFounded(t *testing.T) {
 		}
 	}
 }
+
+func TestListOrganizationsIsAdminOnlyAndSearchable(t *testing.T) {
+	s := newServer(t)
+	a := createOrg(t, s, "alice", "senandika-a")
+	createOrg(t, s, "bob", "kopi-b")
+	_, err := s.ListOrganizations(as("alice"), &orgv1.ListOrganizationsRequest{})
+	code(t, err, codes.PermissionDenied)
+
+	all, err := s.ListOrganizations(as("admin"), &orgv1.ListOrganizationsRequest{})
+	if err != nil || len(all.Organizations) != 2 {
+		t.Fatalf("all = %v %v", all, err)
+	}
+	one, _ := s.ListOrganizations(as("admin"), &orgv1.ListOrganizationsRequest{Query: "senandika"})
+	if len(one.Organizations) != 1 || one.Organizations[0].Id != a {
+		t.Fatalf("search = %v", one)
+	}
+	// % and _ are plain characters, not wildcards
+	none, _ := s.ListOrganizations(as("admin"), &orgv1.ListOrganizationsRequest{Query: "%"})
+	if len(none.Organizations) != 0 {
+		t.Fatalf("%% matched everything: %v", none)
+	}
+	page, _ := s.ListOrganizations(as("admin"), &orgv1.ListOrganizationsRequest{PageSize: 1})
+	if len(page.Organizations) != 1 || page.NextPageToken == "" {
+		t.Fatalf("paging = %v", page)
+	}
+}

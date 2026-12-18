@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Select from '@golan/ui/Select.svelte';
 	import Icon from '@golan/ui/Icon.svelte';
+	import Metric from '@golan/ui/Metric.svelte';
 	import Pager from '@golan/ui/Pager.svelte';
 	import { formatShort } from '@golan/ui/format';
 	let { data } = $props();
@@ -17,10 +18,10 @@
 <a class="back" href="/penyelenggara/{data.ev.organizationId}/acara/{data.ev.id}"><Icon name="arrow-left" size={16} /> {data.ev.title}</a>
 <h1>Peserta</h1>
 
-<div class="stats">
-	<div class="card"><span class="muted">Pemegang tiket</span><strong class="display">{data.total.toLocaleString('id-ID')}</strong></div>
-	<div class="card"><span class="muted">Sudah masuk</span><strong class="display">{data.inside.toLocaleString('id-ID')}</strong></div>
-	<div class="card"><span class="muted">Belum hadir</span><strong class="display">{(data.total - data.inside).toLocaleString('id-ID')}</strong></div>
+<div class="metrics m3 stats">
+	<Metric icon="ticket" label="Pemegang tiket" value={data.total.toLocaleString('id-ID')} />
+	<Metric icon="check" label="Sudah masuk" value={data.inside.toLocaleString('id-ID')} />
+	<Metric icon="users" label="Belum hadir" value={(data.total - data.inside).toLocaleString('id-ID')} />
 </div>
 <div class="meter" role="progressbar" aria-label="Peserta yang sudah masuk" aria-valuemin="0" aria-valuemax={data.total} aria-valuenow={data.inside}><span style="transform: scaleX({data.inside / Math.max(1, data.total)})"></span></div>
 
@@ -54,9 +55,7 @@
 {/if}
 
 <style>
-	.stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: var(--space-4); }
-	.stats .card { display: grid; gap: 2px; }
-	.stats strong { font-size: var(--text-xl); }
+	.stats { margin-block: var(--space-4); }
 	.filters { display: flex; gap: var(--space-3); margin-block: var(--space-4); flex-wrap: wrap; }
 	.s { position: relative; flex: 3 1 14rem; }
 	.st { flex: 1 1 12rem; }

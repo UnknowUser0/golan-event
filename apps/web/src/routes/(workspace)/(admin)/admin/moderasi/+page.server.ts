@@ -13,7 +13,7 @@ export const actions: Actions = {
 	hide: formAction(async (f, ev) => {
 		const ref = eventRef(String(f.get('event') ?? ''));
 		const reason = String(f.get('reason') ?? '').trim();
-		if (!ref) throw 'Tempel tautan atau ID acara.';
+		if (!ref) throw 'Pilih acara yang akan disembunyikan.';
 		if (!reason) throw 'Tulis alasannya. Penyelenggara akan melihatnya.';
 		// The public read resolves a slug to the id; hidden or draft events 404 there.
 		const found = await api<{ event: GolanEvent }>(ev, `/api/public/v1/events/${encodeURIComponent(ref)}`).catch((e) => {
@@ -21,8 +21,7 @@ export const actions: Actions = {
 			throw e;
 		});
 		await api(ev, `/api/v1/admin/events/${encodeURIComponent(found.event.id)}:moderate`, { method: 'POST', body: { hide: true, reason } });
-	}),
+	}, 'Acara disembunyikan.'),
 	restore: formAction((f, ev) =>
-		api(ev, `/api/v1/admin/events/${encodeURIComponent(String(f.get('id') ?? ''))}:moderate`, { method: 'POST', body: { hide: false } })
-	)
+		api(ev, `/api/v1/admin/events/${encodeURIComponent(String(f.get('id') ?? ''))}:moderate`, { method: 'POST', body: { hide: false } }), 'Acara ditayangkan lagi.')
 };

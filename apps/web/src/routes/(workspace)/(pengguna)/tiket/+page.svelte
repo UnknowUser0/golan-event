@@ -1,18 +1,13 @@
 <script lang="ts">
 	import Metric from '@golan/ui/Metric.svelte';
+	import { enhance } from '$app/forms';
+	import TicketCard from '#lib/components/TicketCard.svelte';
 	import Pager from '@golan/ui/Pager.svelte';
-	import { formatDate, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
 	const upcoming = $derived(data.tickets.filter((t) => Date.parse(t.eventEndsAt) > Date.now() && t.status !== 'TICKET_STATUS_VOID'));
 	const past = $derived(data.tickets.filter((t) => !upcoming.includes(t)));
 	const ready = $derived(upcoming.filter((t) => t.status === 'TICKET_STATUS_VALID').length);
 	const used = $derived(data.tickets.filter((t) => t.status === 'TICKET_STATUS_USED').length);
-	const statusText: Record<string, string> = {
-		TICKET_STATUS_VALID: 'Siap dipakai',
-		TICKET_STATUS_USED: 'Sudah dipakai',
-		TICKET_STATUS_VOID: 'Tidak berlaku',
-		TICKET_STATUS_TRANSFER_PENDING: 'Sedang dikirim'
-	};
 </script>
 
 <svelte:head><title>Tiket saya · Golan Event</title></svelte:head>
@@ -26,47 +21,48 @@
 </div>
 
 {#if data.incoming.length}
-	<section class="card">
+	<section class="sec">
 		<h2>Tiket kiriman untukmu</h2>
-		{#each data.incoming as t (t.id)}
-			<form class="row item" method="POST" action="?/accept">
-				<input type="hidden" name="id" value={t.id} />
-				<div><strong>{t.eventTitle}</strong><p class="muted">{t.tierName} · dari {t.holderName}</p></div>
-				<button class="btn">Terima</button>
-			</form>
-		{/each}
+		<div class="tickets">
+			{#each data.incoming as t (t.id)}
+				<TicketCard {t} from={t.holderName}>
+					<form method="POST" action="?/accept" use:enhance>
+						<input type="hidden" name="id" value={t.id} />
+						<button class="btn">Terima tiket</button>
+					</form>
+				</TicketCard>
+			{/each}
+		</div>
 	</section>
 {/if}
 
-<div class="split">
-	<section class="card">
-		<h2>Acara mendatang</h2>
+<section class="sec">
+	<h2>Acara mendatang</h2>
+	<div class="tickets">
 		{#each upcoming as t (t.id)}
-			<a class="row item" href="/tiket/{t.id}">
-				<div>
-					<strong>{t.eventTitle}</strong>
-					<p class="muted">{t.tierName} · {formatDate(t.eventStartsAt)}, {formatTime(t.eventStartsAt)}</p>
-				</div>
-				<span class="badge {t.status === 'TICKET_STATUS_VALID' ? 'good' : ''}">{statusText[t.status]}</span>
-			</a>
+			<TicketCard {t} href="/tiket/{t.id}" />
 		{:else}
 			<p class="muted">Belum ada tiket untuk acara mendatang. <a href="/cari">Cari acara</a>.</p>
 		{/each}
-	</section>
-	<section class="card">
-		<h2>Riwayat</h2>
+	</div>
+</section>
+
+<section class="sec">
+	<h2>Riwayat</h2>
+	<div class="tickets">
 		{#each past as t (t.id)}
-			<div class="item"><div><strong>{t.eventTitle}</strong><p class="muted">{t.tierName} · {statusText[t.status]}</p></div></div>
+			<TicketCard {t} past />
 		{:else}
 			<p class="muted">Tiket yang sudah lewat atau dipakai muncul di sini.</p>
 		{/each}
-		<Pager next={data.next} nextHref={(t) => `?page=${encodeURIComponent(t)}`} firstHref={data.page ? '?' : undefined} label="Halaman tiket" />
-	</section>
-</div>
+	</div>
+	<Pager next={data.next} nextHref={(t) => `?page=${encodeURIComponent(t)}`} firstHref={data.page ? '?' : undefined} label="Halaman tiket" />
+</section>
 
 <style>
-	h2 { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
-	.item { justify-content: space-between; text-decoration: none; color: inherit; padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
-	.item:hover strong { text-decoration: underline; }
-	.item p { margin: 0; }
+	.sec { margin-top: var(--space-6); }
+	h2 { font-size: var(--text-lg); margin: 0 0 var(--space-4); }
+	/* Room for the offset shadow of each ticket. */
+	.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: var(--space-5, 1.5rem) var(--space-6); padding: 0 6px 6px 0; }
+	.tickets > p { grid-column: 1 / -1; margin: 0; }
 </style>

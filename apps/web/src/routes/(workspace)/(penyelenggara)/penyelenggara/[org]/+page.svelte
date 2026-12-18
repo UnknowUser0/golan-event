@@ -2,6 +2,7 @@
 	import Bars from '@golan/ui/Bars.svelte';
 	import HBars from '@golan/ui/HBars.svelte';
 	import Metric from '@golan/ui/Metric.svelte';
+	import OrderThumb from '#lib/components/OrderThumb.svelte';
 	import Pager from '@golan/ui/Pager.svelte';
 	import { formatRupiah, formatShort, rupiahShort } from '@golan/ui/format';
 	let { data } = $props();
@@ -43,19 +44,17 @@
 		{#if owner && approved}<a class="btn" href="/penyelenggara/{b.org.id}/acara/baru">Buat acara</a>{/if}
 	</div>
 	{#if data.rows.length}
-		<div class="scroll">
-			<table>
-				<thead><tr><th>Judul</th><th>Tanggal</th><th>Status</th></tr></thead>
-				<tbody>
-					{#each data.rows as ev (ev.id)}
-						<tr>
-							<td><a href="/penyelenggara/{b.org.id}/acara/{ev.id}">{ev.title}</a></td>
-							<td>{formatShort(ev.startsAt, ev.timezone)}</td>
-							<td>{statusName[ev.status] ?? ev.status}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
+		<div class="evs">
+			{#each data.rows as ev (ev.id)}
+				<a class="ev" href="/penyelenggara/{b.org.id}/acara/{ev.id}">
+					<OrderThumb src={data.covers[ev.coverMediaId]?.card} id={ev.id} />
+					<div class="info">
+						<strong class="display">{ev.title}</strong>
+						<p class="muted">{formatShort(ev.startsAt, ev.timezone)}</p>
+					</div>
+					<span class="badge {ev.status === 'EVENT_STATUS_PUBLISHED' ? 'good' : ev.status === 'EVENT_STATUS_CANCELLED' ? 'urgent' : ''}">{statusName[ev.status] ?? ev.status}</span>
+				</a>
+			{/each}
 		</div>
 		<Pager next={data.next} nextHref={(t) => `?halaman=${encodeURIComponent(t)}#acara`} firstHref={data.first ? '?#acara' : undefined} label="Halaman acara" />
 	{:else}
@@ -68,5 +67,15 @@
 	.fill :global(.hb) { flex: 1; }
 	.fill h2 { font-size: var(--text-lg); }
 	.spread { justify-content: space-between; }
-	.scroll { overflow-x: auto; }
+	.evs { display: grid; gap: var(--space-3); padding: 0 4px 4px 0; }
+	.ev {
+		display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-2); color: inherit; text-decoration: none;
+		background: var(--color-surface); border: 2px solid var(--color-text); border-radius: 16px; box-shadow: 3px 4px 0 var(--color-text);
+		transition: translate var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+	}
+	.ev:hover, .ev:focus-visible { translate: -2px -2px; box-shadow: 5px 6px 0 var(--color-text); }
+	.ev:active { translate: 2px 2px; box-shadow: 1px 2px 0 var(--color-text); }
+	.info { min-width: 0; }
+	.info strong { line-height: 1.2; overflow-wrap: anywhere; }
+	.info p { margin: 2px 0 0; font-size: var(--text-sm); }
 </style>

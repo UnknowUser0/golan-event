@@ -1,3 +1,4 @@
+import { mediaUrls } from '#lib/server/media.ts';
 import { api } from '#lib/server/api.ts';
 import { lastDays } from '#lib/series.ts';
 import type { GolanEvent, Order } from '@golan/ui/types';
@@ -17,6 +18,7 @@ export const load: PageServerLoad = async (event) => {
 		api<{ events?: GolanEvent[]; nextPageToken?: string }>(event, `/api/v1/organizations/${id}/events?pageSize=50`)
 	]);
 	const events = recent.events ?? [];
+	const covers = await mediaUrls(event, (list.events ?? []).map((e) => e.coverMediaId));
 	const balance = money
 		? await api<{ pending?: { idr: string }; available?: { idr: string }; paidOut?: { idr: string } }>(event, `/api/v1/organizations/${id}/balance`).catch(() => null) // the page still loads if the ledger is down
 		: null;
@@ -28,6 +30,7 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		events,
 		rows: list.events ?? [],
+		covers,
 		next: list.nextPageToken ?? '',
 		first: !!token,
 		more: !!recent.nextPageToken,

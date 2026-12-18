@@ -150,7 +150,7 @@ func setup(t *testing.T, price int64, quota, perAccount int32) *rig {
 			r.jobs = append(r.jobs, subject)
 			return nil
 		}}
-	if _, err := r.s.DB.Exec(context.Background(), `UPDATE platform_fee SET bps = 300, flat_idr = 1000`); err != nil {
+	if _, err := r.s.DB.Exec(context.Background(), `UPDATE platform_fee_history SET bps = 300, flat_idr = 1000`); err != nil {
 		t.Fatal(err)
 	}
 	if err := r.s.LoadFee(context.Background()); err != nil {
@@ -511,5 +511,84 @@ func TestOrderPageGetsLiveStatus(t *testing.T) {
 	r.s.abandon(context.Background(), uuid.MustParse(o2.Id), "expired")
 	if len(pushed) != 2 || pushed[1] != "order:"+o2.Id+" expired" {
 		t.Fatalf("pushed %v", pushed)
+	}
+}
+
+func TestScheduledFeeAndHistory(t *testing.T) {
+	r := setup(t, 100_000, 100, 0)
+	ctx := context.Background()
+	if _, err := r.s.SetPlatformFee(as("admin"), &orderv1.SetPlatformFeeRequest{Bps: 100, EffectiveFrom: timestamppb.New(time.Now().AddDate(2, 0, 0))}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("a date over a year ahead: %v", err)
+	}
+	later, err := r.s.SetPlatformFee(as("admin"), &orderv1.SetPlatformFeeRequest{Bps: 900, EffectiveFrom: timestamppb.New(time.Now().Add(48 * time.Hour))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	o, err := r.buy(t, "u1", 1, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.PlatformFee.Idr != 1000+100_000*300/10_000 {
+		t.Fatalf("a scheduled fee changed today's fee: %d", o.PlatformFee.Idr)
+	}
+	g, err := r.s.GetPlatformFee(as("admin"), &orderv1.GetPlatformFeeRequest{})
+	if err != nil || g.Fee.Bps != 300 || len(g.Fees) != 2 || g.Fees[0].Id != later.Fee.Id {
+		t.Fatalf("history %v %v", g, err)
+	}
+	// Once its date passes the scheduled fee takes over, at the next refresh.
+	if _, err := r.s.DB.Exec(ctx, `UPDATE platform_fee_history SET effective_from = now() WHERE id = $1`, later.Fee.Id); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.s.LoadFee(ctx); err != nil || r.s.fee.Load().BPS != 900 {
+		t.Fatalf("scheduled fee not picked up: %v", err)
+	}
+	if _, err := r.s.CancelPlatformFee(as("admin"), &orderv1.CancelPlatformFeeRequest{Id: later.Fee.Id}); status.Code(err) != codes.FailedPrecondition {
+		t.Fatalf("cancelled a fee already in force: %v", err)
+	}
+	next, _ := r.s.SetPlatformFee(as("admin"), &orderv1.SetPlatformFeeRequest{Bps: 50, EffectiveFrom: timestamppb.New(time.Now().Add(time.Hour))})
+	if _, err := r.s.CancelPlatformFee(as("buyer"), &orderv1.CancelPlatformFeeRequest{Id: next.Fee.Id}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("non-admin cancelled: %v", err)
+	}
+	if _, err := r.s.CancelPlatformFee(as("admin"), &orderv1.CancelPlatformFeeRequest{Id: next.Fee.Id}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestFinanceSummary(t *testing.T) {
+	r := setup(t, 100_000, 100, 0)
+	ctx := context.Background()
+	if _, err := r.s.GetFinanceSummary(as("buyer"), &orderv1.GetFinanceSummaryRequest{}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("non-admin read finance: %v", err)
+	}
+	if _, err := r.s.GetFinanceSummary(as("admin"), &orderv1.GetFinanceSummaryRequest{Days: 5}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("odd period: %v", err)
+	}
+	paid, err := r.buy(t, "u1", 2, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.pay_(t, paid)
+	if _, err := r.buy(t, "u2", 1, ""); err != nil { // never paid
+		t.Fatal(err)
+	}
+	g, err := r.s.GetFinanceSummary(as("admin"), &orderv1.GetFinanceSummaryRequest{Days: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.Totals.Gross.Idr != paid.Total.Idr || g.Totals.PlatformFee.Idr != paid.PlatformFee.Idr || g.Totals.Orders != 1 || g.Totals.Tickets != 2 {
+		t.Fatalf("totals %v", g.Totals)
+	}
+	if len(g.Series) != 7 || g.Series[6].Gross.Idr != paid.Total.Idr || g.Series[0].Orders != 0 {
+		t.Fatalf("series %v", g.Series)
+	}
+	if len(g.TopEvents) != 1 || g.TopEvents[0].Name != "Konser Senja" || len(g.TopOrganizations) != 1 || g.LifetimeFee.Idr != paid.PlatformFee.Idr {
+		t.Fatalf("top %v %v %v", g.TopEvents, g.TopOrganizations, g.LifetimeFee)
+	}
+	if _, err := r.s.DB.Exec(ctx, `UPDATE orders SET status = 'refunded' WHERE id = $1`, paid.Id); err != nil {
+		t.Fatal(err)
+	}
+	g, _ = r.s.GetFinanceSummary(as("admin"), &orderv1.GetFinanceSummaryRequest{Days: 7})
+	if g.Totals.Gross.Idr != 0 || g.Totals.Refunded.Idr != paid.Total.Idr || g.Totals.Refunds != 1 || g.LifetimeFee.Idr != 0 {
+		t.Fatalf("after refund %v", g.Totals)
 	}
 }

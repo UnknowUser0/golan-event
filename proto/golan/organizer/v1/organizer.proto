@@ -57,6 +57,10 @@ service OrganizerService {
   rpc ListKycSubmissions(ListKycSubmissionsRequest) returns (ListKycSubmissionsResponse) {
     option (google.api.http) = {get: "/api/v1/admin/kyc"};
   }
+  // Super admin only: every organization, searchable by name, slug or city (for pickers).
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/organizations"};
+  }
   // Owner only; needs approved KYC.
   rpc SetPayoutAccount(SetPayoutAccountRequest) returns (SetPayoutAccountResponse) {
     option (google.api.http) = {
@@ -259,6 +263,19 @@ message KycSubmission {
   string note = 6;
   google.protobuf.Timestamp submitted_at = 7;
   Organization organization = 8;
+}
+
+message ListOrganizationsRequest {
+  string query = 1;
+  // 0 = 24; at most 60.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListOrganizationsResponse {
+  repeated Organization organizations = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
 }
 
 message ListKycSubmissionsRequest {

@@ -1533,6 +1533,120 @@ func (x *KycSubmission) GetOrganization() *Organization {
 	return nil
 }
 
+type ListOrganizationsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Query string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	// 0 = 24; at most 60.
+	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOrganizationsRequest) Reset() {
+	*x = ListOrganizationsRequest{}
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOrganizationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOrganizationsRequest) ProtoMessage() {}
+
+func (x *ListOrganizationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOrganizationsRequest.ProtoReflect.Descriptor instead.
+func (*ListOrganizationsRequest) Descriptor() ([]byte, []int) {
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ListOrganizationsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListOrganizationsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListOrganizationsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListOrganizationsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Organizations []*Organization        `protobuf:"bytes,1,rep,name=organizations,proto3" json:"organizations,omitempty"`
+	// Empty on the last page.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOrganizationsResponse) Reset() {
+	*x = ListOrganizationsResponse{}
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOrganizationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOrganizationsResponse) ProtoMessage() {}
+
+func (x *ListOrganizationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOrganizationsResponse.ProtoReflect.Descriptor instead.
+func (*ListOrganizationsResponse) Descriptor() ([]byte, []int) {
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ListOrganizationsResponse) GetOrganizations() []*Organization {
+	if x != nil {
+		return x.Organizations
+	}
+	return nil
+}
+
+func (x *ListOrganizationsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 type ListKycSubmissionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        KycStatus              `protobuf:"varint,1,opt,name=status,proto3,enum=golan.organizer.v1.KycStatus" json:"status,omitempty"`
@@ -1542,7 +1656,7 @@ type ListKycSubmissionsRequest struct {
 
 func (x *ListKycSubmissionsRequest) Reset() {
 	*x = ListKycSubmissionsRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[22]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1554,7 +1668,7 @@ func (x *ListKycSubmissionsRequest) String() string {
 func (*ListKycSubmissionsRequest) ProtoMessage() {}
 
 func (x *ListKycSubmissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[22]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1567,7 +1681,7 @@ func (x *ListKycSubmissionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListKycSubmissionsRequest.ProtoReflect.Descriptor instead.
 func (*ListKycSubmissionsRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{22}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListKycSubmissionsRequest) GetStatus() KycStatus {
@@ -1586,7 +1700,7 @@ type ListKycSubmissionsResponse struct {
 
 func (x *ListKycSubmissionsResponse) Reset() {
 	*x = ListKycSubmissionsResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[23]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1598,7 +1712,7 @@ func (x *ListKycSubmissionsResponse) String() string {
 func (*ListKycSubmissionsResponse) ProtoMessage() {}
 
 func (x *ListKycSubmissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[23]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1611,7 +1725,7 @@ func (x *ListKycSubmissionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListKycSubmissionsResponse.ProtoReflect.Descriptor instead.
 func (*ListKycSubmissionsResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{23}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListKycSubmissionsResponse) GetSubmissions() []*KycSubmission {
@@ -1634,7 +1748,7 @@ type PayoutAccount struct {
 
 func (x *PayoutAccount) Reset() {
 	*x = PayoutAccount{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[24]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1646,7 +1760,7 @@ func (x *PayoutAccount) String() string {
 func (*PayoutAccount) ProtoMessage() {}
 
 func (x *PayoutAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[24]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1659,7 +1773,7 @@ func (x *PayoutAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PayoutAccount.ProtoReflect.Descriptor instead.
 func (*PayoutAccount) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{24}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *PayoutAccount) GetBankCode() string {
@@ -1702,7 +1816,7 @@ type SetPayoutAccountRequest struct {
 
 func (x *SetPayoutAccountRequest) Reset() {
 	*x = SetPayoutAccountRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[25]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1714,7 +1828,7 @@ func (x *SetPayoutAccountRequest) String() string {
 func (*SetPayoutAccountRequest) ProtoMessage() {}
 
 func (x *SetPayoutAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[25]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1727,7 +1841,7 @@ func (x *SetPayoutAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPayoutAccountRequest.ProtoReflect.Descriptor instead.
 func (*SetPayoutAccountRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{25}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SetPayoutAccountRequest) GetOrganizationId() string {
@@ -1767,7 +1881,7 @@ type SetPayoutAccountResponse struct {
 
 func (x *SetPayoutAccountResponse) Reset() {
 	*x = SetPayoutAccountResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[26]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1779,7 +1893,7 @@ func (x *SetPayoutAccountResponse) String() string {
 func (*SetPayoutAccountResponse) ProtoMessage() {}
 
 func (x *SetPayoutAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[26]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1792,7 +1906,7 @@ func (x *SetPayoutAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPayoutAccountResponse.ProtoReflect.Descriptor instead.
 func (*SetPayoutAccountResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{26}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SetPayoutAccountResponse) GetAccount() *PayoutAccount {
@@ -1811,7 +1925,7 @@ type GetPayoutAccountRequest struct {
 
 func (x *GetPayoutAccountRequest) Reset() {
 	*x = GetPayoutAccountRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[27]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1823,7 +1937,7 @@ func (x *GetPayoutAccountRequest) String() string {
 func (*GetPayoutAccountRequest) ProtoMessage() {}
 
 func (x *GetPayoutAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[27]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1836,7 +1950,7 @@ func (x *GetPayoutAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPayoutAccountRequest.ProtoReflect.Descriptor instead.
 func (*GetPayoutAccountRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{27}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetPayoutAccountRequest) GetOrganizationId() string {
@@ -1855,7 +1969,7 @@ type GetPayoutAccountResponse struct {
 
 func (x *GetPayoutAccountResponse) Reset() {
 	*x = GetPayoutAccountResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[28]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1867,7 +1981,7 @@ func (x *GetPayoutAccountResponse) String() string {
 func (*GetPayoutAccountResponse) ProtoMessage() {}
 
 func (x *GetPayoutAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[28]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1880,7 +1994,7 @@ func (x *GetPayoutAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPayoutAccountResponse.ProtoReflect.Descriptor instead.
 func (*GetPayoutAccountResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{28}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetPayoutAccountResponse) GetAccount() *PayoutAccount {
@@ -1901,7 +2015,7 @@ type CheckMembershipRequest struct {
 
 func (x *CheckMembershipRequest) Reset() {
 	*x = CheckMembershipRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[29]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1913,7 +2027,7 @@ func (x *CheckMembershipRequest) String() string {
 func (*CheckMembershipRequest) ProtoMessage() {}
 
 func (x *CheckMembershipRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[29]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1926,7 +2040,7 @@ func (x *CheckMembershipRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckMembershipRequest.ProtoReflect.Descriptor instead.
 func (*CheckMembershipRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{29}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CheckMembershipRequest) GetOrganizationId() string {
@@ -1960,7 +2074,7 @@ type CheckMembershipResponse struct {
 
 func (x *CheckMembershipResponse) Reset() {
 	*x = CheckMembershipResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[30]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1972,7 +2086,7 @@ func (x *CheckMembershipResponse) String() string {
 func (*CheckMembershipResponse) ProtoMessage() {}
 
 func (x *CheckMembershipResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[30]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1985,7 +2099,7 @@ func (x *CheckMembershipResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckMembershipResponse.ProtoReflect.Descriptor instead.
 func (*CheckMembershipResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{30}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CheckMembershipResponse) GetMember() bool {
@@ -2011,7 +2125,7 @@ type RevealPayoutAccountRequest struct {
 
 func (x *RevealPayoutAccountRequest) Reset() {
 	*x = RevealPayoutAccountRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[31]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2023,7 +2137,7 @@ func (x *RevealPayoutAccountRequest) String() string {
 func (*RevealPayoutAccountRequest) ProtoMessage() {}
 
 func (x *RevealPayoutAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[31]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2036,7 +2150,7 @@ func (x *RevealPayoutAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevealPayoutAccountRequest.ProtoReflect.Descriptor instead.
 func (*RevealPayoutAccountRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{31}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RevealPayoutAccountRequest) GetOrganizationId() string {
@@ -2058,7 +2172,7 @@ type RevealPayoutAccountResponse struct {
 
 func (x *RevealPayoutAccountResponse) Reset() {
 	*x = RevealPayoutAccountResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[32]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2184,7 @@ func (x *RevealPayoutAccountResponse) String() string {
 func (*RevealPayoutAccountResponse) ProtoMessage() {}
 
 func (x *RevealPayoutAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[32]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2083,7 +2197,7 @@ func (x *RevealPayoutAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevealPayoutAccountResponse.ProtoReflect.Descriptor instead.
 func (*RevealPayoutAccountResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{32}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RevealPayoutAccountResponse) GetBankCode() string {
@@ -2126,7 +2240,7 @@ type Partner struct {
 
 func (x *Partner) Reset() {
 	*x = Partner{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[33]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2138,7 +2252,7 @@ func (x *Partner) String() string {
 func (*Partner) ProtoMessage() {}
 
 func (x *Partner) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[33]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2151,7 +2265,7 @@ func (x *Partner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Partner.ProtoReflect.Descriptor instead.
 func (*Partner) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{33}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *Partner) GetId() string {
@@ -2190,7 +2304,7 @@ type ListPartnersRequest struct {
 
 func (x *ListPartnersRequest) Reset() {
 	*x = ListPartnersRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[34]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2202,7 +2316,7 @@ func (x *ListPartnersRequest) String() string {
 func (*ListPartnersRequest) ProtoMessage() {}
 
 func (x *ListPartnersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[34]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2215,7 +2329,7 @@ func (x *ListPartnersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnersRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnersRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{34}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{36}
 }
 
 type ListPartnersResponse struct {
@@ -2227,7 +2341,7 @@ type ListPartnersResponse struct {
 
 func (x *ListPartnersResponse) Reset() {
 	*x = ListPartnersResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[35]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2239,7 +2353,7 @@ func (x *ListPartnersResponse) String() string {
 func (*ListPartnersResponse) ProtoMessage() {}
 
 func (x *ListPartnersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[35]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2252,7 +2366,7 @@ func (x *ListPartnersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnersResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnersResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{35}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListPartnersResponse) GetPartners() []*Partner {
@@ -2273,7 +2387,7 @@ type CreatePartnerRequest struct {
 
 func (x *CreatePartnerRequest) Reset() {
 	*x = CreatePartnerRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[36]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2285,7 +2399,7 @@ func (x *CreatePartnerRequest) String() string {
 func (*CreatePartnerRequest) ProtoMessage() {}
 
 func (x *CreatePartnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[36]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2298,7 +2412,7 @@ func (x *CreatePartnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerRequest.ProtoReflect.Descriptor instead.
 func (*CreatePartnerRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{36}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CreatePartnerRequest) GetName() string {
@@ -2331,7 +2445,7 @@ type CreatePartnerResponse struct {
 
 func (x *CreatePartnerResponse) Reset() {
 	*x = CreatePartnerResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[37]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2343,7 +2457,7 @@ func (x *CreatePartnerResponse) String() string {
 func (*CreatePartnerResponse) ProtoMessage() {}
 
 func (x *CreatePartnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[37]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2356,7 +2470,7 @@ func (x *CreatePartnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{37}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CreatePartnerResponse) GetPartner() *Partner {
@@ -2378,7 +2492,7 @@ type UpdatePartnerRequest struct {
 
 func (x *UpdatePartnerRequest) Reset() {
 	*x = UpdatePartnerRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[38]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2390,7 +2504,7 @@ func (x *UpdatePartnerRequest) String() string {
 func (*UpdatePartnerRequest) ProtoMessage() {}
 
 func (x *UpdatePartnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[38]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2403,7 +2517,7 @@ func (x *UpdatePartnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{38}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UpdatePartnerRequest) GetId() string {
@@ -2443,7 +2557,7 @@ type UpdatePartnerResponse struct {
 
 func (x *UpdatePartnerResponse) Reset() {
 	*x = UpdatePartnerResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[39]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2455,7 +2569,7 @@ func (x *UpdatePartnerResponse) String() string {
 func (*UpdatePartnerResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[39]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2468,7 +2582,7 @@ func (x *UpdatePartnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{39}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *UpdatePartnerResponse) GetPartner() *Partner {
@@ -2487,7 +2601,7 @@ type DeletePartnerRequest struct {
 
 func (x *DeletePartnerRequest) Reset() {
 	*x = DeletePartnerRequest{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[40]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2499,7 +2613,7 @@ func (x *DeletePartnerRequest) String() string {
 func (*DeletePartnerRequest) ProtoMessage() {}
 
 func (x *DeletePartnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[40]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2512,7 +2626,7 @@ func (x *DeletePartnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePartnerRequest.ProtoReflect.Descriptor instead.
 func (*DeletePartnerRequest) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{40}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *DeletePartnerRequest) GetId() string {
@@ -2530,7 +2644,7 @@ type DeletePartnerResponse struct {
 
 func (x *DeletePartnerResponse) Reset() {
 	*x = DeletePartnerResponse{}
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[41]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2542,7 +2656,7 @@ func (x *DeletePartnerResponse) String() string {
 func (*DeletePartnerResponse) ProtoMessage() {}
 
 func (x *DeletePartnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[41]
+	mi := &file_golan_organizer_v1_organizer_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2555,7 +2669,7 @@ func (x *DeletePartnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePartnerResponse.ProtoReflect.Descriptor instead.
 func (*DeletePartnerResponse) Descriptor() ([]byte, []int) {
-	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{41}
+	return file_golan_organizer_v1_organizer_proto_rawDescGZIP(), []int{43}
 }
 
 var File_golan_organizer_v1_organizer_proto protoreflect.FileDescriptor
@@ -2671,7 +2785,15 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\x06status\x18\x05 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\x06status\x12\x12\n" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x12=\n" +
 	"\fsubmitted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x12D\n" +
-	"\forganization\x18\b \x01(\v2 .golan.organizer.v1.OrganizationR\forganization\"R\n" +
+	"\forganization\x18\b \x01(\v2 .golan.organizer.v1.OrganizationR\forganization\"l\n" +
+	"\x18ListOrganizationsRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"\x8b\x01\n" +
+	"\x19ListOrganizationsResponse\x12F\n" +
+	"\rorganizations\x18\x01 \x03(\v2 .golan.organizer.v1.OrganizationR\rorganizations\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"R\n" +
 	"\x19ListKycSubmissionsRequest\x125\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\x06status\"a\n" +
 	"\x1aListKycSubmissionsResponse\x12C\n" +
@@ -2745,7 +2867,7 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\x18KYC_STATUS_NOT_SUBMITTED\x10\x01\x12\x16\n" +
 	"\x12KYC_STATUS_PENDING\x10\x02\x12\x17\n" +
 	"\x13KYC_STATUS_APPROVED\x10\x03\x12\x17\n" +
-	"\x13KYC_STATUS_REJECTED\x10\x042\xb9\x16\n" +
+	"\x13KYC_STATUS_REJECTED\x10\x042\xd1\x17\n" +
 	"\x10OrganizerService\x12\x95\x01\n" +
 	"\x12CreateOrganization\x12-.golan.organizer.v1.CreateOrganizationRequest\x1a..golan.organizer.v1.CreateOrganizationResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/organizations\x12\x95\x01\n" +
 	"\x0fGetOrganization\x12*.golan.organizer.v1.GetOrganizationRequest\x1a+.golan.organizer.v1.GetOrganizationResponse\")\x82\xd3\xe4\x93\x02#\x12!/api/public/v1/organizations/{id}\x12\x98\x01\n" +
@@ -2756,7 +2878,8 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\fRemoveMember\x12'.golan.organizer.v1.RemoveMemberRequest\x1a(.golan.organizer.v1.RemoveMemberResponse\"A\x82\xd3\xe4\x93\x02;*9/api/v1/organizations/{organization_id}/members/{user_id}\x12\x90\x01\n" +
 	"\tSubmitKyc\x12$.golan.organizer.v1.SubmitKycRequest\x1a%.golan.organizer.v1.SubmitKycResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/organizations/{organization_id}/kyc\x12\x9d\x01\n" +
 	"\tReviewKyc\x12$.golan.organizer.v1.ReviewKycRequest\x1a%.golan.organizer.v1.ReviewKycResponse\"C\x82\xd3\xe4\x93\x02=:\x01*\"8/api/v1/admin/organizations/{organization_id}/kyc:review\x12\x8e\x01\n" +
-	"\x12ListKycSubmissions\x12-.golan.organizer.v1.ListKycSubmissionsRequest\x1a..golan.organizer.v1.ListKycSubmissionsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/api/v1/admin/kyc\x12\xb0\x01\n" +
+	"\x12ListKycSubmissions\x12-.golan.organizer.v1.ListKycSubmissionsRequest\x1a..golan.organizer.v1.ListKycSubmissionsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/api/v1/admin/kyc\x12\x95\x01\n" +
+	"\x11ListOrganizations\x12,.golan.organizer.v1.ListOrganizationsRequest\x1a-.golan.organizer.v1.ListOrganizationsResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/admin/organizations\x12\xb0\x01\n" +
 	"\x10SetPayoutAccount\x12+.golan.organizer.v1.SetPayoutAccountRequest\x1a,.golan.organizer.v1.SetPayoutAccountResponse\"A\x82\xd3\xe4\x93\x02;:\x01*\x1a6/api/v1/organizations/{organization_id}/payout-account\x12\xad\x01\n" +
 	"\x10GetPayoutAccount\x12+.golan.organizer.v1.GetPayoutAccountRequest\x1a,.golan.organizer.v1.GetPayoutAccountResponse\">\x82\xd3\xe4\x93\x028\x126/api/v1/organizations/{organization_id}/payout-account\x12\xaf\x01\n" +
 	"\x15ListUserOrganizations\x120.golan.organizer.v1.ListUserOrganizationsRequest\x1a/.golan.organizer.v1.ListMyOrganizationsResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/admin/users/{user_id}/organizations\x12\x82\x01\n" +
@@ -2780,7 +2903,7 @@ func file_golan_organizer_v1_organizer_proto_rawDescGZIP() []byte {
 }
 
 var file_golan_organizer_v1_organizer_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_golan_organizer_v1_organizer_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_golan_organizer_v1_organizer_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_golan_organizer_v1_organizer_proto_goTypes = []any{
 	(Role)(0),                            // 0: golan.organizer.v1.Role
 	(KycStatus)(0),                       // 1: golan.organizer.v1.KycStatus
@@ -2806,31 +2929,33 @@ var file_golan_organizer_v1_organizer_proto_goTypes = []any{
 	(*ReviewKycRequest)(nil),             // 21: golan.organizer.v1.ReviewKycRequest
 	(*ReviewKycResponse)(nil),            // 22: golan.organizer.v1.ReviewKycResponse
 	(*KycSubmission)(nil),                // 23: golan.organizer.v1.KycSubmission
-	(*ListKycSubmissionsRequest)(nil),    // 24: golan.organizer.v1.ListKycSubmissionsRequest
-	(*ListKycSubmissionsResponse)(nil),   // 25: golan.organizer.v1.ListKycSubmissionsResponse
-	(*PayoutAccount)(nil),                // 26: golan.organizer.v1.PayoutAccount
-	(*SetPayoutAccountRequest)(nil),      // 27: golan.organizer.v1.SetPayoutAccountRequest
-	(*SetPayoutAccountResponse)(nil),     // 28: golan.organizer.v1.SetPayoutAccountResponse
-	(*GetPayoutAccountRequest)(nil),      // 29: golan.organizer.v1.GetPayoutAccountRequest
-	(*GetPayoutAccountResponse)(nil),     // 30: golan.organizer.v1.GetPayoutAccountResponse
-	(*CheckMembershipRequest)(nil),       // 31: golan.organizer.v1.CheckMembershipRequest
-	(*CheckMembershipResponse)(nil),      // 32: golan.organizer.v1.CheckMembershipResponse
-	(*RevealPayoutAccountRequest)(nil),   // 33: golan.organizer.v1.RevealPayoutAccountRequest
-	(*RevealPayoutAccountResponse)(nil),  // 34: golan.organizer.v1.RevealPayoutAccountResponse
-	(*Partner)(nil),                      // 35: golan.organizer.v1.Partner
-	(*ListPartnersRequest)(nil),          // 36: golan.organizer.v1.ListPartnersRequest
-	(*ListPartnersResponse)(nil),         // 37: golan.organizer.v1.ListPartnersResponse
-	(*CreatePartnerRequest)(nil),         // 38: golan.organizer.v1.CreatePartnerRequest
-	(*CreatePartnerResponse)(nil),        // 39: golan.organizer.v1.CreatePartnerResponse
-	(*UpdatePartnerRequest)(nil),         // 40: golan.organizer.v1.UpdatePartnerRequest
-	(*UpdatePartnerResponse)(nil),        // 41: golan.organizer.v1.UpdatePartnerResponse
-	(*DeletePartnerRequest)(nil),         // 42: golan.organizer.v1.DeletePartnerRequest
-	(*DeletePartnerResponse)(nil),        // 43: golan.organizer.v1.DeletePartnerResponse
-	(*timestamppb.Timestamp)(nil),        // 44: google.protobuf.Timestamp
+	(*ListOrganizationsRequest)(nil),     // 24: golan.organizer.v1.ListOrganizationsRequest
+	(*ListOrganizationsResponse)(nil),    // 25: golan.organizer.v1.ListOrganizationsResponse
+	(*ListKycSubmissionsRequest)(nil),    // 26: golan.organizer.v1.ListKycSubmissionsRequest
+	(*ListKycSubmissionsResponse)(nil),   // 27: golan.organizer.v1.ListKycSubmissionsResponse
+	(*PayoutAccount)(nil),                // 28: golan.organizer.v1.PayoutAccount
+	(*SetPayoutAccountRequest)(nil),      // 29: golan.organizer.v1.SetPayoutAccountRequest
+	(*SetPayoutAccountResponse)(nil),     // 30: golan.organizer.v1.SetPayoutAccountResponse
+	(*GetPayoutAccountRequest)(nil),      // 31: golan.organizer.v1.GetPayoutAccountRequest
+	(*GetPayoutAccountResponse)(nil),     // 32: golan.organizer.v1.GetPayoutAccountResponse
+	(*CheckMembershipRequest)(nil),       // 33: golan.organizer.v1.CheckMembershipRequest
+	(*CheckMembershipResponse)(nil),      // 34: golan.organizer.v1.CheckMembershipResponse
+	(*RevealPayoutAccountRequest)(nil),   // 35: golan.organizer.v1.RevealPayoutAccountRequest
+	(*RevealPayoutAccountResponse)(nil),  // 36: golan.organizer.v1.RevealPayoutAccountResponse
+	(*Partner)(nil),                      // 37: golan.organizer.v1.Partner
+	(*ListPartnersRequest)(nil),          // 38: golan.organizer.v1.ListPartnersRequest
+	(*ListPartnersResponse)(nil),         // 39: golan.organizer.v1.ListPartnersResponse
+	(*CreatePartnerRequest)(nil),         // 40: golan.organizer.v1.CreatePartnerRequest
+	(*CreatePartnerResponse)(nil),        // 41: golan.organizer.v1.CreatePartnerResponse
+	(*UpdatePartnerRequest)(nil),         // 42: golan.organizer.v1.UpdatePartnerRequest
+	(*UpdatePartnerResponse)(nil),        // 43: golan.organizer.v1.UpdatePartnerResponse
+	(*DeletePartnerRequest)(nil),         // 44: golan.organizer.v1.DeletePartnerRequest
+	(*DeletePartnerResponse)(nil),        // 45: golan.organizer.v1.DeletePartnerResponse
+	(*timestamppb.Timestamp)(nil),        // 46: google.protobuf.Timestamp
 }
 var file_golan_organizer_v1_organizer_proto_depIdxs = []int32{
 	1,  // 0: golan.organizer.v1.Organization.kyc_status:type_name -> golan.organizer.v1.KycStatus
-	44, // 1: golan.organizer.v1.Organization.created_at:type_name -> google.protobuf.Timestamp
+	46, // 1: golan.organizer.v1.Organization.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: golan.organizer.v1.Member.role:type_name -> golan.organizer.v1.Role
 	2,  // 3: golan.organizer.v1.CreateOrganizationResponse.organization:type_name -> golan.organizer.v1.Organization
 	2,  // 4: golan.organizer.v1.GetOrganizationResponse.organization:type_name -> golan.organizer.v1.Organization
@@ -2843,61 +2968,64 @@ var file_golan_organizer_v1_organizer_proto_depIdxs = []int32{
 	1,  // 11: golan.organizer.v1.SubmitKycResponse.status:type_name -> golan.organizer.v1.KycStatus
 	1,  // 12: golan.organizer.v1.ReviewKycResponse.status:type_name -> golan.organizer.v1.KycStatus
 	1,  // 13: golan.organizer.v1.KycSubmission.status:type_name -> golan.organizer.v1.KycStatus
-	44, // 14: golan.organizer.v1.KycSubmission.submitted_at:type_name -> google.protobuf.Timestamp
+	46, // 14: golan.organizer.v1.KycSubmission.submitted_at:type_name -> google.protobuf.Timestamp
 	2,  // 15: golan.organizer.v1.KycSubmission.organization:type_name -> golan.organizer.v1.Organization
-	1,  // 16: golan.organizer.v1.ListKycSubmissionsRequest.status:type_name -> golan.organizer.v1.KycStatus
-	23, // 17: golan.organizer.v1.ListKycSubmissionsResponse.submissions:type_name -> golan.organizer.v1.KycSubmission
-	44, // 18: golan.organizer.v1.PayoutAccount.updated_at:type_name -> google.protobuf.Timestamp
-	26, // 19: golan.organizer.v1.SetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
-	26, // 20: golan.organizer.v1.GetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
-	0,  // 21: golan.organizer.v1.CheckMembershipRequest.roles:type_name -> golan.organizer.v1.Role
-	0,  // 22: golan.organizer.v1.CheckMembershipResponse.role:type_name -> golan.organizer.v1.Role
-	35, // 23: golan.organizer.v1.ListPartnersResponse.partners:type_name -> golan.organizer.v1.Partner
-	35, // 24: golan.organizer.v1.CreatePartnerResponse.partner:type_name -> golan.organizer.v1.Partner
-	35, // 25: golan.organizer.v1.UpdatePartnerResponse.partner:type_name -> golan.organizer.v1.Partner
-	4,  // 26: golan.organizer.v1.OrganizerService.CreateOrganization:input_type -> golan.organizer.v1.CreateOrganizationRequest
-	6,  // 27: golan.organizer.v1.OrganizerService.GetOrganization:input_type -> golan.organizer.v1.GetOrganizationRequest
-	8,  // 28: golan.organizer.v1.OrganizerService.ListMyOrganizations:input_type -> golan.organizer.v1.ListMyOrganizationsRequest
-	11, // 29: golan.organizer.v1.OrganizerService.UpdateOrganization:input_type -> golan.organizer.v1.UpdateOrganizationRequest
-	13, // 30: golan.organizer.v1.OrganizerService.ListMembers:input_type -> golan.organizer.v1.ListMembersRequest
-	15, // 31: golan.organizer.v1.OrganizerService.AddMember:input_type -> golan.organizer.v1.AddMemberRequest
-	17, // 32: golan.organizer.v1.OrganizerService.RemoveMember:input_type -> golan.organizer.v1.RemoveMemberRequest
-	19, // 33: golan.organizer.v1.OrganizerService.SubmitKyc:input_type -> golan.organizer.v1.SubmitKycRequest
-	21, // 34: golan.organizer.v1.OrganizerService.ReviewKyc:input_type -> golan.organizer.v1.ReviewKycRequest
-	24, // 35: golan.organizer.v1.OrganizerService.ListKycSubmissions:input_type -> golan.organizer.v1.ListKycSubmissionsRequest
-	27, // 36: golan.organizer.v1.OrganizerService.SetPayoutAccount:input_type -> golan.organizer.v1.SetPayoutAccountRequest
-	29, // 37: golan.organizer.v1.OrganizerService.GetPayoutAccount:input_type -> golan.organizer.v1.GetPayoutAccountRequest
-	9,  // 38: golan.organizer.v1.OrganizerService.ListUserOrganizations:input_type -> golan.organizer.v1.ListUserOrganizationsRequest
-	36, // 39: golan.organizer.v1.OrganizerService.ListPartners:input_type -> golan.organizer.v1.ListPartnersRequest
-	38, // 40: golan.organizer.v1.OrganizerService.CreatePartner:input_type -> golan.organizer.v1.CreatePartnerRequest
-	40, // 41: golan.organizer.v1.OrganizerService.UpdatePartner:input_type -> golan.organizer.v1.UpdatePartnerRequest
-	42, // 42: golan.organizer.v1.OrganizerService.DeletePartner:input_type -> golan.organizer.v1.DeletePartnerRequest
-	31, // 43: golan.organizer.v1.OrganizerService.CheckMembership:input_type -> golan.organizer.v1.CheckMembershipRequest
-	33, // 44: golan.organizer.v1.OrganizerService.RevealPayoutAccount:input_type -> golan.organizer.v1.RevealPayoutAccountRequest
-	5,  // 45: golan.organizer.v1.OrganizerService.CreateOrganization:output_type -> golan.organizer.v1.CreateOrganizationResponse
-	7,  // 46: golan.organizer.v1.OrganizerService.GetOrganization:output_type -> golan.organizer.v1.GetOrganizationResponse
-	10, // 47: golan.organizer.v1.OrganizerService.ListMyOrganizations:output_type -> golan.organizer.v1.ListMyOrganizationsResponse
-	12, // 48: golan.organizer.v1.OrganizerService.UpdateOrganization:output_type -> golan.organizer.v1.UpdateOrganizationResponse
-	14, // 49: golan.organizer.v1.OrganizerService.ListMembers:output_type -> golan.organizer.v1.ListMembersResponse
-	16, // 50: golan.organizer.v1.OrganizerService.AddMember:output_type -> golan.organizer.v1.AddMemberResponse
-	18, // 51: golan.organizer.v1.OrganizerService.RemoveMember:output_type -> golan.organizer.v1.RemoveMemberResponse
-	20, // 52: golan.organizer.v1.OrganizerService.SubmitKyc:output_type -> golan.organizer.v1.SubmitKycResponse
-	22, // 53: golan.organizer.v1.OrganizerService.ReviewKyc:output_type -> golan.organizer.v1.ReviewKycResponse
-	25, // 54: golan.organizer.v1.OrganizerService.ListKycSubmissions:output_type -> golan.organizer.v1.ListKycSubmissionsResponse
-	28, // 55: golan.organizer.v1.OrganizerService.SetPayoutAccount:output_type -> golan.organizer.v1.SetPayoutAccountResponse
-	30, // 56: golan.organizer.v1.OrganizerService.GetPayoutAccount:output_type -> golan.organizer.v1.GetPayoutAccountResponse
-	10, // 57: golan.organizer.v1.OrganizerService.ListUserOrganizations:output_type -> golan.organizer.v1.ListMyOrganizationsResponse
-	37, // 58: golan.organizer.v1.OrganizerService.ListPartners:output_type -> golan.organizer.v1.ListPartnersResponse
-	39, // 59: golan.organizer.v1.OrganizerService.CreatePartner:output_type -> golan.organizer.v1.CreatePartnerResponse
-	41, // 60: golan.organizer.v1.OrganizerService.UpdatePartner:output_type -> golan.organizer.v1.UpdatePartnerResponse
-	43, // 61: golan.organizer.v1.OrganizerService.DeletePartner:output_type -> golan.organizer.v1.DeletePartnerResponse
-	32, // 62: golan.organizer.v1.OrganizerService.CheckMembership:output_type -> golan.organizer.v1.CheckMembershipResponse
-	34, // 63: golan.organizer.v1.OrganizerService.RevealPayoutAccount:output_type -> golan.organizer.v1.RevealPayoutAccountResponse
-	45, // [45:64] is the sub-list for method output_type
-	26, // [26:45] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	2,  // 16: golan.organizer.v1.ListOrganizationsResponse.organizations:type_name -> golan.organizer.v1.Organization
+	1,  // 17: golan.organizer.v1.ListKycSubmissionsRequest.status:type_name -> golan.organizer.v1.KycStatus
+	23, // 18: golan.organizer.v1.ListKycSubmissionsResponse.submissions:type_name -> golan.organizer.v1.KycSubmission
+	46, // 19: golan.organizer.v1.PayoutAccount.updated_at:type_name -> google.protobuf.Timestamp
+	28, // 20: golan.organizer.v1.SetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
+	28, // 21: golan.organizer.v1.GetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
+	0,  // 22: golan.organizer.v1.CheckMembershipRequest.roles:type_name -> golan.organizer.v1.Role
+	0,  // 23: golan.organizer.v1.CheckMembershipResponse.role:type_name -> golan.organizer.v1.Role
+	37, // 24: golan.organizer.v1.ListPartnersResponse.partners:type_name -> golan.organizer.v1.Partner
+	37, // 25: golan.organizer.v1.CreatePartnerResponse.partner:type_name -> golan.organizer.v1.Partner
+	37, // 26: golan.organizer.v1.UpdatePartnerResponse.partner:type_name -> golan.organizer.v1.Partner
+	4,  // 27: golan.organizer.v1.OrganizerService.CreateOrganization:input_type -> golan.organizer.v1.CreateOrganizationRequest
+	6,  // 28: golan.organizer.v1.OrganizerService.GetOrganization:input_type -> golan.organizer.v1.GetOrganizationRequest
+	8,  // 29: golan.organizer.v1.OrganizerService.ListMyOrganizations:input_type -> golan.organizer.v1.ListMyOrganizationsRequest
+	11, // 30: golan.organizer.v1.OrganizerService.UpdateOrganization:input_type -> golan.organizer.v1.UpdateOrganizationRequest
+	13, // 31: golan.organizer.v1.OrganizerService.ListMembers:input_type -> golan.organizer.v1.ListMembersRequest
+	15, // 32: golan.organizer.v1.OrganizerService.AddMember:input_type -> golan.organizer.v1.AddMemberRequest
+	17, // 33: golan.organizer.v1.OrganizerService.RemoveMember:input_type -> golan.organizer.v1.RemoveMemberRequest
+	19, // 34: golan.organizer.v1.OrganizerService.SubmitKyc:input_type -> golan.organizer.v1.SubmitKycRequest
+	21, // 35: golan.organizer.v1.OrganizerService.ReviewKyc:input_type -> golan.organizer.v1.ReviewKycRequest
+	26, // 36: golan.organizer.v1.OrganizerService.ListKycSubmissions:input_type -> golan.organizer.v1.ListKycSubmissionsRequest
+	24, // 37: golan.organizer.v1.OrganizerService.ListOrganizations:input_type -> golan.organizer.v1.ListOrganizationsRequest
+	29, // 38: golan.organizer.v1.OrganizerService.SetPayoutAccount:input_type -> golan.organizer.v1.SetPayoutAccountRequest
+	31, // 39: golan.organizer.v1.OrganizerService.GetPayoutAccount:input_type -> golan.organizer.v1.GetPayoutAccountRequest
+	9,  // 40: golan.organizer.v1.OrganizerService.ListUserOrganizations:input_type -> golan.organizer.v1.ListUserOrganizationsRequest
+	38, // 41: golan.organizer.v1.OrganizerService.ListPartners:input_type -> golan.organizer.v1.ListPartnersRequest
+	40, // 42: golan.organizer.v1.OrganizerService.CreatePartner:input_type -> golan.organizer.v1.CreatePartnerRequest
+	42, // 43: golan.organizer.v1.OrganizerService.UpdatePartner:input_type -> golan.organizer.v1.UpdatePartnerRequest
+	44, // 44: golan.organizer.v1.OrganizerService.DeletePartner:input_type -> golan.organizer.v1.DeletePartnerRequest
+	33, // 45: golan.organizer.v1.OrganizerService.CheckMembership:input_type -> golan.organizer.v1.CheckMembershipRequest
+	35, // 46: golan.organizer.v1.OrganizerService.RevealPayoutAccount:input_type -> golan.organizer.v1.RevealPayoutAccountRequest
+	5,  // 47: golan.organizer.v1.OrganizerService.CreateOrganization:output_type -> golan.organizer.v1.CreateOrganizationResponse
+	7,  // 48: golan.organizer.v1.OrganizerService.GetOrganization:output_type -> golan.organizer.v1.GetOrganizationResponse
+	10, // 49: golan.organizer.v1.OrganizerService.ListMyOrganizations:output_type -> golan.organizer.v1.ListMyOrganizationsResponse
+	12, // 50: golan.organizer.v1.OrganizerService.UpdateOrganization:output_type -> golan.organizer.v1.UpdateOrganizationResponse
+	14, // 51: golan.organizer.v1.OrganizerService.ListMembers:output_type -> golan.organizer.v1.ListMembersResponse
+	16, // 52: golan.organizer.v1.OrganizerService.AddMember:output_type -> golan.organizer.v1.AddMemberResponse
+	18, // 53: golan.organizer.v1.OrganizerService.RemoveMember:output_type -> golan.organizer.v1.RemoveMemberResponse
+	20, // 54: golan.organizer.v1.OrganizerService.SubmitKyc:output_type -> golan.organizer.v1.SubmitKycResponse
+	22, // 55: golan.organizer.v1.OrganizerService.ReviewKyc:output_type -> golan.organizer.v1.ReviewKycResponse
+	27, // 56: golan.organizer.v1.OrganizerService.ListKycSubmissions:output_type -> golan.organizer.v1.ListKycSubmissionsResponse
+	25, // 57: golan.organizer.v1.OrganizerService.ListOrganizations:output_type -> golan.organizer.v1.ListOrganizationsResponse
+	30, // 58: golan.organizer.v1.OrganizerService.SetPayoutAccount:output_type -> golan.organizer.v1.SetPayoutAccountResponse
+	32, // 59: golan.organizer.v1.OrganizerService.GetPayoutAccount:output_type -> golan.organizer.v1.GetPayoutAccountResponse
+	10, // 60: golan.organizer.v1.OrganizerService.ListUserOrganizations:output_type -> golan.organizer.v1.ListMyOrganizationsResponse
+	39, // 61: golan.organizer.v1.OrganizerService.ListPartners:output_type -> golan.organizer.v1.ListPartnersResponse
+	41, // 62: golan.organizer.v1.OrganizerService.CreatePartner:output_type -> golan.organizer.v1.CreatePartnerResponse
+	43, // 63: golan.organizer.v1.OrganizerService.UpdatePartner:output_type -> golan.organizer.v1.UpdatePartnerResponse
+	45, // 64: golan.organizer.v1.OrganizerService.DeletePartner:output_type -> golan.organizer.v1.DeletePartnerResponse
+	34, // 65: golan.organizer.v1.OrganizerService.CheckMembership:output_type -> golan.organizer.v1.CheckMembershipResponse
+	36, // 66: golan.organizer.v1.OrganizerService.RevealPayoutAccount:output_type -> golan.organizer.v1.RevealPayoutAccountResponse
+	47, // [47:67] is the sub-list for method output_type
+	27, // [27:47] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_golan_organizer_v1_organizer_proto_init() }
@@ -2911,7 +3039,7 @@ func file_golan_organizer_v1_organizer_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_organizer_v1_organizer_proto_rawDesc), len(file_golan_organizer_v1_organizer_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   42,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

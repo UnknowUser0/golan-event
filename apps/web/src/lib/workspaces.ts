@@ -24,6 +24,7 @@ export const WORKSPACES: Workspace[] = [
 			{ href: '/admin', label: 'Dasbor', icon: 'home' },
 			{ href: '/admin/verifikasi', label: 'Verifikasi', icon: 'check', perm: 'org.verify' },
 			{ href: '/admin/pengguna', label: 'Pengguna', icon: 'users', perm: 'users.read' },
+			{ href: '/admin/keuangan', label: 'Keuangan', icon: 'chart', perm: 'fee.manage' },
 			{ href: '/admin/payout', label: 'Pencairan', icon: 'wallet', perm: 'payout.manage' },
 			{ href: '/admin/biaya-platform', label: 'Biaya platform', icon: 'settings', perm: 'fee.manage' },
 			{ href: '/admin/mitra', label: 'Mitra', icon: 'building', perm: 'org.verify' },

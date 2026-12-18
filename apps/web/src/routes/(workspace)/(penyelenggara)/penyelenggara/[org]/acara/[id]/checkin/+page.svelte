@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { Centrifuge } from 'centrifuge';
+	import Metric from '@golan/ui/Metric.svelte';
 	import { formatTime } from '@golan/ui/format';
 	import type { ScanResult } from '@golan/ui/types';
 	let { data, form } = $props();
@@ -171,9 +172,9 @@
 
 	<section class="card stack" aria-labelledby="live-h">
 		<h2 id="live-h">Kehadiran</h2>
-		<div class="row stats">
-			<div><p class="muted">Sudah masuk</p><strong>{n(st.checkedIn)} / {n(st.tickets)}</strong></div>
-			<div><p class="muted">Ditolak</p><strong>{n(st.rejected)}</strong></div>
+		<div class="metrics m2">
+			<Metric icon="check" label="Sudah masuk" value="{n(st.checkedIn)} / {n(st.tickets)}" />
+			<Metric icon="x" label="Ditolak" value={n(st.rejected)} />
 		</div>
 		{#each st.tiers ?? [] as t (t.tierName)}
 			<div>
@@ -201,9 +202,13 @@
 <style>
 	.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; }
 	.cam { width: 100%; border-radius: var(--radius); background: #000; aspect-ratio: 1; object-fit: cover; }
-	.verdict { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius); }
-	.verdict strong { font-size: var(--text-xl); }
-	.verdict.ok { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
-	.verdict.no { background: var(--color-urgent-bg); color: var(--color-urgent-text); }
+	.verdict { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5, 1.5rem); border: 2px solid var(--color-text); border-radius: 18px; box-shadow: 4px 5px 0 var(--color-text); text-align: center; animation: land 0.35s var(--ease-out); }
+	@keyframes land { from { scale: 0.92; opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .verdict { animation: none; } }
+	.verdict strong { font-size: var(--text-2xl, 2rem); line-height: 1.1; }
+	.verdict.ok { background: var(--kuning); color: var(--tinta); }
+	.verdict.no { background: var(--merah-muda); color: var(--tinta); }
 	.recent { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+	.recent li { padding: var(--space-2) var(--space-3); border: 2px solid var(--color-border); border-radius: 12px; }
+	.cam { border: 2px solid var(--color-text); }
 </style>

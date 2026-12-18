@@ -8,7 +8,9 @@
 	import EventFields from '#lib/components/EventFields.svelte';
 	import { eventDays } from '#lib/days.ts';
 	import Icon from '@golan/ui/Icon.svelte';
-	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel } from '@golan/ui/format';
+	import Metric from '@golan/ui/Metric.svelte';
+	import OrderThumb from '#lib/components/OrderThumb.svelte';
+	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel, rupiahShort } from '@golan/ui/format';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
@@ -19,10 +21,16 @@
 
 <svelte:head><title>{ev.title} — Kelola acara</title></svelte:head>
 
-<div class="row head">
-	<h1>{ev.title}</h1>
-	<span class="badge {live ? 'good' : draft ? '' : 'urgent'}">{live ? 'Tayang' : draft ? 'Draf' : 'Dibatalkan'}</span>
-</div>
+<header class="hero">
+	<OrderThumb src={data.cover} id={ev.id} size="lg" />
+	<div class="row head">
+		<div>
+			<h1 class="display">{ev.title}</h1>
+			<p class="muted">{formatShort(ev.startsAt, tz)}</p>
+		</div>
+		<span class="badge {live ? 'good' : draft ? '' : 'urgent'}">{live ? 'Tayang' : draft ? 'Draf' : 'Dibatalkan'}</span>
+	</div>
+</header>
 
 {#if ev.status === 'EVENT_STATUS_HIDDEN'}
 	<p class="alert error" role="alert">
@@ -47,9 +55,9 @@
 {#if data.sales}
 	<section class="card stack">
 		<h2>Penjualan</h2>
-		<div class="row stats">
-			<div><p class="muted">Tiket terjual</p><strong>{data.sales.ticketsSold ?? 0}</strong></div>
-			<div><p class="muted">Pendapatan kotor</p><strong>{formatRupiah(data.sales.gross?.idr)}</strong></div>
+		<div class="metrics m2">
+			<Metric icon="ticket" label="Tiket terjual" value={(data.sales.ticketsSold ?? 0).toLocaleString('id-ID')} />
+			<Metric icon="wallet" label="Pendapatan kotor" value={rupiahShort(data.sales.gross?.idr)} hint={formatRupiah(data.sales.gross?.idr)} />
 		</div>
 		{#if data.sales.orders?.length}
 			<div class="scroll">
@@ -79,7 +87,7 @@
 	<section class="card stack">
 		<h2>Kode promo</h2>
 		{#each data.promos as p (p.id)}
-			<p class="row spread"><strong>{p.code}</strong><span>{p.percentBps ? `${p.percentBps / 100}%` : formatRupiah(p.amountOff?.idr)} · terpakai {p.used}/{p.maxUses}</span></p>
+			<p class="row spread promo"><strong class="code">{p.code}</strong><span>{p.percentBps ? `${p.percentBps / 100}%` : formatRupiah(p.amountOff?.idr)} · terpakai {p.used}/{p.maxUses}</span></p>
 		{:else}
 			<p class="muted">Belum ada kode promo.</p>
 		{/each}
@@ -156,11 +164,13 @@
 {/snippet}
 
 <style>
-	.stats > div { min-width: 10rem; }
-	.stats p { margin: 0; font-size: var(--text-xs); }
-	.stats strong { font-size: var(--text-lg); }
+	.hero { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+	.hero h1 { margin: 0; }
+	.hero p { margin: 2px 0 0; }
+	.promo { align-items: center; padding: var(--space-2) var(--space-3); border: 2px dashed var(--color-text); border-radius: 12px; margin: 0; }
+	.code { padding: 2px 10px; border-radius: 8px; background: var(--kuning); color: var(--tinta); letter-spacing: 0.04em; }
 	.scroll { overflow-x: auto; }
-	.head { justify-content: space-between; }
+	.head { justify-content: space-between; align-items: flex-start; }
 	.row form { margin: 0; }
 	:global(.tier) { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
 	.spread { justify-content: space-between; }
