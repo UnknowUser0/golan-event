@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import Select from '@golan/ui/Select.svelte';
 	import Upload from '#lib/components/Upload.svelte';
+	import TopicPicker from '#lib/components/TopicPicker.svelte';
 	import PlacePicker from '#lib/components/PlacePicker.svelte';
 	let { data, form } = $props();
 	/* svelte-ignore state_referenced_locally */
@@ -27,8 +28,8 @@
 <h1>Buat organisasi</h1>
 <p class="muted">Organisasi baru bisa membuat acara setelah admin memeriksa data dan dokumennya. Biasanya butuh beberapa hari kerja.</p>
 
-<form method="POST" use:enhance class="stack">
-	{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
+<form method="POST" use:enhance class="cards2">
+	{#if form?.error}<p class="alert error span" role="alert">{form.error}</p>{/if}
 
 	<section class="card">
 		<h2>Tentang organisasi</h2>
@@ -39,9 +40,15 @@
 			<input id="slug" name="slug" required data-filter="slug" maxlength="40" pattern="[a-z0-9][a-z0-9\-]{'{1,38}'}[a-z0-9]" value={form?.values?.slug ?? ''} aria-describedby="slug-hint" />
 			<p class="hint" id="slug-hint">Huruf kecil, angka dan tanda hubung, misal komunitas-jazz.</p>
 		</div>
+		<div class="field">
+			<span class="lbl" id="topics-l">Topik, pilih 1 sampai 3</span>
+			<TopicPicker value={form?.topics ?? []} />
+			<p class="hint">Dipakai untuk mengelompokkan organisasi Anda dan mencocokkan pengguna yang berminat.</p>
+		</div>
 		<div class="field"><label for="description">Deskripsi singkat</label><textarea id="description" name="description" maxlength="2000">{form?.values?.description ?? ''}</textarea></div>
 	</section>
 
+	<div class="col">
 	<section class="card">
 		<h2>Alamat</h2>
 		<div class="cols"><PlacePicker countries={data.countries} bind:country bind:city /></div>
@@ -57,8 +64,9 @@
 		</div>
 		<div class="field"><label for="picName">Penanggung jawab</label><input id="picName" name="picName" required minlength="2" maxlength="80" data-filter="name" value={form?.values?.picName ?? ''} /></div>
 	</section>
+	</div>
 
-	<section class="card">
+	<section class="card span">
 		<h2>Verifikasi</h2>
 		{#if t}
 			<div class="field"><label for="legalName">{t.legal}</label><input id="legalName" name="legalName" required minlength="2" maxlength="150" value={form?.values?.legalName ?? ''} /></div>
@@ -69,11 +77,10 @@
 		{/if}
 	</section>
 
-	<div class="row"><button class="btn primary" disabled={!t}>Ajukan organisasi</button><a class="btn soft" href="/penyelenggara">Batal</a></div>
+	<div class="row span"><button class="btn primary" disabled={!t}>Ajukan organisasi</button><a class="btn soft" href="/penyelenggara">Batal</a></div>
 </form>
 
 <style>
-	.stack { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 	.narrow { max-width: 220px; }
 	.row { display: flex; gap: var(--space-3); align-items: center; }

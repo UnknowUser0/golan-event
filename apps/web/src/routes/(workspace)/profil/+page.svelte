@@ -21,6 +21,7 @@
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 {#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
+<div class="split">
 <form method="POST" action="?/save" use:enhance class="card stack">
 	<h2>Tampilan profil</h2>
 	<label><span>Nama tampilan</span><input name="displayName" required minlength="2" maxlength="60" value={me.name} data-filter="name" /></label>
@@ -45,6 +46,7 @@
 		<div><button class="btn">Kirim kode</button></div>
 	</form>
 </section>
+</div>
 
 <style>
 	.top { padding: 0; overflow: hidden; }
@@ -52,7 +54,6 @@
 	.who { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); margin-top: -40px; }
 	.av { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex: none; font: 700 2rem var(--font-display, inherit); background: var(--color-sun, #f5b700); color: #0e1330; border: 4px solid var(--color-surface); }
 	.av img { width: 100%; height: 100%; object-fit: cover; }
-	section, form.card { margin-top: var(--space-4); }
 	.stack { display: grid; gap: var(--space-3); }
 	label { display: grid; gap: var(--space-2); }
 </style>

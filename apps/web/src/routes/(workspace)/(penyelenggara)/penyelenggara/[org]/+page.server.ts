@@ -1,51 +1,34 @@
-import { error, fail, redirect } from '@sveltejs/kit';
-import { api, ApiError, friendly } from '#lib/server/api.ts';
-import type { GolanEvent, Member, Organization, Role } from '@golan/ui/types';
-import type { Actions, PageServerLoad } from './$types';
+import { api } from '#lib/server/api.ts';
+import { lastDays } from '#lib/series.ts';
+import type { GolanEvent, Order } from '@golan/ui/types';
+import type { PageServerLoad } from './$types';
+
+type Sales = { orders?: Order[]; ticketsSold?: number; gross?: { idr: string } };
 
 export const load: PageServerLoad = async (event) => {
-	if (!(await event.locals.logtoClient.isAuthenticated())) redirect(303, `/masuk?kembali=${encodeURIComponent(event.url.pathname)}`);
+	const { orgBase } = await event.parent();
 	const id = encodeURIComponent(event.params.org);
-	const mine = await api<{ organizations?: Organization[]; roles?: Role[] }>(event, '/api/v1/me/organizations');
-	const i = (mine.organizations ?? []).findIndex((o) => o.id === event.params.org);
-	if (i < 0) error(404, 'Organisasi tidak ditemukan');
-	const role = mine.roles?.[i];
-	const [members, events] = await Promise.all([
-		api<{ members?: Member[] }>(event, `/api/v1/organizations/${id}/members`).then((r) => r.members ?? []),
-		api<{ events?: GolanEvent[] }>(event, `/api/v1/organizations/${id}/events`).then((r) => r.events ?? [])
-	]);
-	let payout = null;
-	let balance = null;
-	if (role === 'ROLE_OWNER' || role === 'ROLE_FINANCE') {
-		balance = await api<{ pending?: { idr: string }; available?: { idr: string }; paidOut?: { idr: string } }>(
-			event, `/api/v1/organizations/${id}/balance`
-		).catch(() => null); // the dashboard still loads if the ledger is down
-		payout = await api<{ account?: { bankCode: string; accountHolder: string; accountNumberLast4: string } }>(
-			event, `/api/v1/organizations/${id}/payout-account`
-		).then((r) => r.account ?? null).catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e)));
-	}
-	return { org: mine.organizations![i], role, members, events, payout, balance };
-};
-
-const act = (fn: (f: FormData, org: string, event: Parameters<Actions[string]>[0]) => Promise<unknown>) =>
-	(async (event) => {
-		const f = await event.request.formData();
-		try {
-			await fn(f, encodeURIComponent(event.params.org!), event);
-			return { ok: true };
-		} catch (e) {
-			return fail(400, { error: friendly(e) });
-		}
-	}) satisfies Actions[string];
-
-export const actions: Actions = {
-	submitKyc: act((f, org, ev) =>
-		api(ev, `/api/v1/organizations/${org}/kyc`, { method: 'POST', body: { legalName: f.get('legalName'), documentMediaId: f.get('documentMediaId') } })
-	),
-	payout: act((f, org, ev) =>
-		api(ev, `/api/v1/organizations/${org}/payout-account`, {
-			method: 'PUT',
-			body: { bankCode: f.get('bankCode'), accountNumber: f.get('accountNumber'), accountHolder: f.get('accountHolder') }
-		})
-	)
+	const role = orgBase.role;
+	const money = role === 'ROLE_OWNER' || role === 'ROLE_FINANCE';
+	const events = await api<{ events?: GolanEvent[] }>(event, `/api/v1/organizations/${id}/events`).then((r) => r.events ?? []);
+	const balance = money
+		? await api<{ pending?: { idr: string }; available?: { idr: string }; paidOut?: { idr: string } }>(event, `/api/v1/organizations/${id}/balance`).catch(() => null) // the page still loads if the ledger is down
+		: null;
+	// Sales come from each published event's order list (the 8 newest). Fine for a
+	// small organizer; past ~50 events a sales summary endpoint is the better source.
+	const live = events.filter((e) => e.status === 'EVENT_STATUS_PUBLISHED').slice(0, 8);
+	const sales = money ? await Promise.all(live.map((e) => api<Sales>(event, `/api/v1/events/${encodeURIComponent(e.id)}/orders?pageSize=100`).catch(() => ({}) as Sales))) : [];
+	const issued = sales.flatMap((s) => (s.orders ?? []).filter((o) => o.status === 'ORDER_STATUS_ISSUED'));
+	return {
+		events,
+		balance,
+		stats: money
+			? {
+					tickets: sales.reduce((n, s) => n + (s.ticketsSold ?? 0), 0),
+					gross: sales.reduce((n, s) => n + Number(s.gross?.idr ?? 0), 0),
+					daily: lastDays(issued.map((o) => ({ at: o.paidAt ?? o.createdAt, v: o.quantity })), 14),
+					byEvent: live.map((e, i) => ({ label: e.title, value: Number(sales[i].gross?.idr ?? 0), href: `/penyelenggara/${event.params.org}/acara/${e.id}` })).sort((a, b) => b.value - a.value)
+				}
+			: null
+	};
 };

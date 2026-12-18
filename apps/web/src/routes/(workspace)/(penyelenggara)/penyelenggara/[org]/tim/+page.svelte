@@ -18,51 +18,54 @@
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 {#if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
-<div class="people">
-	{#each data.members as m (m.userId)}
-		<article class="card person">
-			<span class="av" aria-hidden="true"><Icon name="user" size={22} /></span>
-			<div class="who">
-				<strong>{m.name || m.email}</strong>
-				<span class="muted">{m.email}</span>
+<div class={owner ? 'split' : ''}>
+	<section class="card">
+		<h2>Anggota ({data.members.length})</h2>
+		{#each data.members as m (m.userId)}
+			<article class="person">
+				<span class="av" aria-hidden="true"><Icon name="user" size={22} /></span>
+				<div class="who">
+					<strong>{m.name || m.email}</strong>
+					<span class="muted">{m.email}</span>
+				</div>
 				<span class="badge">{roleName[m.role]}</span>
-			</div>
-			{#if owner}
-				<form method="POST" action="?/removeMember" use:enhance>
-					<input type="hidden" name="userId" value={m.userId} />
-					<button class="btn danger sm" aria-label="Keluarkan {m.name || m.email}"><Icon name="trash" size={16} /> Keluarkan</button>
-				</form>
-			{/if}
-		</article>
-	{/each}
+				{#if owner}
+					<form method="POST" action="?/removeMember" use:enhance>
+						<input type="hidden" name="userId" value={m.userId} />
+						<button class="btn danger sm" aria-label="Keluarkan {m.name || m.email}"><Icon name="trash" size={16} /> Keluarkan</button>
+					</form>
+				{/if}
+			</article>
+		{/each}
+	</section>
+
+	{#if owner}
+		<section class="card">
+			<h2>Tambah anggota</h2>
+			<p class="muted">Orang itu harus sudah pernah masuk ke Golan Event dengan akun Google.</p>
+			<form method="POST" action="?/addMember" use:enhance class="cols">
+				<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="off" /></div>
+				<div class="field">
+					<label for="role">Peran</label>
+					<Select id="role" name="role" value="ROLE_STAFF_CHECKIN" options={[{ value: 'ROLE_STAFF_CHECKIN', label: 'Staf check-in' }, { value: 'ROLE_FINANCE', label: 'Keuangan' }, { value: 'ROLE_OWNER', label: 'Pemilik' }]} />
+				</div>
+				<button class="btn"><Icon name="plus" size={18} /> Tambah</button>
+			</form>
+			<ul class="roles">
+				{#each Object.entries(roleHint) as [k, v]}<li><strong>{roleName[k]}</strong> {v}</li>{/each}
+			</ul>
+		</section>
+	{/if}
 </div>
 
-{#if owner}
-	<section class="card add">
-		<h2>Tambah anggota</h2>
-		<p class="muted">Orang itu harus sudah pernah masuk ke Golan Event dengan akun Google.</p>
-		<form method="POST" action="?/addMember" use:enhance class="cols">
-			<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="off" /></div>
-			<div class="field">
-				<label for="role">Peran</label>
-				<Select id="role" name="role" value="ROLE_STAFF_CHECKIN" options={[{ value: 'ROLE_STAFF_CHECKIN', label: 'Staf check-in' }, { value: 'ROLE_FINANCE', label: 'Keuangan' }, { value: 'ROLE_OWNER', label: 'Pemilik' }]} />
-			</div>
-			<button class="btn"><Icon name="plus" size={18} /> Tambah</button>
-		</form>
-		<ul class="roles">
-			{#each Object.entries(roleHint) as [k, v]}<li><strong>{roleName[k]}</strong> {v}</li>{/each}
-		</ul>
-	</section>
-{/if}
-
 <style>
-	.people { display: grid; gap: var(--space-3); margin-block: var(--space-4); }
-	.person { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-	.av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--kuning); color: var(--tinta); flex: none; }
-	.who { display: grid; gap: 2px; flex: 1; min-width: 12rem; }
+	h2 { font-size: var(--text-lg); }
+	.person { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+	.av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--kuning); color: var(--tinta); flex: none; }
+	.who { display: grid; gap: 2px; flex: 1; min-width: 0; }
+	.who span { overflow: hidden; text-overflow: ellipsis; }
 	.person form { margin: 0; }
-	.cols { display: grid; gap: var(--space-3); grid-template-columns: 2fr 1fr auto; align-items: end; }
+	.cols { display: grid; gap: var(--space-3); }
 	.cols .field { margin: 0; }
-	.roles { margin: var(--space-4) 0 0; padding-left: var(--space-4); color: var(--color-text-muted); font-size: var(--text-xs); }
-	@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+	.roles { margin: var(--space-4) 0 0; padding-left: var(--space-4); color: var(--color-text-muted); font-size: var(--text-xs); display: grid; gap: var(--space-1); }
 </style>

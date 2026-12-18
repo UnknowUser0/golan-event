@@ -43,6 +43,24 @@ p { margin: 0 0 var(--space-3); }
 .grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
 
+/* Workspace page layouts. They answer to the width of the page (container "ws"), not the screen,
+   so a row is always full: 4 metrics are 4 across, or 2 and 2, never 3 and a hole. */
+.metrics { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+.split { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.split.even { align-items: stretch; }
+.cards2 { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.cards2 > .span { grid-column: 1 / -1; }
+.col { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+@container ws (min-width: 520px) {
+	.metrics.m2, .metrics.m4 { grid-template-columns: repeat(2, 1fr); }
+	.metrics.m3 { grid-template-columns: repeat(3, 1fr); }
+}
+@container ws (min-width: 880px) { .metrics.m4 { grid-template-columns: repeat(4, 1fr); } }
+@container ws (min-width: 900px) {
+	.split { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+	.split.even, .cards2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
 	min-height: var(--tap-min); padding: 0 var(--space-4);
@@ -60,7 +78,7 @@ p { margin: 0 0 var(--space-3); }
 .btn.ghost { background: transparent; color: var(--color-text); border-color: var(--color-border); }
 .btn.danger { background: var(--color-urgent-bg); color: var(--color-urgent-text); }
 
-label { display: block; font-weight: var(--weight-bold); font-size: var(--text-xs); margin-bottom: var(--space-1); }
+label, .lbl { display: block; font-weight: var(--weight-bold); font-size: var(--text-xs); margin-bottom: var(--space-1); }
 input, textarea, select {
 	width: 100%; min-height: var(--tap-min); padding: var(--space-2) var(--space-3);
 	border: 1px solid var(--color-border); border-radius: var(--radius-sm);
@@ -200,16 +218,11 @@ a.pill:hover, button.pill:hover { transform: translateY(-2px); }
 	.scroll-shadow { animation: golan-head linear both; animation-timeline: scroll(root); animation-range: 0 100px; }
 	@keyframes golan-head { from { box-shadow: 0 0 0 transparent; } to { box-shadow: 0 10px 30px rgb(14 19 48 / 0.1); } }
 }
-/* Theme switch: the new theme grows from the toggle; page changes just cross-fade. */
+/* Page changes cross-fade. */
 @keyframes golan-vt-out { to { opacity: 0; } }
 @keyframes golan-vt-in { from { opacity: 0; } }
 ::view-transition-old(root) { animation: golan-vt-out 0.18s ease both; }
 ::view-transition-new(root) { animation: golan-vt-in 0.28s ease both; }
-:root.theming::view-transition-old(root), :root.theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-:root.theming::view-transition-new(root) { z-index: 2; }
-/* the fireworks canvas is its own live layer above the theme change */
-::view-transition-old(golan-fw) { display: none; }
-::view-transition-new(golan-fw), ::view-transition-group(golan-fw) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 	.words .w > span { transform: none; }

@@ -88,7 +88,6 @@
 </section>
 
 <style>
-	section { margin-top: var(--space-4); }
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 	.perms { display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-block: var(--space-3); }
 	.user { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: minmax(180px, 1fr) 2fr auto; align-items: center; border-top: 1px solid var(--color-border); padding-block: var(--space-3); }

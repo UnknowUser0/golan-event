@@ -58,6 +58,8 @@ export type Organization = {
 	name: string;
 	description: string;
 	logoMediaId: string;
+	bannerMediaId?: string;
+	topics?: string[];
 	kycStatus: KycStatus;
 	orgType?: string;
 	country?: string;
@@ -86,7 +88,6 @@ export type User = {
 	roles: string[];
 	/** What the roles allow on the platform, e.g. "payout.manage". */
 	permissions?: string[];
-	/** "" until onboarding is done, then "user" or "organizer". */
 	onboarded?: boolean;
 	avatarMediaId?: string;
 	bannerMediaId?: string;

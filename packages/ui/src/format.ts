@@ -78,6 +78,13 @@ export function countdown(msLeft: number): string {
 	return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** "Rp 342,6 jt": for headline numbers that must fit a small card. */
+export function rupiahShort(idr: string | number | undefined): string {
+	const n = Number(idr ?? 0);
+	const f = (v: number, u: string) => `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(v)} ${u}`;
+	return n >= 1e9 ? f(n / 1e9, 'M') : n >= 1e6 ? f(n / 1e6, 'jt') : rupiah.format(n);
+}
+
 /** Always an amount (Rp0, not "Gratis"): for balances and totals. */
 export function formatRupiah(idr: string | number | undefined): string {
 	return rupiah.format(Number(idr ?? 0));

@@ -43,8 +43,8 @@
 {/if}
 
 <style>
-	.filters { align-items: end; margin-bottom: var(--space-4); }
+	.filters { align-items: end; }
 	.filters .grow { flex: 1; min-width: 220px; }
-	.scroll { overflow-x: auto; margin-bottom: var(--space-4); }
+	.scroll { overflow-x: auto; }
 	.detail { white-space: pre-wrap; word-break: break-word; font-size: var(--text-xs); }
 </style>

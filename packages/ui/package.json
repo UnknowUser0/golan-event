@@ -42,7 +42,20 @@
       "svelte": "./src/Words.svelte",
       "default": "./src/Words.svelte"
     },
+    "./Bars.svelte": {
+      "svelte": "./src/Bars.svelte",
+      "default": "./src/Bars.svelte"
+    },
+    "./HBars.svelte": {
+      "svelte": "./src/HBars.svelte",
+      "default": "./src/HBars.svelte"
+    },
+    "./Metric.svelte": {
+      "svelte": "./src/Metric.svelte",
+      "default": "./src/Metric.svelte"
+    },
     "./motion": "./src/motion.ts",
+    "./floating": "./src/floating.ts",
     "./theme": "./src/theme.ts",
     "./images": "./src/images.ts",
     "./inputs": "./src/inputs.ts",

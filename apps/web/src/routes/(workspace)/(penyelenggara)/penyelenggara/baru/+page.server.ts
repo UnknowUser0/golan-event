@@ -14,12 +14,13 @@ export const actions: Actions = {
 	default: async (event) => {
 		const f = await event.request.formData();
 		const body: Record<string, string> = Object.fromEntries(FIELDS.map((k) => [k, String(f.get(k) ?? '').trim()]));
-		if (!body.documentMediaId) return fail(400, { error: 'Unggah dokumen legalitas atau identitas.', values: body });
+		const topics = f.getAll('topics').map(String);
+		if (!body.documentMediaId) return fail(400, { error: 'Unggah dokumen legalitas atau identitas.', values: body, topics });
 		let id: string;
 		try {
-			id = (await api<{ organization: Organization }>(event, '/api/v1/organizations', { method: 'POST', body })).organization.id;
+			id = (await api<{ organization: Organization }>(event, '/api/v1/organizations', { method: 'POST', body: { ...body, topics } })).organization.id;
 		} catch (e) {
-			return fail(400, { error: friendly(e), values: body });
+			return fail(400, { error: friendly(e), values: body, topics });
 		}
 		redirect(303, `/penyelenggara/${id}`);
 	}

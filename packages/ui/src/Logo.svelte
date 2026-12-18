@@ -23,7 +23,7 @@
 </span>
 
 <style>
-	.logo { display: inline-flex; align-items: center; gap: 0.5em; }
+	.logo { display: flex; align-items: center; gap: 0.5em; }
 	svg { flex: none; }
 	.wm { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 0.9; letter-spacing: -0.01em; }
 	.wm em { font-style: normal; color: var(--oranye); }

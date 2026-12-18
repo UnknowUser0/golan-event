@@ -23,38 +23,51 @@
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 {#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
-<section class="stack">
-	{#each active as o (o.id)}
-		<div class="card row item">
-			<div>
-				<strong>{o.eventTitle}</strong>
-				<p class="muted">{o.quantity}× {o.tierName}</p>
-				<p class="hold">Kursi ditahan <strong>{countdown(left(o))}</strong> lagi</p>
-			</div>
-			<div class="end">
-				<strong>{formatPrice(o.total?.idr)}</strong>
-				<div class="row">
-					<form method="POST" action="?/cancel" use:enhance><input type="hidden" name="id" value={o.id} /><button class="btn soft">Batalkan</button></form>
-					<a class="btn" href="/pesanan/{o.id}">Bayar</a>
+{#if active.length}
+	<div class="split">
+		<section class="card">
+			<h2>Menunggu pembayaran</h2>
+			{#each active as o (o.id)}
+				<div class="row item">
+					<div>
+						<strong>{o.eventTitle}</strong>
+						<p class="muted">{o.quantity}× {o.tierName}</p>
+						<p class="hold">Kursi ditahan <strong>{countdown(left(o))}</strong> lagi</p>
+					</div>
+					<div class="end">
+						<strong>{formatPrice(o.total?.idr)}</strong>
+						<div class="row">
+							<form method="POST" action="?/cancel" use:enhance><input type="hidden" name="id" value={o.id} /><button class="btn soft">Batalkan</button></form>
+							<a class="btn" href="/pesanan/{o.id}">Bayar</a>
+						</div>
+					</div>
 				</div>
-			</div>
-		</div>
-	{:else}
-		<div class="card">
-			<h2>Keranjang kosong</h2>
-			<p class="muted">Pesanan yang belum dibayar muncul di sini sampai waktunya habis.</p>
-			<a class="btn" href="/cari">Cari acara</a>
-		</div>
-	{/each}
-	{#if active.length > 1}<p class="sum">Total {active.length} pesanan: <strong>{formatPrice(sum)}</strong>. Setiap pesanan dibayar sendiri-sendiri.</p>{/if}
-</section>
+			{/each}
+		</section>
+		<aside class="card">
+			<h2>Ringkasan</h2>
+			<dl>
+				<dt>Pesanan</dt><dd>{active.length}</dd>
+				<dt>Total</dt><dd><strong>{formatPrice(sum)}</strong></dd>
+				<dt>Waktu tersisa</dt><dd class="hold"><strong>{countdown(Math.min(...active.map(left)))}</strong></dd>
+			</dl>
+			<p class="hint">Setiap pesanan dibayar sendiri-sendiri. Kursi dilepas saat waktunya habis.</p>
+		</aside>
+	</div>
+{:else}
+	<section class="card">
+		<h2>Keranjang kosong</h2>
+		<p class="muted">Pesanan yang belum dibayar muncul di sini sampai waktunya habis.</p>
+		<a class="btn" href="/cari">Cari acara</a>
+	</section>
+{/if}
 
 {#if expired.length}
-	<section class="stack gap">
+	<section class="card">
 		<h2>Kedaluwarsa</h2>
 		<p class="muted">Waktu bayarnya habis dan kursinya dilepas. Pesan lagi kalau masih tersedia.</p>
 		{#each expired as o (o.id)}
-			<div class="card row item gone">
+			<div class="row item gone">
 				<div>
 					<strong>{o.eventTitle}</strong>
 					<p class="muted">{o.quantity}× {o.tierName} · {formatPrice(o.total?.idr)}</p>
@@ -66,13 +79,14 @@
 {/if}
 
 <style>
-	.stack { display: grid; gap: var(--space-3); }
-	.gap { margin-top: var(--space-8); }
-	.item { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+	h2 { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
+	.item { justify-content: space-between; align-items: center; padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
 	.item p { margin: 0; }
 	.end { display: grid; justify-items: end; gap: var(--space-2); }
 	.end .row { gap: var(--space-2); }
 	.hold strong { font-variant-numeric: tabular-nums; }
 	.gone { opacity: 0.75; }
-	.sum { margin: 0; text-align: right; }
+	dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-3); }
+	dt { color: var(--color-text-muted); }
+	dd { margin: 0; text-align: right; }
 </style>

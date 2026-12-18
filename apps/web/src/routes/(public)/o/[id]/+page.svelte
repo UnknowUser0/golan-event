@@ -12,7 +12,7 @@
 	<meta name="description" content={org.description} />
 </svelte:head>
 
-<header class="hero-block top">
+<header class="hero-block top" class:pic={data.banner} style:background-image={data.banner ? `linear-gradient(180deg, rgb(14 19 48 / 0.15), rgb(14 19 48 / 0.75)), url("${data.banner}")` : undefined}>
 	<div class="art" aria-hidden="true"><Logo size={260} word={false} /></div>
 	<div class="who">
 		{#if data.logo}<img class="logo" src={data.logo} alt="" width="96" height="96" />{:else}<span class="logo ph" aria-hidden="true"><Icon name="building" size={40} /></span>{/if}
@@ -42,6 +42,8 @@
 
 <style>
 	.top { margin-block: var(--space-2) var(--space-8); padding: var(--space-8) var(--space-6); min-height: 220px; display: flex; align-items: flex-end; isolation: isolate; border-radius: 32px; }
+	.top.pic { background-size: cover; background-position: center; }
+	.top.pic .art { display: none; }
 	.art { position: absolute; right: -70px; top: -60px; color: #fff; z-index: -1; opacity: 0.9; }
 	.who { display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap; }
 	.logo { width: 96px; height: 96px; border-radius: 28px; object-fit: cover; background: var(--color-surface); flex: none; }

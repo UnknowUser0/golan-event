@@ -106,6 +106,10 @@ message Organization {
   string contact_phone = 14;
   // The person in charge.
   string pic_name = 15;
+  string banner_media_id = 16;
+  // What the organization is about ("budaya", "anime", ...): 1-3 slugs. Users pick
+  // the same topics as interests.
+  repeated string topics = 17;
 }
 
 message Member {
@@ -132,6 +136,7 @@ message CreateOrganizationRequest {
   // legal document, and the private document itself (media-svc, PRIVATE_DOCUMENT).
   string legal_name = 12;
   string document_media_id = 13;
+  repeated string topics = 14;
 }
 
 message CreateOrganizationResponse {
@@ -159,6 +164,8 @@ message UpdateOrganizationRequest {
   string name = 2;
   string description = 3;
   string logo_media_id = 4;
+  string banner_media_id = 5;
+  repeated string topics = 6;
 }
 
 message UpdateOrganizationResponse {

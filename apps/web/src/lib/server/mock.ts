@@ -25,6 +25,22 @@ const at = (days: number, hour = 19) => {
 	return d.toISOString();
 };
 const m = (n: number) => ({ idr: String(n) });
+// Mock images: ids starting "img-" resolve to a drawn SVG, everything else to nothing.
+const placeholder = (id: string) => {
+	if (!id.startsWith('img-')) return {};
+	const banner = id.includes('banner');
+	const svg = banner
+		? "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='400'><rect width='1600' height='400' fill='#1538D6'/><circle cx='1350' cy='80' r='220' fill='#FF2E7E'/><circle cx='300' cy='420' r='200' fill='#F5B700'/><rect x='700' y='120' width='260' height='40' rx='20' fill='#FF5A1F'/></svg>"
+		: "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#0E1330'/><circle cx='100' cy='100' r='56' fill='#F5B700'/><rect x='84' y='60' width='32' height='80' rx='16' fill='#0E1330'/></svg>";
+	const u = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+	return { thumb: u, card: u, original: u };
+};
+// Deterministic pseudo-sales over the last 14 days so the charts have a shape.
+const salesOrders = (seed: number): Order[] => Array.from({ length: 36 }, (_, i) => {
+	const day = (i * 7 + seed * 3) % 14;
+	const base = ORDERS.get('ord-1')!;
+	return { ...base, id: `s-${seed}-${i}`, quantity: 1 + ((i + seed) % 3), paidAt: new Date(Date.now() - day * DAY - ((i * 37) % 600) * 60_000).toISOString(), createdAt: new Date(Date.now() - day * DAY).toISOString() };
+});
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 // ---------------------------------------------------------------- people
@@ -52,9 +68,9 @@ const USERS = () => [ME, ADMIN, { ...ME, id: uuid(3), name: 'Bagas Pratama', ema
 const roleView = (r: MockRole) => ({ ...r, members: [...HELD.values()].filter((v) => v.includes(r.id)).length });
 
 const ORGS: Organization[] = [
-	{ id: 'org-1', slug: 'senandika', name: 'Senandika Musik', description: 'Kolektif penyelenggara konser dan pertunjukan kecil di Jakarta dan Bandung.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED', orgType: 'cv', country: 'Indonesia', city: 'Jakarta Selatan', address: 'Jl. Kemang Raya No. 12', postalCode: '12730', contactEmail: 'halo@org-1.example.com', contactPhone: '081234567890', picName: 'Raka Mahendra' },
-	{ id: 'org-2', slug: 'kopi-nusantara', name: 'Kopi Nusantara Collective', description: 'Lokakarya dan pasar kopi keliling.', logoMediaId: '', kycStatus: 'KYC_STATUS_PENDING', orgType: 'community', country: 'Indonesia', city: 'Bandung', address: 'Jl. Braga No. 30', postalCode: '12730', contactEmail: 'halo@org-2.example.com', contactPhone: '081234567890', picName: 'Sinta Wulandari' },
-	{ id: 'org-3', slug: 'dev-nusantara', name: 'Komunitas Dev Nusantara', description: 'Konferensi dan meetup pengembang.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED', orgType: 'pt', country: 'Indonesia', city: 'Jakarta Pusat', address: 'Jl. Thamrin No. 8', postalCode: '12730', contactEmail: 'halo@org-3.example.com', contactPhone: '081234567890', picName: 'Bagas Pratama' }
+	{ id: 'org-1', slug: 'senandika', name: 'Senandika Musik', description: 'Kolektif penyelenggara konser dan pertunjukan kecil di Jakarta dan Bandung.', logoMediaId: 'img-logo', bannerMediaId: 'img-banner', topics: ['musik', 'budaya'], kycStatus: 'KYC_STATUS_APPROVED', orgType: 'cv', country: 'Indonesia', city: 'Jakarta Selatan', address: 'Jl. Kemang Raya No. 12', postalCode: '12730', contactEmail: 'halo@org-1.example.com', contactPhone: '081234567890', picName: 'Raka Mahendra' },
+	{ id: 'org-2', slug: 'kopi-nusantara', name: 'Kopi Nusantara Collective', description: 'Lokakarya dan pasar kopi keliling.', logoMediaId: '', topics: ['kuliner'], kycStatus: 'KYC_STATUS_PENDING', orgType: 'community', country: 'Indonesia', city: 'Bandung', address: 'Jl. Braga No. 30', postalCode: '12730', contactEmail: 'halo@org-2.example.com', contactPhone: '081234567890', picName: 'Sinta Wulandari' },
+	{ id: 'org-3', slug: 'dev-nusantara', name: 'Komunitas Dev Nusantara', description: 'Konferensi dan meetup pengembang.', logoMediaId: '', topics: ['teknologi', 'game'], kycStatus: 'KYC_STATUS_APPROVED', orgType: 'pt', country: 'Indonesia', city: 'Jakarta Pusat', address: 'Jl. Thamrin No. 8', postalCode: '12730', contactEmail: 'halo@org-3.example.com', contactPhone: '081234567890', picName: 'Bagas Pratama' }
 ];
 const MY_ROLES: Role[] = ['ROLE_OWNER', 'ROLE_FINANCE'];
 const MEMBERS: Member[] = [
@@ -187,6 +203,7 @@ const AUDIT: AuditEntry[] = [
 	{ id: 'a2', service: 'event-svc', actorId: ADMIN.id, actorEmail: ADMIN.email, action: 'event.moderate', targetType: 'event', targetId: 'ev-8', detailJson: '{"hide":true}', at: at(-3) },
 	{ id: 'a3', service: 'payout-svc', actorId: ADMIN.id, actorEmail: ADMIN.email, action: 'batch.submit', targetType: 'batch', targetId: 'bat-1', detailJson: '{}', at: at(-2) }
 ];
+for (let i = 0; i < 40; i++) AUDIT.push({ id: `g${i}`, service: ['organizer-svc', 'user-svc', 'event-svc', 'order-svc'][i % 4], actorId: ADMIN.id, actorEmail: ADMIN.email, action: 'seed', targetType: 'event', targetId: `ev-${i}`, detailJson: '{}', at: at(-((i * 5) % 14), 12) });
 const LEDGER = Array.from({ length: 12 }, (_, i) => ({
 	transactionId: `tx-${i + 1}`, kind: ['penjualan tiket', 'biaya layanan', 'penarikan'][i % 3], reference: `ord-${i + 1}`, account: 'saldo penyelenggara',
 	amount: m((i % 3 === 0 ? 1 : -1) * (i % 3 === 2 ? 2_000_000 : 350_000 + i * 10_000)), createdAt: at(-i)
@@ -214,7 +231,7 @@ const routes: [string, RegExp, H][] = [
 	['GET', /^\/api\/public\/v1\/recommendations$/, () => ({ hits: published().slice(2, 6).map(hit) })],
 	['GET', /^\/api\/public\/v1\/organizations\/([^/]+)$/, ([id]) => { const o = ORGS.find((x) => x.id === id); if (!o) throw E404(); return { organization: o }; }],
 	['GET', /^\/api\/public\/v1\/availability$/, (_, q) => ({ tiers: q.getAll('tier_ids').map((tierId) => ({ tierId, remaining: LEFT[tierId] ?? 100 })) })],
-	['GET', /^\/api\/public\/v1\/media\/([^/]+)$/, ([id]) => ({ media: { id, status: 'MEDIA_STATUS_READY', purpose: 'cover', urls: {} } })],
+	['GET', /^\/api\/public\/v1\/media\/([^/]+)$/, ([id]) => ({ media: { id, status: 'MEDIA_STATUS_READY', purpose: 'cover', urls: placeholder(id) } })],
 	['GET', /^\/api\/public\/v1\/search\/events$/, (_, q) => {
 		const term = (q.get('q') ?? '').toLowerCase();
 		let list = published().filter((e) =>
@@ -281,8 +298,8 @@ const routes: [string, RegExp, H][] = [
 		]
 	})],
 	['GET', /^\/api\/v1\/organizations\/[^/]+\/ledger$/, () => ({ entries: LEDGER, nextPageToken: '' })],
-	['GET', /^\/api\/v1\/events\/([^/]+)\/orders$/, () => ({
-		orders: [...ORDERS.values()].filter((o) => o.status === 'ORDER_STATUS_ISSUED'), ticketsSold: 412, gross: m(144_200_000), nextPageToken: ''
+	['GET', /^\/api\/v1\/events\/([^/]+)\/orders$/, ([id]) => ({
+		orders: salesOrders(Number(id.replace(/\D/g, '')) || 1), ticketsSold: 412, gross: m(144_200_000 - (Number(id.replace(/\D/g, '')) || 1) * 9_000_000), nextPageToken: ''
 	})],
 	['GET', /^\/api\/v1\/events\/[^/]+\/promos$/, () => ({ promos: [{ id: 'p1', code: 'HEMAT10', percentBps: 1000, maxUses: 100, used: 37 }, { id: 'p2', code: 'KAWAN', percentBps: 0, amountOff: m(25_000), maxUses: 50, used: 50 }] })],
 	['GET', /^\/api\/v1\/events\/[^/]+\/checkin\/stats$/, (): CheckinStats => ({
@@ -297,6 +314,12 @@ const routes: [string, RegExp, H][] = [
 	['POST', /^\/api\/v1\/events\/[^/]+(:publish|:cancel|\/promos|\/tiers)$/, () => ({})],
 	['PUT', /^\/api\/v1\/events\/[^/]+\/tiers$/, () => ({})],
 	['DELETE', /^\/api\/v1\/events\/[^/]+\/tiers\/[^/]+$/, () => ({})],
+	['PATCH', /^\/api\/v1\/organizations\/([^/]+)$/, ([id], _, c) => {
+		const o = ORGS.find((x) => x.id === id);
+		if (!o) throw E404();
+		Object.assign(o, { name: c.body.name, description: c.body.description, logoMediaId: c.body.logoMediaId, bannerMediaId: c.body.bannerMediaId, topics: c.body.topics });
+		return { organization: o };
+	}],
 	['PATCH', /^\/api\/v1\/events\/[^/]+$/, () => ({})],
 	// admin
 	['GET', /^\/api\/v1\/admin\/kyc$/, () => ({ submissions: [{ organizationId: 'org-2', organizationName: ORGS[1].name, legalName: 'CV Kopi Nusantara Kolektif', documentMediaId: 'doc-1', submittedAt: at(-1), organization: ORGS[1] }] })],
@@ -387,6 +410,7 @@ export const devPages = (): { group: string; label: string; href: string; needs?
 	{ group: 'Pembeli', label: 'Pesanan menunggu pembayaran', href: '/pesanan/ord-5', needs: 'pengguna' },
 	{ group: 'Penyelenggara', label: 'Daftar organisasi', href: '/penyelenggara', needs: 'penyelenggara' },
 	{ group: 'Penyelenggara', label: 'Ringkasan organisasi', href: '/penyelenggara/org-1', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Pengaturan organisasi', href: '/penyelenggara/org-1/pengaturan', needs: 'penyelenggara' },
 	{ group: 'Penyelenggara', label: 'Keuangan', href: '/penyelenggara/org-1/keuangan', needs: 'penyelenggara' },
 	{ group: 'Penyelenggara', label: 'Mutasi', href: '/penyelenggara/org-1/mutasi', needs: 'penyelenggara' },
 	{ group: 'Penyelenggara', label: 'Tim', href: '/penyelenggara/org-1/tim', needs: 'penyelenggara' },

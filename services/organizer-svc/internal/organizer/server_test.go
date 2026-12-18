@@ -70,7 +70,7 @@ func code(t *testing.T, err error, want codes.Code) {
 func orgReq(name, slug string) *orgv1.CreateOrganizationRequest {
 	return &orgv1.CreateOrganizationRequest{Name: name, Slug: slug, OrgType: "pt", Country: "Indonesia", City: "Jakarta",
 		Address: "Jl. Merdeka No. 1", ContactEmail: "halo@example.com", ContactPhone: "081234567890", PicName: "Alice",
-		LegalName: "PT Golan", DocumentMediaId: "doc"}
+		LegalName: "PT Golan", DocumentMediaId: "doc", Topics: []string{"budaya"}}
 }
 
 func createOrg(t *testing.T, s *Server, owner, slug string) string {
@@ -220,4 +220,16 @@ func TestKycAndPayoutAccount(t *testing.T) {
 	code(t, err, codes.PermissionDenied)
 	_, err = s.SetPayoutAccount(as("fin"), acct)
 	code(t, err, codes.PermissionDenied)
+}
+
+func TestCleanTopics(t *testing.T) {
+	got, err := cleanTopics([]string{" Budaya ", "budaya", "anime"})
+	if err != nil || len(got) != 2 || got[0] != "budaya" || got[1] != "anime" {
+		t.Fatalf("got %v, %v", got, err)
+	}
+	for _, bad := range [][]string{nil, {"a"}, {"Bad Topic"}, {"a1", "b2", "c3", "d4"}} {
+		if _, err := cleanTopics(bad); err == nil {
+			t.Fatalf("%v should fail", bad)
+		}
+	}
 }

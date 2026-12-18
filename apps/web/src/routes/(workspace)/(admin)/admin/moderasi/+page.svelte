@@ -40,7 +40,6 @@
 </section>
 
 <style>
-	section { margin-top: var(--space-4); }
 	.item { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
 	.item p { margin-bottom: var(--space-1); }
 </style>

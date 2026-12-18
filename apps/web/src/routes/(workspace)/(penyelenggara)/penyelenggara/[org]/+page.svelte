@@ -1,114 +1,70 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import Upload from '#lib/components/Upload.svelte';
-	import Icon from '@golan/ui/Icon.svelte';
-	import { formatRupiah, formatShort } from '@golan/ui/format';
-	let { data, form } = $props();
-	const owner = $derived(data.role === 'ROLE_OWNER');
-	const kyc: Record<string, [string, string]> = {
-		KYC_STATUS_NOT_SUBMITTED: ['Belum diajukan', 'urgent'],
-		KYC_STATUS_PENDING: ['Menunggu verifikasi admin', ''],
-		KYC_STATUS_APPROVED: ['Terverifikasi', 'good'],
-		KYC_STATUS_REJECTED: ['Ditolak, ajukan ulang', 'urgent']
-	};
-	const statusName: Record<string, string> = { EVENT_STATUS_DRAFT: 'Draf', EVENT_STATUS_PUBLISHED: 'Tayang', EVENT_STATUS_CANCELLED: 'Dibatalkan' };
-	const k = $derived(kyc[data.org.kycStatus] ?? ['', '']);
-	const approved = $derived(data.org.kycStatus === 'KYC_STATUS_APPROVED');
+	import Bars from '@golan/ui/Bars.svelte';
+	import HBars from '@golan/ui/HBars.svelte';
+	import Metric from '@golan/ui/Metric.svelte';
+	import { formatRupiah, formatShort, rupiahShort } from '@golan/ui/format';
+	let { data } = $props();
+	const b = $derived(data.orgBase);
+	const owner = $derived(b.role === 'ROLE_OWNER');
+	const approved = $derived(b.org.kycStatus === 'KYC_STATUS_APPROVED');
+	const statusName: Record<string, string> = { EVENT_STATUS_DRAFT: 'Draf', EVENT_STATUS_PUBLISHED: 'Tayang', EVENT_STATUS_CANCELLED: 'Dibatalkan', EVENT_STATUS_HIDDEN: 'Disembunyikan' };
+	const n = $derived((data.stats ? 2 : 0) + 1 + (data.balance ? 1 : 0));
+	const live = $derived(data.events.filter((e) => e.status === 'EVENT_STATUS_PUBLISHED').length);
 </script>
 
-<svelte:head><title>{data.org.name} — Penyelenggara</title></svelte:head>
+<svelte:head><title>Ringkasan — {b.org.name}</title></svelte:head>
 
-<div class="row head">
-	<h1>{data.org.name}</h1>
-	<span class="badge {k[1]}">{k[0]}</span>
+{#if b.org.kycStatus === 'KYC_STATUS_PENDING'}
+	<p class="alert" role="status">Organisasi Anda sedang diperiksa admin. Acara bisa dibuat setelah disetujui.</p>
+{:else if !approved}
+	<p class="alert error" role="status">Organisasi belum terverifikasi, jadi belum bisa membuat acara. {#if owner}<a href="/penyelenggara/{b.org.id}/pengaturan">Ajukan verifikasi di Pengaturan</a>.{/if}</p>
+{/if}
+
+<div class="metrics {n >= 4 ? 'm4' : n === 3 ? 'm3' : n === 2 ? 'm2' : ''}">
+	{#if data.stats}
+		<Metric icon="ticket" label="Tiket terjual" value={data.stats.tickets.toLocaleString('id-ID')} hint="Dari acara yang tayang" />
+		<Metric icon="wallet" label="Penjualan kotor" value={rupiahShort(data.stats.gross)} hint="{formatRupiah(data.stats.gross)}, sebelum biaya platform" />
+	{/if}
+	<Metric icon="calendar" label="Acara tayang" value={live} hint="{data.events.length} acara seluruhnya" href="#acara" />
+	{#if data.balance}<Metric icon="chart" label="Siap dicairkan" value={rupiahShort(data.balance.available?.idr)} hint="Tertahan {formatRupiah(data.balance.pending?.idr)}" href="/penyelenggara/{b.org.id}/keuangan" />{/if}
 </div>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
-<section class="card stack">
+{#if data.stats}
+	<div class="split even">
+		<section class="card fill"><h2>Tiket terjual, 14 hari terakhir</h2><Bars title="Tiket terjual per hari" data={data.stats.daily} /></section>
+		<section class="card fill"><h2>Penjualan per acara</h2><HBars title="Penjualan kotor per acara" data={data.stats.byEvent} format={rupiahShort} /></section>
+	</div>
+{/if}
+
+<section class="card stack" id="acara">
 	<div class="row spread">
 		<h2>Acara</h2>
-		{#if owner && approved}<a class="btn" href="/penyelenggara/{data.org.id}/acara/baru">Buat acara</a>{/if}
+		{#if owner && approved}<a class="btn" href="/penyelenggara/{b.org.id}/acara/baru">Buat acara</a>{/if}
 	</div>
 	{#if data.events.length}
-		<table>
-			<thead><tr><th>Judul</th><th>Tanggal</th><th>Status</th></tr></thead>
-			<tbody>
-				{#each data.events as ev (ev.id)}
-					<tr>
-						<td><a href="/penyelenggara/{data.org.id}/acara/{ev.id}">{ev.title}</a></td>
-						<td>{formatShort(ev.startsAt, ev.timezone)}</td>
-						<td>{statusName[ev.status]}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+		<div class="scroll">
+			<table>
+				<thead><tr><th>Judul</th><th>Tanggal</th><th>Status</th></tr></thead>
+				<tbody>
+					{#each data.events as ev (ev.id)}
+						<tr>
+							<td><a href="/penyelenggara/{b.org.id}/acara/{ev.id}">{ev.title}</a></td>
+							<td>{formatShort(ev.startsAt, ev.timezone)}</td>
+							<td>{statusName[ev.status] ?? ev.status}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{:else}
-		<p class="muted">{approved ? 'Belum ada acara.' : 'Acara bisa dibuat setelah organisasi diverifikasi admin.'}</p>
+		<p class="muted">{approved ? 'Belum ada acara. Buat acara pertama Anda.' : 'Acara bisa dibuat setelah organisasi diverifikasi admin.'}</p>
 	{/if}
 </section>
 
-{#if data.org.kycStatus === 'KYC_STATUS_PENDING'}
-	<section class="card">
-		<h2>Menunggu verifikasi</h2>
-		<p class="muted">Admin sedang memeriksa data dan dokumen organisasi Anda. Setelah disetujui, Anda bisa membuat acara dan mengatur rekening pencairan.</p>
-	</section>
-{:else if owner && !approved}
-	<section class="card">
-		<h2>Ajukan verifikasi ulang</h2>
-		<p class="muted">Pengajuan sebelumnya ditolak atau belum ada. Unggah dokumen yang jelas dan terbaca, lalu ajukan lagi.</p>
-		<form method="POST" action="?/submitKyc" use:enhance>
-			<div class="field"><label for="legalName">Nama sesuai dokumen</label><input id="legalName" name="legalName" required /></div>
-			<Upload name="documentMediaId" label="KTP atau akta badan usaha" purpose="dokumen" />
-			<button class="btn">Ajukan verifikasi</button>
-		</form>
-	</section>
-{/if}
-
-{#if data.balance}
-	<section class="card">
-		<h2>Saldo</h2>
-		<div class="money">
-			<div><p class="muted">Tertahan sampai acara selesai</p><strong>{formatRupiah(data.balance.pending?.idr ?? 0)}</strong></div>
-			<div><p class="muted">Siap dicairkan</p><strong>{formatRupiah(data.balance.available?.idr ?? 0)}</strong></div>
-			<div><p class="muted">Sudah dicairkan</p><strong>{formatRupiah(data.balance.paidOut?.idr ?? 0)}</strong></div>
-		</div>
-		<p class="hint">Sudah dipotong biaya platform. Pembeli tidak dikenai biaya tambahan.</p>
-		<a class="btn soft" href="/penyelenggara/{data.org.id}/keuangan">Tarik dana &amp; riwayat penarikan</a>
-	</section>
-{/if}
-
-{#if data.role === 'ROLE_OWNER' || data.role === 'ROLE_FINANCE'}
-	<section class="card">
-		<h2>Rekening pencairan</h2>
-		{#if data.payout}
-			<p>{data.payout.bankCode.toUpperCase()} ···· {data.payout.accountNumberLast4} a.n. {data.payout.accountHolder}</p>
-		{:else}
-			<p class="muted">Belum diatur.</p>
-		{/if}
-		{#if owner && data.org.kycStatus === 'KYC_STATUS_APPROVED'}
-			<form method="POST" action="?/payout" use:enhance class="cols">
-				<div class="field"><label for="bankCode">Kode bank</label><input id="bankCode" name="bankCode" required data-filter="bank" maxlength="16" placeholder="bca" /></div>
-				<div class="field"><label for="accountNumber">Nomor rekening</label><input id="accountNumber" name="accountNumber" required inputmode="numeric" data-filter="digits" maxlength="20" autocomplete="off" /></div>
-				<div class="field"><label for="accountHolder">Nama pemilik</label><input id="accountHolder" name="accountHolder" required data-filter="name" maxlength="80" /></div>
-				<button class="btn">Simpan rekening</button>
-			</form>
-		{/if}
-	</section>
-{/if}
-
-<section class="card row spread">
-	<div><h2>Tim</h2><p class="muted">{data.members.length} anggota. Atur peran dan undang staf check-in.</p></div>
-	<a class="btn soft" href="/penyelenggara/{data.org.id}/tim">Kelola tim <Icon name="arrow-right" size={18} /></a>
-</section>
-
 <style>
-	.money { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-	.money p { margin: 0; font-size: var(--text-xs); }
-	.money strong { font-size: var(--text-lg); }
-	.head { justify-content: space-between; }
+	.fill { display: flex; flex-direction: column; }
+	.fill :global(.hb) { flex: 1; }
+	.fill h2 { font-size: var(--text-lg); }
 	.spread { justify-content: space-between; }
-	section { margin-top: var(--space-4); }
-	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-top: var(--space-4); }
-	.cols .field { margin: 0; }
+	.scroll { overflow-x: auto; }
 </style>

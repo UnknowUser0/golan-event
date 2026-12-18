@@ -150,7 +150,6 @@
 	.stats strong { font-size: var(--text-lg); }
 	.scroll { overflow-x: auto; }
 	.head { justify-content: space-between; }
-	section { margin-top: var(--space-4); }
 	.row form { margin: 0; }
 	:global(.tier) { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
 	.spread { justify-content: space-between; }

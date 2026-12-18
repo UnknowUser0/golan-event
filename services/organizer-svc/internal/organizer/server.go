@@ -121,7 +121,7 @@ func record(ctx context.Context, tx pgx.Tx, orgID, actor, action string, detail 
 }
 
 const orgCols = `o.id, o.slug, o.name, o.description, o.logo_media_id, coalesce(k.status, ''), o.created_at,
-	o.org_type, o.country, o.city, o.address, o.postal_code, o.contact_email, o.contact_phone, o.pic_name`
+	o.org_type, o.country, o.city, o.address, o.postal_code, o.contact_email, o.contact_phone, o.pic_name, o.banner_media_id, o.topics`
 
 // scanOrg reads orgCols, then any extra columns the query appended.
 func scanOrg(row pgx.Row, extra ...any) (*orgv1.Organization, error) {
@@ -130,7 +130,7 @@ func scanOrg(row pgx.Row, extra ...any) (*orgv1.Organization, error) {
 	var kyc string
 	var created time.Time
 	dest := append([]any{&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created,
-		&o.OrgType, &o.Country, &o.City, &o.Address, &o.PostalCode, &o.ContactEmail, &o.ContactPhone, &o.PicName}, extra...)
+		&o.OrgType, &o.Country, &o.City, &o.Address, &o.PostalCode, &o.ContactEmail, &o.ContactPhone, &o.PicName, &o.BannerMediaId, &o.Topics}, extra...)
 	if err := row.Scan(dest...); err != nil {
 		return nil, err
 	}
@@ -150,6 +150,26 @@ func (s *Server) getOrg(ctx context.Context, id string) (*orgv1.Organization, er
 }
 
 var orgTypes = []string{"individual", "community", "foundation", "cv", "pt", "other"}
+
+var topicRe = regexp.MustCompile(`^[a-z0-9-]{2,30}$`)
+
+// cleanTopics trims, lower-cases and de-duplicates; 1 to 3 topics are required.
+func cleanTopics(in []string) ([]string, error) {
+	out := make([]string, 0, 3)
+	for _, v := range in {
+		v = strings.ToLower(strings.TrimSpace(v))
+		if !topicRe.MatchString(v) {
+			return nil, status.Error(codes.InvalidArgument, "topic must be 2-30 of a-z, 0-9 and dashes")
+		}
+		if !slices.Contains(out, v) {
+			out = append(out, v)
+		}
+	}
+	if len(out) < 1 || len(out) > 3 {
+		return nil, status.Error(codes.InvalidArgument, "choose 1 to 3 topics")
+	}
+	return out, nil
+}
 
 // between reports whether v has lo..hi characters.
 func between(v string, lo, hi int) bool { n := len([]rune(v)); return n >= lo && n <= hi }
@@ -179,6 +199,10 @@ func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganiza
 	case len(email) > 120 || !strings.Contains(email, "@") || !phoneRe.MatchString(t(r.GetContactPhone())):
 		return nil, status.Error(codes.InvalidArgument, "contact email and phone (digits, 8-15) are required")
 	}
+	topics, err := cleanTopics(r.GetTopics())
+	if err != nil {
+		return nil, err
+	}
 	if c.Email == "" {
 		return nil, status.Error(codes.FailedPrecondition, "account has no email")
 	}
@@ -187,10 +211,10 @@ func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganiza
 	}
 	id := uuid.Must(uuid.NewV7())
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by, org_type, country, city, address, postal_code, contact_email, contact_phone, pic_name)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by, org_type, country, city, address, postal_code, contact_email, contact_phone, pic_name, topics)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
 			id, r.GetSlug(), name, t(r.GetDescription()), c.Sub, r.GetOrgType(), t(r.GetCountry()), t(r.GetCity()), t(r.GetAddress()),
-			t(r.GetPostalCode()), email, t(r.GetContactPhone()), t(r.GetPicName()))
+			t(r.GetPostalCode()), email, t(r.GetContactPhone()), t(r.GetPicName()), topics)
 		if err != nil {
 			return err
 		}
@@ -272,9 +296,18 @@ func (s *Server) UpdateOrganization(ctx context.Context, r *orgv1.UpdateOrganiza
 	if l := len([]rune(name)); l < 2 || l > 100 {
 		return nil, status.Error(codes.InvalidArgument, "name must be 2-100 characters")
 	}
+	for _, m := range []string{r.GetLogoMediaId(), r.GetBannerMediaId()} {
+		if m != "" && uuid.Validate(m) != nil {
+			return nil, status.Error(codes.InvalidArgument, "media id is not valid")
+		}
+	}
+	topics, err := cleanTopics(r.GetTopics())
+	if err != nil {
+		return nil, err
+	}
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `UPDATE organizations SET name = $2, description = $3, logo_media_id = $4 WHERE id = $1`,
-			r.GetId(), name, strings.TrimSpace(r.GetDescription()), r.GetLogoMediaId()); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE organizations SET name = $2, description = $3, logo_media_id = $4, banner_media_id = $5, topics = $6 WHERE id = $1`,
+			r.GetId(), name, strings.TrimSpace(r.GetDescription()), r.GetLogoMediaId(), r.GetBannerMediaId(), topics); err != nil {
 			return err
 		}
 		return record(ctx, tx, r.GetId(), c.Sub, "update_organization", nil)

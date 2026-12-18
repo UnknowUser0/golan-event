@@ -1,5 +1,8 @@
 <script lang="ts">
 	import Icon from '@golan/ui/Icon.svelte';
+	import Bars from '@golan/ui/Bars.svelte';
+	import HBars from '@golan/ui/HBars.svelte';
+	import Metric from '@golan/ui/Metric.svelte';
 	import { can } from '#lib/workspaces.ts';
 	let { data } = $props();
 	const cards = $derived([
@@ -11,24 +14,25 @@
 
 <svelte:head><title>Dasbor admin — Golan Event</title></svelte:head>
 
-<div class="stats">
+<h1>Dasbor admin</h1>
+
+<div class="metrics {cards.length >= 3 ? 'm3' : cards.length === 2 ? 'm2' : ''}">
 	{#each cards as c (c.href)}
-		<a class="card stat" href={c.href}>
-			<span class="ic"><Icon name={c.icon} size={20} /></span>
-			<strong class="display n">{c.n}</strong>
-			<span class="l">{c.label}</span>
-			<span class="muted">{c.hint}</span>
-		</a>
+		<Metric href={c.href} icon={c.icon} label={c.label} value={c.n} hint={c.hint} />
 	{:else}
 		<p class="muted">Peran Anda belum punya izin untuk ringkasan ini. Pakai menu di samping.</p>
 	{/each}
 </div>
 
+{#if can(data.me, 'audit.read')}
+	<div class="split even">
+		<section class="card fill"><h2>Aktivitas 14 hari terakhir</h2><Bars title="Catatan audit per hari" data={data.activity} /><p class="hint">Dari {data.entries} catatan audit terbaru.</p></section>
+		<section class="card fill"><h2>Aktivitas per layanan</h2><HBars title="Catatan audit per layanan" data={data.perService} /></section>
+	</div>
+{/if}
+
 <style>
-	.stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-	.stat { display: grid; gap: 4px; color: inherit; text-decoration: none; transition: translate var(--duration-base) var(--ease-out); }
-	.stat:hover { translate: 0 -3px; }
-	.ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--kuning); color: var(--tinta); }
-	.n { font-size: var(--text-3xl, 2.4rem); line-height: 1; margin-top: var(--space-2); }
-	.l { font-weight: var(--weight-bold); }
+	.fill { display: flex; flex-direction: column; }
+	.fill :global(.hb) { flex: 1; }
+	.fill h2 { font-size: var(--text-lg); }
 </style>

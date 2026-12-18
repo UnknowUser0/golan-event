@@ -1,15 +1,27 @@
 <script lang="ts">
-	import { formatPrice, formatShort, orderLabel } from '@golan/ui/format';
+	import Metric from '@golan/ui/Metric.svelte';
+	import { formatPrice, formatShort, orderLabel, rupiahShort } from '@golan/ui/format';
 	let { data } = $props();
+	const paid = $derived(data.orders.filter((o) => o.status === 'ORDER_STATUS_ISSUED'));
+	const waiting = $derived(data.orders.filter((o) => o.status === 'ORDER_STATUS_PENDING_PAYMENT').length);
+	const spent = $derived(paid.reduce((n, o) => n + Number(o.total?.idr ?? 0), 0));
 </script>
 
 <svelte:head><title>Pesanan saya · Golan Event</title></svelte:head>
 
-<section class="stack">
-	<h1>Pesanan saya</h1>
+<h1>Pesanan saya</h1>
+
+<div class="metrics m3">
+	<Metric icon="wallet" label="Total belanja" value={rupiahShort(spent)} hint="Pesanan yang sudah lunas" />
+	<Metric icon="ticket" label="Pesanan lunas" value={paid.length} hint="Tiket sudah terbit" />
+	<Metric icon="cart" label="Menunggu pembayaran" value={waiting} hint="Selesaikan di keranjang" href="/keranjang" />
+</div>
+
+<section class="card">
+	<h2>Semua pesanan</h2>
 	{#each data.orders as o (o.id)}
 		{@const l = orderLabel(o.status)}
-		<a class="card row item" href="/pesanan/{o.id}">
+		<a class="row item" href="/pesanan/{o.id}">
 			<div>
 				<strong>{o.eventTitle}</strong>
 				<p class="muted">{o.quantity}× {o.tierName} · {formatShort(o.createdAt)}</p>
@@ -20,12 +32,14 @@
 			</div>
 		</a>
 	{:else}
-		<p class="muted">Belum ada pesanan. <a href="/">Cari acara seru</a>.</p>
+		<p class="muted">Belum ada pesanan. <a href="/cari">Cari acara seru</a>.</p>
 	{/each}
 </section>
 
 <style>
-	.item { justify-content: space-between; text-decoration: none; color: inherit; }
+	h2 { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
+	.item { justify-content: space-between; text-decoration: none; color: inherit; padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+	.item:hover strong:first-child { text-decoration: underline; }
 	.item p { margin: 0; }
 	.end { display: grid; justify-items: end; gap: var(--space-1); }
 </style>

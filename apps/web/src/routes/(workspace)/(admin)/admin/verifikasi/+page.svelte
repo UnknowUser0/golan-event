@@ -7,7 +7,7 @@
 
 <svelte:head><title>Admin — Golan Event</title></svelte:head>
 
-<h1>Admin platform</h1>
+<h1>Verifikasi dan pengguna</h1>
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 
 <section class="card">
@@ -58,7 +58,6 @@
 </section>
 
 <style>
-	section { margin-top: var(--space-4); }
 	.kyc { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
 	.facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; }
 	.facts dt { color: var(--color-muted, inherit); }

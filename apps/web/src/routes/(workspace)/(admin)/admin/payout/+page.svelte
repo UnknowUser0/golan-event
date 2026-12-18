@@ -140,7 +140,6 @@
 </section>
 
 <style>
-	section { margin-top: var(--space-4); }
 	.policy { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-top: var(--space-3); }
 	.policy .wide { grid-column: 1 / -1; }
 	.check label { display: flex; gap: var(--space-2); align-items: center; font-weight: normal; }

@@ -34,7 +34,7 @@
 {/if}
 
 <style>
-	.tablewrap { overflow-x: auto; padding: var(--space-2); margin-block: var(--space-4); }
+	.tablewrap { overflow-x: auto; padding: var(--space-2); }
 	.r { text-align: right; white-space: nowrap; }
 	.mono { font-family: ui-monospace, monospace; font-size: var(--text-xs); word-break: break-all; }
 	.amt { font-weight: var(--weight-extrabold); color: var(--color-ok-text); }
