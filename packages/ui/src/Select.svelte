@@ -64,9 +64,11 @@
 {#if open && btn}
 	<ul role="listbox" class="pop" id={lid} transition:pop use:floating={{ anchor: btn, close: () => (open = false) }}>
 		{#each opts as o, i (o.value)}
+			<!-- keyboard is handled on the combobox button -->
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<li
 				id="{lid}-{i}" role="option" aria-selected={o.value === value} class:on={o.value === value} class:hot={i === active}
-				onpointerenter={() => (active = i)} onpointerdown={(e) => { e.preventDefault(); pick(i); }}
+				onpointerenter={() => (active = i)} onpointerdown={(e) => { if (e.pointerType === 'mouse') { e.preventDefault(); pick(i); } }} onclick={() => pick(i)}
 			>
 				<span>{o.label}</span>{#if o.value === value}<Icon name="check" size={16} />{/if}
 			</li>
@@ -87,7 +89,7 @@
 	.sel:hover { border-color: var(--color-text); }
 	.sel:focus-visible, .sel[aria-expanded='true'] { border-color: var(--color-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent); outline: none; }
 	.pop {
-		position: fixed; z-index: 3000; margin: 0; padding: 6px; list-style: none; max-height: 320px; overflow: auto; scrollbar-width: thin; border-radius: 16px;
+		position: fixed; z-index: 3000; margin: 0; padding: 6px; list-style: none; max-height: 320px; overflow: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: thin; border-radius: 16px;
 		background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35);
 	}
 	li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-3); border-radius: 10px; cursor: pointer; }

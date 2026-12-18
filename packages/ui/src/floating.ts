@@ -26,14 +26,17 @@ export function floating(pop: HTMLElement, opts: { anchor: HTMLElement; close: (
 	const scroll = (e: Event) => { if (!pop.contains(e.target as Node)) opts.close(); };
 	addEventListener('pointerdown', away, true);
 	addEventListener('scroll', scroll, true);
-	addEventListener('resize', opts.close);
+	// Mobile browsers fire resize when the address bar slides away; only a width change (rotation) should close.
+	const w0 = innerWidth;
+	const resize = () => { if (innerWidth !== w0) opts.close(); };
+	addEventListener('resize', resize);
 	// A menu that survives in a persistent layout (header) must not outlive the page it was opened on.
 	const nav = (e: Event) => { if ((e.target as Element).closest?.('a[href]')) opts.close(); };
 	pop.addEventListener('click', nav);
 	addEventListener('popstate', opts.close);
 	return {
 		destroy() {
-			removeEventListener('pointerdown', away, true); removeEventListener('scroll', scroll, true); removeEventListener('resize', opts.close);
+			removeEventListener('pointerdown', away, true); removeEventListener('scroll', scroll, true); removeEventListener('resize', resize);
 			removeEventListener('popstate', opts.close);
 			pop.remove(); // it lives in <body>, so make sure it never outlasts its owner
 		}
