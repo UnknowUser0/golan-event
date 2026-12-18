@@ -22,6 +22,7 @@
 				{org.kycStatus === 'KYC_STATUS_APPROVED' ? 'Penyelenggara terverifikasi' : 'Penyelenggara'}
 			</p>
 			<h1>{org.name}</h1>
+			{#if org.foundedOn}<p class="muted">Berdiri sejak {new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(org.foundedOn + 'T00:00:00'))}</p>{/if}
 			{#if org.description}<p class="muted desc">{org.description}</p>{/if}
 		</div>
 	</div>

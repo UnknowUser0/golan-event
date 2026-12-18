@@ -121,7 +121,7 @@ func record(ctx context.Context, tx pgx.Tx, orgID, actor, action string, detail 
 }
 
 const orgCols = `o.id, o.slug, o.name, o.description, o.logo_media_id, coalesce(k.status, ''), o.created_at,
-	o.org_type, o.country, o.city, o.address, o.postal_code, o.contact_email, o.contact_phone, o.pic_name, o.banner_media_id, o.topics`
+	o.org_type, o.country, o.city, o.address, o.postal_code, o.contact_email, o.contact_phone, o.pic_name, o.banner_media_id, o.topics, coalesce(to_char(o.founded_on, 'YYYY-MM-DD'), '')`
 
 // scanOrg reads orgCols, then any extra columns the query appended.
 func scanOrg(row pgx.Row, extra ...any) (*orgv1.Organization, error) {
@@ -130,7 +130,7 @@ func scanOrg(row pgx.Row, extra ...any) (*orgv1.Organization, error) {
 	var kyc string
 	var created time.Time
 	dest := append([]any{&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created,
-		&o.OrgType, &o.Country, &o.City, &o.Address, &o.PostalCode, &o.ContactEmail, &o.ContactPhone, &o.PicName, &o.BannerMediaId, &o.Topics}, extra...)
+		&o.OrgType, &o.Country, &o.City, &o.Address, &o.PostalCode, &o.ContactEmail, &o.ContactPhone, &o.PicName, &o.BannerMediaId, &o.Topics, &o.FoundedOn}, extra...)
 	if err := row.Scan(dest...); err != nil {
 		return nil, err
 	}
@@ -203,6 +203,10 @@ func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganiza
 	if err != nil {
 		return nil, err
 	}
+	founded, err := parseFounded(r.GetFoundedOn())
+	if err != nil {
+		return nil, err
+	}
 	if c.Email == "" {
 		return nil, status.Error(codes.FailedPrecondition, "account has no email")
 	}
@@ -211,10 +215,10 @@ func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganiza
 	}
 	id := uuid.Must(uuid.NewV7())
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by, org_type, country, city, address, postal_code, contact_email, contact_phone, pic_name, topics)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by, org_type, country, city, address, postal_code, contact_email, contact_phone, pic_name, topics, founded_on)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
 			id, r.GetSlug(), name, t(r.GetDescription()), c.Sub, r.GetOrgType(), t(r.GetCountry()), t(r.GetCity()), t(r.GetAddress()),
-			t(r.GetPostalCode()), email, t(r.GetContactPhone()), t(r.GetPicName()), topics)
+			t(r.GetPostalCode()), email, t(r.GetContactPhone()), t(r.GetPicName()), topics, founded)
 		if err != nil {
 			return err
 		}
@@ -298,6 +302,18 @@ func (s *Server) orgsOf(ctx context.Context, userID string) (*orgv1.ListMyOrgani
 	return resp, rows.Err()
 }
 
+// parseFounded accepts an empty date (nil) or YYYY-MM-DD between 1900 and today.
+func parseFounded(v string) (*time.Time, error) {
+	if v == "" {
+		return nil, nil
+	}
+	d, err := time.Parse(time.DateOnly, v)
+	if err != nil || d.Year() < 1900 || d.After(time.Now()) {
+		return nil, status.Error(codes.InvalidArgument, "founded_on: a date from 1900 until today")
+	}
+	return &d, nil
+}
+
 func (s *Server) UpdateOrganization(ctx context.Context, r *orgv1.UpdateOrganizationRequest) (*orgv1.UpdateOrganizationResponse, error) {
 	c, _, err := s.requireRole(ctx, r.GetId(), orgv1.Role_ROLE_OWNER)
 	if err != nil {
@@ -316,9 +332,13 @@ func (s *Server) UpdateOrganization(ctx context.Context, r *orgv1.UpdateOrganiza
 	if err != nil {
 		return nil, err
 	}
+	founded, err := parseFounded(r.GetFoundedOn())
+	if err != nil {
+		return nil, err
+	}
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `UPDATE organizations SET name = $2, description = $3, logo_media_id = $4, banner_media_id = $5, topics = $6 WHERE id = $1`,
-			r.GetId(), name, strings.TrimSpace(r.GetDescription()), r.GetLogoMediaId(), r.GetBannerMediaId(), topics); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE organizations SET name = $2, description = $3, logo_media_id = $4, banner_media_id = $5, topics = $6, founded_on = $7 WHERE id = $1`,
+			r.GetId(), name, strings.TrimSpace(r.GetDescription()), r.GetLogoMediaId(), r.GetBannerMediaId(), topics, founded); err != nil {
 			return err
 		}
 		return record(ctx, tx, r.GetId(), c.Sub, "update_organization", nil)

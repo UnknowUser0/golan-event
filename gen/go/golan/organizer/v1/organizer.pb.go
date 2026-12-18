@@ -152,7 +152,9 @@ type Organization struct {
 	BannerMediaId string `protobuf:"bytes,16,opt,name=banner_media_id,json=bannerMediaId,proto3" json:"banner_media_id,omitempty"`
 	// What the organization is about ("budaya", "anime", ...): 1-3 slugs. Users pick
 	// the same topics as interests.
-	Topics        []string `protobuf:"bytes,17,rep,name=topics,proto3" json:"topics,omitempty"`
+	Topics []string `protobuf:"bytes,17,rep,name=topics,proto3" json:"topics,omitempty"`
+	// YYYY-MM-DD, empty when not given.
+	FoundedOn     string `protobuf:"bytes,18,opt,name=founded_on,json=foundedOn,proto3" json:"founded_on,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -306,6 +308,13 @@ func (x *Organization) GetTopics() []string {
 	return nil
 }
 
+func (x *Organization) GetFoundedOn() string {
+	if x != nil {
+		return x.FoundedOn
+	}
+	return ""
+}
+
 type Member struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -393,8 +402,10 @@ type CreateOrganizationRequest struct {
 	LegalName       string   `protobuf:"bytes,12,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
 	DocumentMediaId string   `protobuf:"bytes,13,opt,name=document_media_id,json=documentMediaId,proto3" json:"document_media_id,omitempty"`
 	Topics          []string `protobuf:"bytes,14,rep,name=topics,proto3" json:"topics,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Optional, YYYY-MM-DD: when the organization was founded.
+	FoundedOn     string `protobuf:"bytes,15,opt,name=founded_on,json=foundedOn,proto3" json:"founded_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateOrganizationRequest) Reset() {
@@ -523,6 +534,13 @@ func (x *CreateOrganizationRequest) GetTopics() []string {
 		return x.Topics
 	}
 	return nil
+}
+
+func (x *CreateOrganizationRequest) GetFoundedOn() string {
+	if x != nil {
+		return x.FoundedOn
+	}
+	return ""
 }
 
 type CreateOrganizationResponse struct {
@@ -798,6 +816,7 @@ type UpdateOrganizationRequest struct {
 	LogoMediaId   string                 `protobuf:"bytes,4,opt,name=logo_media_id,json=logoMediaId,proto3" json:"logo_media_id,omitempty"`
 	BannerMediaId string                 `protobuf:"bytes,5,opt,name=banner_media_id,json=bannerMediaId,proto3" json:"banner_media_id,omitempty"`
 	Topics        []string               `protobuf:"bytes,6,rep,name=topics,proto3" json:"topics,omitempty"`
+	FoundedOn     string                 `protobuf:"bytes,7,opt,name=founded_on,json=foundedOn,proto3" json:"founded_on,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -872,6 +891,13 @@ func (x *UpdateOrganizationRequest) GetTopics() []string {
 		return x.Topics
 	}
 	return nil
+}
+
+func (x *UpdateOrganizationRequest) GetFoundedOn() string {
+	if x != nil {
+		return x.FoundedOn
+	}
+	return ""
 }
 
 type UpdateOrganizationResponse struct {
@@ -2536,7 +2562,7 @@ var File_golan_organizer_v1_organizer_proto protoreflect.FileDescriptor
 
 const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\n" +
-	"\"golan/organizer/v1/organizer.proto\x12\x12golan.organizer.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xae\x04\n" +
+	"\"golan/organizer/v1/organizer.proto\x12\x12golan.organizer.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x04\n" +
 	"\fOrganization\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\x12\n" +
@@ -2558,12 +2584,14 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\rcontact_phone\x18\x0e \x01(\tR\fcontactPhone\x12\x19\n" +
 	"\bpic_name\x18\x0f \x01(\tR\apicName\x12&\n" +
 	"\x0fbanner_media_id\x18\x10 \x01(\tR\rbannerMediaId\x12\x16\n" +
-	"\x06topics\x18\x11 \x03(\tR\x06topics\"y\n" +
+	"\x06topics\x18\x11 \x03(\tR\x06topics\x12\x1d\n" +
+	"\n" +
+	"founded_on\x18\x12 \x01(\tR\tfoundedOn\"y\n" +
 	"\x06Member\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12,\n" +
-	"\x04role\x18\x04 \x01(\x0e2\x18.golan.organizer.v1.RoleR\x04role\"\xb1\x03\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x18.golan.organizer.v1.RoleR\x04role\"\xd0\x03\n" +
 	"\x19CreateOrganizationRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12 \n" +
@@ -2581,7 +2609,9 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\n" +
 	"legal_name\x18\f \x01(\tR\tlegalName\x12*\n" +
 	"\x11document_media_id\x18\r \x01(\tR\x0fdocumentMediaId\x12\x16\n" +
-	"\x06topics\x18\x0e \x03(\tR\x06topics\"b\n" +
+	"\x06topics\x18\x0e \x03(\tR\x06topics\x12\x1d\n" +
+	"\n" +
+	"founded_on\x18\x0f \x01(\tR\tfoundedOn\"b\n" +
 	"\x1aCreateOrganizationResponse\x12D\n" +
 	"\forganization\x18\x01 \x01(\v2 .golan.organizer.v1.OrganizationR\forganization\"(\n" +
 	"\x16GetOrganizationRequest\x12\x0e\n" +
@@ -2593,14 +2623,16 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x95\x01\n" +
 	"\x1bListMyOrganizationsResponse\x12F\n" +
 	"\rorganizations\x18\x01 \x03(\v2 .golan.organizer.v1.OrganizationR\rorganizations\x12.\n" +
-	"\x05roles\x18\x02 \x03(\x0e2\x18.golan.organizer.v1.RoleR\x05roles\"\xc5\x01\n" +
+	"\x05roles\x18\x02 \x03(\x0e2\x18.golan.organizer.v1.RoleR\x05roles\"\xe4\x01\n" +
 	"\x19UpdateOrganizationRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\"\n" +
 	"\rlogo_media_id\x18\x04 \x01(\tR\vlogoMediaId\x12&\n" +
 	"\x0fbanner_media_id\x18\x05 \x01(\tR\rbannerMediaId\x12\x16\n" +
-	"\x06topics\x18\x06 \x03(\tR\x06topics\"b\n" +
+	"\x06topics\x18\x06 \x03(\tR\x06topics\x12\x1d\n" +
+	"\n" +
+	"founded_on\x18\a \x01(\tR\tfoundedOn\"b\n" +
 	"\x1aUpdateOrganizationResponse\x12D\n" +
 	"\forganization\x18\x01 \x01(\v2 .golan.organizer.v1.OrganizationR\forganization\"=\n" +
 	"\x12ListMembersRequest\x12'\n" +

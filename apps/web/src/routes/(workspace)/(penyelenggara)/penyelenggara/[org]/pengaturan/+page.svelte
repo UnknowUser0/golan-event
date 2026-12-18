@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Select from '@golan/ui/Select.svelte';
+	import DateTime from '@golan/ui/DateTime.svelte';
 	import { BANKS, accountMax, accountHint, accountError, groupAccount } from '#lib/banks.ts';
 	let bank = $state('');
 	let digits = $state('');
@@ -48,6 +49,7 @@
 				</div>
 				<div class="field"><label for="name">Nama yang tampil</label><input id="name" name="name" required minlength="2" maxlength="100" value={b.org.name} /></div>
 				<div class="field"><span class="lbl">Topik, pilih 1 sampai 3</span><TopicPicker value={b.org.topics ?? []} /></div>
+				<div class="field"><label for="foundedOn">Tanggal berdiri</label><DateTime id="foundedOn" name="foundedOn" mode="date" value={b.org.foundedOn ?? ''} placeholder="Pilih tanggal" /></div>
 				<div class="field"><label for="description">Deskripsi</label><textarea id="description" name="description" maxlength="2000">{b.org.description}</textarea></div>
 				<div class="row"><button class="btn">Simpan profil</button></div>
 			</form>

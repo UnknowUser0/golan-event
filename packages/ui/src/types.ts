@@ -73,6 +73,7 @@ export type Organization = {
 	contactEmail?: string;
 	contactPhone?: string;
 	picName?: string;
+	foundedOn?: string;
 };
 
 export type Member = { userId: string; email: string; name: string; role: Role };

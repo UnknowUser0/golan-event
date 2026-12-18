@@ -233,3 +233,19 @@ func TestCleanTopics(t *testing.T) {
 		}
 	}
 }
+
+func TestParseFounded(t *testing.T) {
+	if d, err := parseFounded(""); d != nil || err != nil {
+		t.Fatalf("empty is allowed: %v %v", d, err)
+	}
+	for _, ok := range []string{"2019-03-17", "1900-01-01"} {
+		if _, err := parseFounded(ok); err != nil {
+			t.Fatalf("%s: %v", ok, err)
+		}
+	}
+	for _, bad := range []string{"2019-13-01", "1899-12-31", "2999-01-01", "17/03/2019", "x"} {
+		if _, err := parseFounded(bad); err == nil {
+			t.Fatalf("%s must be refused", bad)
+		}
+	}
+}

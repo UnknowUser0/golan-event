@@ -3,6 +3,9 @@
 	import Icon from '@golan/ui/Icon.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
 	import { toast } from '@golan/ui/toast';
+	import DateTime from '@golan/ui/DateTime.svelte';
+	import Select from '@golan/ui/Select.svelte';
+	import PlacePicker from '#lib/components/PlacePicker.svelte';
 	import CropDialog from '#lib/components/CropDialog.svelte';
 	import { uploadImage } from '#lib/upload.ts';
 	import { tick } from 'svelte';
@@ -49,8 +52,15 @@
 			busy = false;
 		}
 	}
-	const gender: Record<string, string> = { male: 'Laki-laki', female: 'Perempuan', undisclosed: 'Tidak disebutkan' };
-	const born = $derived(me.birthDate ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(me.birthDate + 'T00:00:00')) : '');
+	const genders = [{ value: 'male', label: 'Laki-laki' }, { value: 'female', label: 'Perempuan' }, { value: 'undisclosed', label: 'Tidak ingin menyebutkan' }];
+	// svelte-ignore state_referenced_locally
+	let birthDate = $state(me.birthDate ?? '');
+	// svelte-ignore state_referenced_locally
+	let gen = $state(me.gender ?? '');
+	// svelte-ignore state_referenced_locally
+	let country = $state(me.country ?? '');
+	// svelte-ignore state_referenced_locally
+	let city = $state(me.city ?? '');
 	const kind = $derived(me.roles?.some((r) => r === 'admin' || r === 'super_admin') ? 'Staf platform' : 'Pengguna');
 </script>
 
@@ -86,13 +96,14 @@
 
 <section class="card stack">
 	<h2>Data diri</h2>
-	<dl class="facts">
-		<div><dt>Tanggal lahir</dt><dd>{born || 'Belum diisi'}</dd></div>
-		<div><dt>Jenis kelamin</dt><dd>{gender[me.gender ?? ''] ?? 'Belum diisi'}</dd></div>
-		<div><dt>Kota</dt><dd>{me.city || 'Belum diisi'}</dd></div>
-		<div><dt>Negara</dt><dd>{me.country || 'Belum diisi'}</dd></div>
-	</dl>
-	<p class="hint">Diisi saat pertama kali masuk. Dipakai untuk rekomendasi acara dan tidak ditampilkan ke orang lain.</p>
+	<form method="POST" action="?/data" use:enhance={() => ({ update }) => update({ reset: false })} class="stack">
+		<input type="hidden" name="displayName" value={me.name} />
+		<div class="field"><label for="birthDate">Tanggal lahir</label><DateTime id="birthDate" name="birthDate" mode="date" required bind:value={birthDate} placeholder="Pilih tanggal" /></div>
+		<div class="field"><label for="gender">Jenis kelamin</label><Select id="gender" name="gender" required options={genders} bind:value={gen} placeholder="Pilih" /></div>
+		<PlacePicker countries={data.countries} bind:country bind:city />
+		<p class="hint">Dipakai untuk rekomendasi acara dan tidak ditampilkan ke orang lain.</p>
+		<div><button class="btn primary">Simpan data diri</button></div>
+	</form>
 </section>
 
 <section class="card stack">
@@ -137,9 +148,6 @@
 	.chg:focus-within, .av:focus-within { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 	.busy { opacity: 0.6; cursor: progress; }
 	.msg { padding: 0 var(--space-4) var(--space-3); margin: 0; }
-	.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin: 0; }
-	.facts dt { color: var(--color-text-muted); font-size: var(--text-xs); }
-	.facts dd { margin: 0; font-weight: var(--weight-bold); overflow-wrap: anywhere; }
 	.who { display: flex; gap: var(--space-4); align-items: flex-end; padding: 0 var(--space-4) var(--space-4); }
 	.who > div { padding-bottom: var(--space-1); min-width: 0; }
 	.who h1 { margin: 0; overflow-wrap: anywhere; }

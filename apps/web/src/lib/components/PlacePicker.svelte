@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Select from '@golan/ui/Select.svelte';
 	// Country, then the cities of that country. Posts `country` and `city`.
 	let { countries, country = $bindable(''), city = $bindable('') }: { countries: string[]; country?: string; city?: string } = $props();
@@ -15,9 +16,8 @@
 			loading = false;
 		}
 	}
-	// A saved country (after a failed submit) needs its cities again.
-	// svelte-ignore state_referenced_locally
-	if (country) load(country);
+	// A saved country (after a failed submit, or on the profile) needs its cities again; fetch only runs in the browser.
+	onMount(() => { if (country) load(country); });
 </script>
 
 <div class="field">

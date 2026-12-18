@@ -50,7 +50,7 @@ p { margin: 0 0 var(--space-3); }
 .split.even { align-items: stretch; }
 .cards2 { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
 .cards2 > .span { grid-column: 1 / -1; }
-.col { display: grid; align-content: start; min-width: 0; }
+.col { display: grid; gap: var(--space-4);align-content: start; min-width: 0; }
 @container ws (min-width: 520px) {
 	.metrics.m2, .metrics.m4 { grid-template-columns: repeat(2, 1fr); }
 	.metrics.m3 { grid-template-columns: repeat(3, 1fr); }

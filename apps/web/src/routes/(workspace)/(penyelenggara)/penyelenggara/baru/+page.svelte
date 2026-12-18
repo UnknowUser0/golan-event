@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Select from '@golan/ui/Select.svelte';
+	import DateTime from '@golan/ui/DateTime.svelte';
 	import Upload from '#lib/components/Upload.svelte';
 	import TopicPicker from '#lib/components/TopicPicker.svelte';
 	import PlacePicker from '#lib/components/PlacePicker.svelte';
 	let { data, form } = $props();
+	/* svelte-ignore state_referenced_locally */
+	let foundedOn = $state(form?.values?.foundedOn ?? '');
 	/* svelte-ignore state_referenced_locally */
 	let orgType = $state(form?.values?.orgType ?? '');
 	/* svelte-ignore state_referenced_locally */
@@ -61,6 +64,7 @@
 			<div class="field"><label for="contactEmail">Email organisasi</label><input id="contactEmail" name="contactEmail" type="email" required maxlength="120" value={form?.values?.contactEmail ?? ''} /></div>
 			<div class="field"><label for="contactPhone">Nomor telepon atau WhatsApp</label><input id="contactPhone" name="contactPhone" type="tel" required inputmode="tel" data-filter="phone" maxlength="16" value={form?.values?.contactPhone ?? ''} /></div>
 		</div>
+		<div class="field"><label for="foundedOn">Tanggal berdiri (boleh dikosongkan)</label><DateTime id="foundedOn" name="foundedOn" mode="date" bind:value={foundedOn} placeholder="Pilih tanggal" /></div>
 		<div class="field"><label for="picName">Penanggung jawab</label><input id="picName" name="picName" required minlength="2" maxlength="80" data-filter="name" value={form?.values?.picName ?? ''} /></div>
 	</section>
 	</div>
