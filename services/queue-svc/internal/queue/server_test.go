@@ -42,7 +42,7 @@ func setup(t *testing.T, rate int) (*Server, *clock, time.Time) {
 	t.Helper()
 	clk := &clock{t: time.Now().Truncate(time.Second)}
 	opens := clk.t.Add(10 * time.Minute)
-	ev := &eventv1.Event{Id: "ev1", WaitingRoom: true, Status: eventv1.EventStatus_EVENT_STATUS_PUBLISHED,
+	ev := &eventv1.Event{Id: "ev1", WaitingRoom: true, Lottery: true, Status: eventv1.EventStatus_EVENT_STATUS_PUBLISHED,
 		EndsAt: timestamppb.New(clk.t.Add(48 * time.Hour)),
 		Tiers: []*eventv1.Tier{
 			{SaleStartsAt: timestamppb.New(opens.Add(time.Hour))},
@@ -186,6 +186,22 @@ func TestJoinRules(t *testing.T) {
 	s.events.Clear()
 	if _, err := s.Join(as("v"), &queuev1.JoinRequest{EventId: "ev1", TurnstileToken: "human"}); status.Code(err) != codes.FailedPrecondition {
 		t.Fatalf("join an event without a waiting room: %v", err)
+	}
+}
+
+// Without the lottery flag, arrival order is the line, before and after opening.
+func TestFirstComeFirstServed(t *testing.T) {
+	s, clk, _ := setup(t, 3)
+	s.Events.(*fakeEvents).ev.Lottery = false
+	for i := range 8 {
+		join(t, s, fmt.Sprint("u", i))
+		clk.add(time.Millisecond)
+	}
+	clk.add(time.Hour)
+	for i := range 8 {
+		if st := get(t, s, fmt.Sprint("u", i)); st.Position != int64(i+1) {
+			t.Fatalf("u%d is at %d, want %d: arrival order was not kept", i, st.Position, i+1)
+		}
 	}
 }
 

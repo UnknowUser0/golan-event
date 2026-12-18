@@ -209,12 +209,12 @@ func (s *Server) CreateOrder(ctx context.Context, r *orderv1.CreateOrderRequest)
 		}
 		tag, err := tx.Exec(ctx, `INSERT INTO orders (id, user_id, buyer_email, buyer_name, idempotency_key, event_id, organization_id,
 			tier_id, event_title, tier_name, event_starts_at, event_ends_at, quantity, unit_price, discount, total, platform_fee,
-			promo_id, promo_code, status, expires_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,'pending_payment',$20)
+			promo_id, promo_code, status, expires_at, tier_day)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,'pending_payment',$20,$21)
 			ON CONFLICT (user_id, idempotency_key) DO NOTHING`,
 			id, c.Sub, c.Email, c.Name, key, tier.GetEventId(), t.GetOrganizationId(), tier.GetId(), t.GetEventTitle(), tier.GetName(),
 			t.GetEventStartsAt().AsTime(), t.GetEventEndsAt().AsTime(), qty, unit, discount, total, fee.For(qty, total),
-			promoID, code, exp)
+			promoID, code, exp, tier.GetDay())
 		if err != nil {
 			return err
 		}
@@ -355,7 +355,8 @@ func (s *Server) issue(ctx context.Context, id uuid.UUID, paidAt time.Time) erro
 			return err
 		}
 		var starts, ends time.Time
-		if err := tx.QueryRow(ctx, `SELECT event_starts_at, event_ends_at FROM orders WHERE id = $1`, id).Scan(&starts, &ends); err != nil {
+		var tierDay int32
+		if err := tx.QueryRow(ctx, `SELECT event_starts_at, event_ends_at, tier_day FROM orders WHERE id = $1`, id).Scan(&starts, &ends, &tierDay); err != nil {
 			return err
 		}
 		slog.Info("order issued", "order", id, "total", o.Total.Idr)
@@ -363,7 +364,7 @@ func (s *Server) issue(ctx context.Context, id uuid.UUID, paidAt time.Time) erro
 			OrderId: o.Id, UserId: o.UserId, BuyerEmail: o.BuyerEmail, BuyerName: o.BuyerName, EventId: o.EventId,
 			OrganizationId: o.OrganizationId, TierId: o.TierId, EventTitle: o.EventTitle, TierName: o.TierName,
 			Quantity: o.Quantity, Total: o.Total, PlatformFee: o.PlatformFee,
-			EventStartsAt: timestamppb.New(starts), EventEndsAt: timestamppb.New(ends), IssuedAt: timestamppb.New(paidAt),
+			EventStartsAt: timestamppb.New(starts), EventEndsAt: timestamppb.New(ends), IssuedAt: timestamppb.New(paidAt), TierDay: tierDay,
 		})
 	})
 }

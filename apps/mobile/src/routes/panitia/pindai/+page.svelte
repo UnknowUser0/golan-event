@@ -27,6 +27,7 @@
 		SCAN_RESULT_INVALID: 'Tiket tidak dikenal',
 		SCAN_RESULT_EXPIRED_QR: 'QR kedaluwarsa',
 		SCAN_RESULT_WRONG_EVENT: 'Bukan acara ini',
+		SCAN_RESULT_WRONG_DAY: 'Bukan hari ini',
 		SCAN_RESULT_VOID: 'Tiket dibatalkan',
 		SCAN_RESULT_TRANSFER_PENDING: 'Tiket sedang dikirim'
 	};

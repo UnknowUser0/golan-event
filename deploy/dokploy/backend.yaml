@@ -116,6 +116,7 @@ services:
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
       ORGANIZER_SVC_ADDR: ${ORGANIZER_SVC_ADDR:?set in .env}
       USER_SVC_ADDR: ${USER_SVC_ADDR:?set in .env}
+      INVENTORY_SVC_ADDR: ${INVENTORY_SVC_ADDR:?set in .env}
     ports:
     - 9003:9000
   media-svc:

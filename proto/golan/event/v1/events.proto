@@ -3,6 +3,7 @@ syntax = "proto3";
 package golan.event.v1;
 
 import "golan/event/v1/event.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1;eventv1";
 
@@ -15,4 +16,17 @@ message EventChanged {
   EventStatus status = 3;
   // Unix ms, lets consumers drop out-of-order duplicates.
   int64 version = 4;
+}
+
+// Reminder for someone who saved an event. kind is "war_soon" (sales open
+// within the hour), "low_stock" (a tier is nearly sold out) or "day_before".
+message EventReminder {
+  string event_id = 1;
+  string user_id = 2;
+  string email = 3;
+  string name = 4;
+  string kind = 5;
+  string event_title = 6;
+  google.protobuf.Timestamp at = 7;
+  string detail = 8;
 }

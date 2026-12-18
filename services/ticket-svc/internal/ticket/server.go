@@ -48,9 +48,9 @@ func changed(ctx context.Context, tx pgx.Tx, id string) error {
 	var ev ticketv1.TicketChanged
 	var tid, eid, oid uuid.UUID
 	var st string
-	if err := tx.QueryRow(ctx, `SELECT id, event_id, organization_id, tier_name, holder_name, code, status, version, transfer_to_email, event_title
+	if err := tx.QueryRow(ctx, `SELECT id, event_id, organization_id, tier_name, holder_name, code, status, version, transfer_to_email, event_title, tier_day
 		FROM tickets WHERE id = $1`, id).Scan(&tid, &eid, &oid, &ev.TierName, &ev.HolderName, &ev.Code, &st, &ev.Version,
-		&ev.TransferToEmail, &ev.EventTitle); err != nil {
+		&ev.TransferToEmail, &ev.EventTitle, &ev.TierDay); err != nil {
 		return err
 	}
 	ev.TicketId, ev.EventId, ev.OrganizationId, ev.Status = tid.String(), eid.String(), oid.String(), statusEnum[st]
@@ -171,11 +171,11 @@ func (s *Server) issue(ctx context.Context, ev *orderv1.OrderIssued) error {
 			err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 				var id string
 				err := tx.QueryRow(ctx, `INSERT INTO tickets (id, order_id, seq, event_id, tier_id, organization_id, event_title, tier_name,
-				event_starts_at, event_ends_at, holder_user_id, holder_name, holder_email, status, code)
-				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'valid',$14) ON CONFLICT (order_id, seq) DO NOTHING RETURNING id::text`,
+				event_starts_at, event_ends_at, holder_user_id, holder_name, holder_email, status, code, tier_day)
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'valid',$14,$15) ON CONFLICT (order_id, seq) DO NOTHING RETURNING id::text`,
 					uuid.New(), ev.GetOrderId(), seq, ev.GetEventId(), ev.GetTierId(), ev.GetOrganizationId(), ev.GetEventTitle(), ev.GetTierName(),
 					ev.GetEventStartsAt().AsTime(), ev.GetEventEndsAt().AsTime(), ev.GetUserId(), ev.GetBuyerName(),
-					strings.ToLower(ev.GetBuyerEmail()), newCode()).Scan(&id)
+					strings.ToLower(ev.GetBuyerEmail()), newCode(), ev.GetTierDay()).Scan(&id)
 				if errors.Is(err, pgx.ErrNoRows) {
 					return nil // already issued: a redelivered event
 				}

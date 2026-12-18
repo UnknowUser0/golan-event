@@ -52,6 +52,8 @@ enum ScanResult {
   SCAN_RESULT_VOID = 6;
   // A transfer is waiting to be accepted; the holder must finish or cancel it.
   SCAN_RESULT_TRANSFER_PENDING = 7;
+  // A one-day ticket scanned on another day of a multi-day event.
+  SCAN_RESULT_WRONG_DAY = 8;
 }
 
 message Admission {

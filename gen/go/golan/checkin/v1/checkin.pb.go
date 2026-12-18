@@ -40,6 +40,8 @@ const (
 	ScanResult_SCAN_RESULT_VOID ScanResult = 6
 	// A transfer is waiting to be accepted; the holder must finish or cancel it.
 	ScanResult_SCAN_RESULT_TRANSFER_PENDING ScanResult = 7
+	// A one-day ticket scanned on another day of a multi-day event.
+	ScanResult_SCAN_RESULT_WRONG_DAY ScanResult = 8
 )
 
 // Enum value maps for ScanResult.
@@ -53,6 +55,7 @@ var (
 		5: "SCAN_RESULT_WRONG_EVENT",
 		6: "SCAN_RESULT_VOID",
 		7: "SCAN_RESULT_TRANSFER_PENDING",
+		8: "SCAN_RESULT_WRONG_DAY",
 	}
 	ScanResult_value = map[string]int32{
 		"SCAN_RESULT_UNSPECIFIED":      0,
@@ -63,6 +66,7 @@ var (
 		"SCAN_RESULT_WRONG_EVENT":      5,
 		"SCAN_RESULT_VOID":             6,
 		"SCAN_RESULT_TRANSFER_PENDING": 7,
+		"SCAN_RESULT_WRONG_DAY":        8,
 	}
 )
 
@@ -1053,7 +1057,7 @@ const file_golan_checkin_v1_checkin_proto_rawDesc = "" +
 	"\x1brealtime_subscription_token\x18\a \x01(\tR\x19realtimeSubscriptionToken\x12)\n" +
 	"\x10realtime_channel\x18\b \x01(\tR\x0frealtimeChannel\x12;\n" +
 	"\vserver_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"serverTime*\xeb\x01\n" +
+	"serverTime*\x86\x02\n" +
 	"\n" +
 	"ScanResult\x12\x1b\n" +
 	"\x17SCAN_RESULT_UNSPECIFIED\x10\x00\x12\x18\n" +
@@ -1063,7 +1067,8 @@ const file_golan_checkin_v1_checkin_proto_rawDesc = "" +
 	"\x16SCAN_RESULT_EXPIRED_QR\x10\x04\x12\x1b\n" +
 	"\x17SCAN_RESULT_WRONG_EVENT\x10\x05\x12\x14\n" +
 	"\x10SCAN_RESULT_VOID\x10\x06\x12 \n" +
-	"\x1cSCAN_RESULT_TRANSFER_PENDING\x10\a2\xaa\x04\n" +
+	"\x1cSCAN_RESULT_TRANSFER_PENDING\x10\a\x12\x19\n" +
+	"\x15SCAN_RESULT_WRONG_DAY\x10\b2\xaa\x04\n" +
 	"\x0eCheckinService\x12x\n" +
 	"\x04Scan\x12\x1d.golan.checkin.v1.ScanRequest\x1a\x1e.golan.checkin.v1.ScanResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/events/{event_id}/checkin/scan\x12\x8e\x01\n" +
 	"\vGetManifest\x12$.golan.checkin.v1.GetManifestRequest\x1a%.golan.checkin.v1.GetManifestResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/events/{event_id}/checkin/manifest\x12\x87\x01\n" +

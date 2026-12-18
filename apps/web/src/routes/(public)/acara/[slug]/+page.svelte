@@ -10,11 +10,13 @@
 	import { placeholderCover } from '@golan/ui/images';
 	import Logo from '@golan/ui/Logo.svelte';
 	import Seo from '#lib/Seo.svelte';
+	import { eventDays } from '#lib/days.ts';
 	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
 	let busy = $state(false);
+	const days = $derived(eventDays(ev.startsAt, ev.endsAt, tz));
 	const eventLd = $derived({
 		'@context': 'https://schema.org',
 		'@type': 'Event',
@@ -77,6 +79,11 @@
 			<a class="chip org" href="/o/{data.org.id}">{data.org.name}</a>
 			<h1><Words text={ev.title} /></h1>
 			<p class="muted">{ev.summary}</p>
+			<form method="POST" action={data.saved ? '?/hapus' : '?/simpan'} use:enhance>
+				<input type="hidden" name="eventId" value={ev.id} />
+				<button class="btn ghost save" aria-pressed={data.saved}><Icon name="star" size={18} /> {data.saved ? 'Tersimpan' : 'Simpan acara'}</button>
+			</form>
+			{#if form?.saveError}<p class="alert error" role="alert">{form.saveError}</p>{/if}
 		</div>
 	</header>
 
@@ -84,7 +91,7 @@
 		<div class="stack">
 			<section class="card" use:reveal>
 				<h2>Waktu dan tempat</h2>
-				<p class="fact"><span class="fi"><Icon name="calendar" size={20} /></span><span>{formatDate(ev.startsAt, tz)}</span></p>
+				<p class="fact"><span class="fi"><Icon name="calendar" size={20} /></span><span>{formatDate(ev.startsAt, tz)}{#if days > 1} sampai {formatDate(ev.endsAt, tz)}{/if}</span></p>
 				<p class="fact"><span class="fi"><Icon name="clock" size={20} /></span><span>{formatTime(ev.startsAt, tz)} – {formatTime(ev.endsAt, tz)}</span></p>
 				{#if ev.venue?.onlineUrl}
 					<p class="fact"><span class="fi"><Icon name="smartphone" size={20} /></span><span>Online. Tautan dikirim bersama tiket.</span></p>
@@ -123,7 +130,7 @@
 		<aside class="card side" aria-labelledby="tiket">
 			<h2 id="tiket">Tiket</h2>
 			{#if ev.waitingRoom}
-				<p class="hint">Acara ini ramai peminat. Pembelian lewat ruang tunggu supaya semua dapat giliran yang adil.</p>
+				<p class="hint">{ev.lottery ? 'Acara ini ramai peminat. Yang masuk ruang tunggu sebelum penjualan dibuka diundi urutannya, jadi tidak perlu berebut detik pertama.' : 'Acara ini ramai peminat. Antreannya siapa cepat dia dapat: urutanmu sesuai waktu masuk ruang tunggu.'}</p>
 				<a class="btn big go" href="/acara/{ev.slug || ev.id}/antre">{data.signedIn ? 'Masuk ruang tunggu' : 'Masuk untuk antre'}</a>
 			{/if}
 			{#each ev.tiers ?? [] as t, i (t.id)}
@@ -136,7 +143,7 @@
 						</span>
 						<span class="price">{formatPrice(t.price?.idr)}</span>
 					</div>
-					<p class="status"><span class="badge {s.open ? 'good' : 'urgent'}">{s.label}</span></p>
+					<p class="status"><span class="badge {s.open ? 'good' : 'urgent'}">{s.label}</span>{#if t.day} <span class="badge">Hanya hari ke-{t.day}</span>{:else if days > 1} <span class="badge">Semua hari</span>{/if}</p>
 					{#if s.open && !ev.waitingRoom}
 						<form method="POST" action="?/beli" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
 							<input type="hidden" name="tierId" value={t.id} />
@@ -185,6 +192,7 @@
 	.head-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(14 19 48 / 0.92), rgb(14 19 48 / 0.2) 70%); }
 	.title { z-index: 1; }
 	.title { position: relative; padding: var(--space-8) var(--space-6) var(--space-6); max-width: 46rem; }
+	.save { margin-top: var(--space-3); color: var(--color-on-hero); border-color: rgb(255 255 255 / 0.6); }
 	.title h1 { color: var(--color-on-hero); font-size: clamp(1.9rem, 6vw, 3rem); }
 	.people, .run { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 	.people li { display: flex; gap: var(--space-3); }

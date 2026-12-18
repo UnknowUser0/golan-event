@@ -17,6 +17,7 @@
 		SCAN_RESULT_INVALID: { text: 'QR tidak dikenal', hint: 'Bukan tiket acara ini atau QR palsu.', ok: false },
 		SCAN_RESULT_EXPIRED_QR: { text: 'QR kedaluwarsa', hint: 'Kemungkinan tangkapan layar. Minta buka tiket langsung di aplikasi atau web.', ok: false },
 		SCAN_RESULT_WRONG_EVENT: { text: 'Acara lain', hint: 'Tiket ini untuk acara yang berbeda.', ok: false },
+		SCAN_RESULT_WRONG_DAY: { text: 'Hari lain', hint: 'Tiket ini berlaku untuk hari yang berbeda.', ok: false },
 		SCAN_RESULT_VOID: { text: 'Tiket batal', hint: 'Tiket sudah dibatalkan atau dananya dikembalikan.', ok: false },
 		SCAN_RESULT_TRANSFER_PENDING: { text: 'Sedang dikirim', hint: 'Pemegang perlu menyelesaikan atau membatalkan pengiriman tiket dulu.', ok: false }
 	};

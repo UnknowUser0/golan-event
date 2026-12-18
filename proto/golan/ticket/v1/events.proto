@@ -25,4 +25,5 @@ message TicketChanged {
   // recipient by email.
   string transfer_to_email = 9;
   string event_title = 10;
+  int32 tier_day = 11;
 }

@@ -12,6 +12,7 @@ import (
 	_ "time/tzdata" // event timezones are validated even on images without zoneinfo
 
 	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
+	inventoryv1 "github.com/UnknowUser0/golan-event/gen/go/golan/inventory/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/audit"
@@ -38,7 +39,7 @@ func run(ctx context.Context, args []string) error {
 	var env config.Env
 	dbURL := env.Secret("DATABASE_URL")
 	kc := kafka.Config{Brokers: env.Required("KAFKA_BROKERS"), Username: env.Optional("KAFKA_SASL_USERNAME", ""), Password: env.Optional("KAFKA_SASL_PASSWORD", "")}
-	orgAddr, userAddr := env.Required("ORGANIZER_SVC_ADDR"), env.Required("USER_SVC_ADDR")
+	orgAddr, userAddr, invAddr := env.Required("ORGANIZER_SVC_ADDR"), env.Required("USER_SVC_ADDR"), env.Required("INVENTORY_SVC_ADDR")
 	if err := env.Err(); err != nil {
 		return err
 	}
@@ -76,8 +77,14 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	defer users.Close()
+	inv, err := svc.Dial(invAddr)
+	if err != nil {
+		return err
+	}
+	defer inv.Close()
 	s := svc.New(name)
-	eventv1.RegisterEventServiceServer(s.GRPC, &event.Server{DB: db, Orgs: orgv1.NewOrganizerServiceClient(orgs),
-		Users: userv1.NewUserServiceClient(users)})
-	return s.Run(ctx, func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) })
+	srv := &event.Server{DB: db, Orgs: orgv1.NewOrganizerServiceClient(orgs),
+		Users: userv1.NewUserServiceClient(users), Inventory: inventoryv1.NewInventoryServiceClient(inv)}
+	eventv1.RegisterEventServiceServer(s.GRPC, srv)
+	return s.Run(ctx, func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) }, srv.Reminders)
 }

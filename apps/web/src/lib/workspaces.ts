@@ -9,8 +9,8 @@ export const can = (me: Me, perm: string) => !!me && (!!me.roles?.includes('supe
 
 export const WORKSPACES: Workspace[] = [
 	{
-		id: 'pengguna', label: 'Saya', icon: 'user', home: '/dasbor', prefixes: ['/dasbor', '/tiket', '/keranjang', '/pesanan'],
-		links: [{ href: '/dasbor', label: 'Dasbor', icon: 'home' }, { href: '/tiket', label: 'Tiket saya', icon: 'ticket' }, { href: '/keranjang', label: 'Keranjang', icon: 'cart' }, { href: '/pesanan', label: 'Pesanan', icon: 'wallet' }],
+		id: 'pengguna', label: 'Saya', icon: 'user', home: '/dasbor', prefixes: ['/dasbor', '/tiket', '/tersimpan', '/keranjang', '/pesanan'],
+		links: [{ href: '/dasbor', label: 'Dasbor', icon: 'home' }, { href: '/tiket', label: 'Tiket saya', icon: 'ticket' }, { href: '/tersimpan', label: 'Tersimpan', icon: 'star' }, { href: '/keranjang', label: 'Keranjang', icon: 'cart' }, { href: '/pesanan', label: 'Pesanan', icon: 'wallet' }],
 		allow: (me) => !!me
 	},
 	{
@@ -22,7 +22,7 @@ export const WORKSPACES: Workspace[] = [
 		id: 'admin', label: 'Admin', icon: 'shield', home: '/admin', prefixes: ['/admin'],
 		links: [
 			{ href: '/admin', label: 'Dasbor', icon: 'home' },
-			{ href: '/admin/verifikasi', label: 'Verifikasi dan pengguna', icon: 'users', perm: 'org.verify' },
+			{ href: '/admin/verifikasi', label: 'Verifikasi & pengguna', icon: 'users', perm: 'org.verify' },
 			{ href: '/admin/payout', label: 'Pencairan', icon: 'wallet', perm: 'payout.manage' },
 			{ href: '/admin/biaya-platform', label: 'Biaya platform', icon: 'settings', perm: 'fee.manage' },
 			{ href: '/admin/moderasi', label: 'Moderasi', icon: 'shield', perm: 'moderation.manage' },

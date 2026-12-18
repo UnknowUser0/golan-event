@@ -23,6 +23,8 @@ export type Tier = {
 	saleEndsAt?: string;
 	perAccountLimit: number;
 	sortOrder: number;
+	/** 0 or missing: every day of the event; N: day N only. */
+	day?: number;
 };
 
 export type EventStatus = 'EVENT_STATUS_DRAFT' | 'EVENT_STATUS_PUBLISHED' | 'EVENT_STATUS_CANCELLED' | 'EVENT_STATUS_HIDDEN';
@@ -43,6 +45,8 @@ export type GolanEvent = {
 	status: EventStatus;
 	tiers: Tier[];
 	waitingRoom: boolean;
+	/** With waitingRoom: the line is drawn at random instead of first come, first served. */
+	lottery?: boolean;
 	rundown?: { startsAt: string; endsAt: string; title: string; description: string }[];
 	speakers?: { name: string; title: string; bio: string; photoMediaId: string }[];
 	/** Set by a super admin when the event is hidden. */
@@ -183,7 +187,8 @@ export type ScanResult =
 	| 'SCAN_RESULT_EXPIRED_QR'
 	| 'SCAN_RESULT_WRONG_EVENT'
 	| 'SCAN_RESULT_VOID'
-	| 'SCAN_RESULT_TRANSFER_PENDING';
+	| 'SCAN_RESULT_TRANSFER_PENDING'
+	| 'SCAN_RESULT_WRONG_DAY';
 
 export type ScanResponse = {
 	result: ScanResult;

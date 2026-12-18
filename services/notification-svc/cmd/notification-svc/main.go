@@ -100,7 +100,7 @@ func run(ctx context.Context, args []string) error {
 	notificationv1.RegisterNotificationServiceServer(s.GRPC, &notify.Devices{Novu: novu})
 	return s.Run(ctx,
 		func(ctx context.Context) error {
-			return kafka.Consume(ctx, kc, name, []string{"order.events", "ticket.events"}, facts.Handle)
+			return kafka.Consume(ctx, kc, name, []string{"order.events", "ticket.events", "event.events"}, facts.Handle)
 		},
 		func(ctx context.Context) error {
 			return jobs.Run(ctx, js, JobStream, "notify-send", notify.SubjectSend, novu.Send)

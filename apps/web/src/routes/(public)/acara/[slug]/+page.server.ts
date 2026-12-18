@@ -23,9 +23,15 @@ export const load: PageServerLoad = async (event) => {
 					.catch(() => ({}) as Record<string, number>)
 			: ({} as Record<string, number>)
 	]);
+	const signedIn = await event.locals.logtoClient.isAuthenticated();
+	// A failed lookup only shows the button as not saved.
+	const saved = signedIn
+		? await api<{ events?: unknown[] }>(event, `/api/v1/saved-events?eventId=${encodeURIComponent(ev.id)}`).then((r) => !!r.events?.length).catch(() => false)
+		: false;
 	return {
 		ev,
 		org,
+		saved,
 		// Streamed, and never on a war event: thousands of reloads must not
 		// turn into thousands of vector queries. Failure just hides the row.
 		similar:
@@ -40,13 +46,27 @@ export const load: PageServerLoad = async (event) => {
 		cover: covers[ev.coverMediaId]?.full,
 		left,
 		now: Date.now(),
-		signedIn: await event.locals.logtoClient.isAuthenticated(),
+		signedIn,
 		// One key per page view: a double-tapped "Beli" returns the same order.
 		buyKey: crypto.randomUUID()
 	};
 };
 
+const toggleSaved = (method: 'PUT' | 'DELETE'): Actions[string] => async (event) => {
+	if (!(await event.locals.logtoClient.isAuthenticated())) {
+		redirect(303, `/masuk?kembali=${encodeURIComponent(event.url.pathname)}`);
+	}
+	const id = String((await event.request.formData()).get('eventId') ?? '');
+	try {
+		await api(event, `/api/v1/saved-events/${encodeURIComponent(id)}`, { method, ...(method === 'PUT' ? { body: {} } : {}) });
+	} catch (e) {
+		return fail(400, { saveError: friendly(e) });
+	}
+};
+
 export const actions: Actions = {
+	simpan: toggleSaved('PUT'),
+	hapus: toggleSaved('DELETE'),
 	beli: async (event) => {
 		if (!(await event.locals.logtoClient.isAuthenticated())) {
 			redirect(303, `/masuk?kembali=${encodeURIComponent(event.url.pathname)}`);

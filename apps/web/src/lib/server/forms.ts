@@ -24,7 +24,8 @@ export function eventFromForm(f: FormData) {
 			? { onlineUrl: s(f, 'onlineUrl') }
 			: { name: s(f, 'venueName'), address: s(f, 'venueAddress'), city: s(f, 'venueCity') },
 		coverMediaId: s(f, 'coverMediaId'),
-		waitingRoom: f.get('waitingRoom') === 'on'
+		waitingRoom: f.get('waitingRoom') === 'on',
+		lottery: f.get('waitingRoom') === 'on' && f.get('lottery') === 'lottery'
 	};
 }
 
@@ -39,6 +40,7 @@ export function tierFromForm(f: FormData, tz: string) {
 		perAccountLimit: Math.trunc(Number(s(f, 'perAccountLimit') || 0)),
 		saleStartsAt: s(f, 'saleStartsAt') ? localToISO(s(f, 'saleStartsAt'), tz) : undefined,
 		saleEndsAt: s(f, 'saleEndsAt') ? localToISO(s(f, 'saleEndsAt'), tz) : undefined,
-		sortOrder: Math.trunc(Number(s(f, 'sortOrder') || 0))
+		sortOrder: Math.trunc(Number(s(f, 'sortOrder') || 0)),
+		day: Math.trunc(Number(s(f, 'day') || 0))
 	};
 }

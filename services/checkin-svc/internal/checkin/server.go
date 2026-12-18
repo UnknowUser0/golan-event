@@ -51,7 +51,47 @@ type Server struct {
 	Now     func() time.Time
 
 	access sync.Map // user+"|"+event -> time.Time (allowed until)
+	days   sync.Map // event -> schedule, see dayOf
 }
+
+// schedule is an event's time span, kept a few minutes so a gate's scans don't
+// each ask event-svc.
+// ponytail: an organizer moving the dates reaches the gate after the TTL.
+type schedule struct {
+	start, end time.Time
+	loc        *time.Location
+	fetched    time.Time
+}
+
+const scheduleTTL = 5 * time.Minute
+
+// dayOf says which day of the event the moment at falls on, counting calendar
+// days in the event's time zone from 1 and clamped to the event's own days.
+func (s *Server) dayOf(ctx context.Context, ev uuid.UUID, at time.Time) (int32, error) {
+	sc, ok := s.days.Load(ev)
+	if !ok || s.Now().Sub(sc.(schedule).fetched) > scheduleTTL {
+		got, err := s.Events.GetEvent(ctx, &eventv1.GetEventRequest{Id: ev.String()})
+		if err != nil {
+			return 0, err
+		}
+		e := got.GetEvent()
+		loc, err := time.LoadLocation(e.GetTimezone())
+		if err != nil {
+			loc = time.UTC
+		}
+		sc = schedule{start: e.GetStartsAt().AsTime(), end: e.GetEndsAt().AsTime(), loc: loc, fetched: s.Now()}
+		s.days.Store(ev, sc)
+	}
+	x := sc.(schedule)
+	index := func(t time.Time) int32 {
+		a, b := x.start.In(x.loc), t.In(x.loc)
+		a = time.Date(a.Year(), a.Month(), a.Day(), 0, 0, 0, 0, x.loc)
+		b = time.Date(b.Year(), b.Month(), b.Day(), 0, 0, 0, 0, x.loc)
+		return int32(b.Sub(a).Round(24*time.Hour)/(24*time.Hour)) + 1
+	}
+	return min(max(index(at), 1), max(index(x.end.Add(-time.Second)), 1)), nil
+}
+
 
 func channel(eventID string) string { return "gate:" + eventID }
 
@@ -104,13 +144,13 @@ func (s *Server) HandleTicket(ctx context.Context, r *kgo.Record) error {
 		slog.Error("checkin: TicketChanged with unknown status skipped", "ticket", ev.GetTicketId())
 		return nil
 	}
-	_, err := s.DB.Exec(ctx, `INSERT INTO gate_tickets (ticket_id, event_id, organization_id, tier_name, holder_name, code, status, version)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+	_, err := s.DB.Exec(ctx, `INSERT INTO gate_tickets (ticket_id, event_id, organization_id, tier_name, holder_name, code, status, version, tier_day)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
 		ON CONFLICT (ticket_id) DO UPDATE SET event_id = EXCLUDED.event_id, organization_id = EXCLUDED.organization_id,
 			tier_name = EXCLUDED.tier_name, holder_name = EXCLUDED.holder_name, code = EXCLUDED.code,
-			status = EXCLUDED.status, version = EXCLUDED.version
+			status = EXCLUDED.status, version = EXCLUDED.version, tier_day = EXCLUDED.tier_day
 		WHERE gate_tickets.version < EXCLUDED.version`,
-		ev.GetTicketId(), ev.GetEventId(), ev.GetOrganizationId(), ev.GetTierName(), ev.GetHolderName(), ev.GetCode(), st, ev.GetVersion())
+		ev.GetTicketId(), ev.GetEventId(), ev.GetOrganizationId(), ev.GetTierName(), ev.GetHolderName(), ev.GetCode(), st, ev.GetVersion(), ev.GetTierDay())
 	return err
 }
 
@@ -121,6 +161,7 @@ var statusText = map[ticketv1.TicketStatus]string{
 
 type gateTicket struct {
 	id, event, tier, holder, code, status string
+	tierDay                               int32
 }
 
 func device(d string) string {
@@ -132,7 +173,7 @@ func device(d string) string {
 }
 
 // admit records one entry for t in tx. It applies the ticket's status, then
-// relies on the checkins primary key for "exactly one entry per ticket".
+// relies on the checkins primary key for "exactly one entry per ticket and day".
 func (s *Server) admit(ctx context.Context, tx pgx.Tx, ev uuid.UUID, t *gateTicket, at time.Time, dev, staff string, offline bool) (checkinv1.ScanResult, time.Time, error) {
 	switch {
 	case t == nil:
@@ -144,12 +185,19 @@ func (s *Server) admit(ctx context.Context, tx pgx.Tx, ev uuid.UUID, t *gateTick
 	case t.status == "transfer_pending":
 		return checkinv1.ScanResult_SCAN_RESULT_TRANSFER_PENDING, time.Time{}, nil
 	}
+	day, err := s.dayOf(ctx, ev, at)
+	if err != nil {
+		return 0, time.Time{}, err
+	}
+	if t.tierDay != 0 && t.tierDay != day {
+		return checkinv1.ScanResult_SCAN_RESULT_WRONG_DAY, time.Time{}, nil
+	}
 	var first time.Time
-	err := tx.QueryRow(ctx, `INSERT INTO checkins (ticket_id, event_id, checked_in_at, device_id, staff_user_id, offline)
-		VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (ticket_id) DO NOTHING RETURNING checked_in_at`,
-		t.id, ev, at, dev, staff, offline).Scan(&first)
+	err = tx.QueryRow(ctx, `INSERT INTO checkins (ticket_id, event_id, checked_in_at, device_id, staff_user_id, offline, day)
+		VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (ticket_id, day) DO NOTHING RETURNING checked_in_at`,
+		t.id, ev, at, dev, staff, offline, day).Scan(&first)
 	if errors.Is(err, pgx.ErrNoRows) {
-		err = tx.QueryRow(ctx, `SELECT checked_in_at FROM checkins WHERE ticket_id = $1`, t.id).Scan(&first)
+		err = tx.QueryRow(ctx, `SELECT checked_in_at FROM checkins WHERE ticket_id = $1 AND day = $2`, t.id, day).Scan(&first)
 		return checkinv1.ScanResult_SCAN_RESULT_ALREADY_USED, first, err
 	}
 	if err != nil {
@@ -162,8 +210,8 @@ func (s *Server) admit(ctx context.Context, tx pgx.Tx, ev uuid.UUID, t *gateTick
 func load(ctx context.Context, tx pgx.Tx, id string) (*gateTicket, error) {
 	var t gateTicket
 	var tid, ev uuid.UUID
-	err := tx.QueryRow(ctx, `SELECT ticket_id, event_id, tier_name, holder_name, code, status FROM gate_tickets WHERE ticket_id = $1`, id).
-		Scan(&tid, &ev, &t.tier, &t.holder, &t.code, &t.status)
+	err := tx.QueryRow(ctx, `SELECT ticket_id, event_id, tier_name, holder_name, code, status, tier_day FROM gate_tickets WHERE ticket_id = $1`, id).
+		Scan(&tid, &ev, &t.tier, &t.holder, &t.code, &t.status, &t.tierDay)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -247,9 +295,14 @@ func (s *Server) GetManifest(ctx context.Context, r *checkinv1.GetManifestReques
 	}
 	// ponytail: whole event in one response (~120 bytes a ticket, so 100k
 	// tickets ≈ 12 MB) — page it by ticket id if events get bigger.
+	day, err := s.dayOf(ctx, ev, s.Now())
+	if err != nil {
+		return nil, err
+	}
+	// Only today's tickets: a one-day ticket for another day is not on the list.
 	rows, err := s.DB.Query(ctx, `SELECT g.ticket_id, g.holder_name, g.tier_name, g.code, c.checked_in_at
-		FROM gate_tickets g LEFT JOIN checkins c ON c.ticket_id = g.ticket_id
-		WHERE g.event_id = $1 AND g.status IN ('valid', 'used') ORDER BY g.ticket_id`, ev)
+		FROM gate_tickets g LEFT JOIN checkins c ON c.ticket_id = g.ticket_id AND c.day = $2
+		WHERE g.event_id = $1 AND g.status IN ('valid', 'used') AND g.tier_day IN (0, $2) ORDER BY g.ticket_id`, ev, day)
 	if err != nil {
 		return nil, err
 	}
@@ -332,10 +385,14 @@ func (s *Server) GetStats(ctx context.Context, r *checkinv1.GetStatsRequest) (*c
 		return nil, err
 	}
 	out := &checkinv1.GetStatsResponse{RealtimeChannel: channel(ev.String()), ServerTime: timestamppb.New(s.Now())}
+	day, err := s.dayOf(ctx, ev, s.Now())
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.Query(ctx, `SELECT g.tier_name, count(*), count(c.ticket_id)
-		FROM gate_tickets g LEFT JOIN checkins c ON c.ticket_id = g.ticket_id
-		WHERE g.event_id = $1 AND g.status IN ('valid', 'used', 'transfer_pending')
-		GROUP BY g.tier_name ORDER BY g.tier_name`, ev)
+		FROM gate_tickets g LEFT JOIN checkins c ON c.ticket_id = g.ticket_id AND c.day = $2
+		WHERE g.event_id = $1 AND g.status IN ('valid', 'used', 'transfer_pending') AND g.tier_day IN (0, $2)
+		GROUP BY g.tier_name ORDER BY g.tier_name`, ev, day)
 	if err != nil {
 		return nil, err
 	}

@@ -10,6 +10,8 @@
 	// Seeded once; the checkbox owns it afterwards.
 	// svelte-ignore state_referenced_locally
 	let online = $state(Boolean(ev?.venue?.onlineUrl));
+	// svelte-ignore state_referenced_locally
+	let war = $state(Boolean(ev?.waitingRoom));
 </script>
 
 <div class="field"><label for="title">Judul acara</label><input id="title" name="title" required minlength="3" maxlength="150" value={ev?.title ?? ''} /></div>
@@ -35,7 +37,14 @@
 	<div class="field"><label for="venueAddress">Alamat</label><input id="venueAddress" name="venueAddress" value={ev?.venue?.address ?? ''} /></div>
 {/if}
 <Upload name="coverMediaId" label="Gambar sampul (16:9)" value={ev?.coverMediaId ?? ''} preview={cover} />
-<div class="field"><Check name="waitingRoom" checked={ev?.waitingRoom ?? false}>Ruang tunggu (untuk acara yang diperkirakan war tiket)</Check></div>
+<div class="field"><Check name="waitingRoom" bind:checked={war}>Ruang tunggu (untuk acara yang diperkirakan war tiket)</Check></div>
+{#if war}
+	<div class="field">
+		<label for="lottery">Cara antre</label>
+		<Select id="lottery" name="lottery" value={ev?.lottery ? 'lottery' : 'fifo'} options={[{ value: 'fifo', label: 'Siapa cepat dia dapat' }, { value: 'lottery', label: 'Undian (gacha)' }]} />
+		<p class="hint">Siapa cepat dia dapat: urutan sesuai waktu masuk ruang tunggu. Undian: semua yang masuk sebelum penjualan dibuka diacak urutannya.</p>
+	</div>
+{/if}
 
 <style>
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }

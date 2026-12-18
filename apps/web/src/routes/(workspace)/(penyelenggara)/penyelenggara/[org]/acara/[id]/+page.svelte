@@ -6,6 +6,7 @@
 	import Disclosure from '@golan/ui/Disclosure.svelte';
 	import { enhance } from '$app/forms';
 	import EventFields from '#lib/components/EventFields.svelte';
+	import { eventDays } from '#lib/days.ts';
 	import Icon from '@golan/ui/Icon.svelte';
 	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel } from '@golan/ui/format';
 	let { data, form } = $props();
@@ -13,6 +14,7 @@
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
 	const draft = $derived(ev.status === 'EVENT_STATUS_DRAFT');
 	const live = $derived(ev.status === 'EVENT_STATUS_PUBLISHED');
+	const days = $derived(eventDays(ev.startsAt, ev.endsAt, tz));
 </script>
 
 <svelte:head><title>{ev.title} — Kelola acara</title></svelte:head>
@@ -139,6 +141,17 @@
 	<div class="field"><label for="price-{k}">Harga (Rp, 0 = gratis)</label><NumberField id="price-{k}" name="price" min={0} max={10000000} step={1000} required value={String(t?.price?.idr ?? '0')} readonly={live && !!t} /></div>
 	<div class="field"><label for="quota-{k}">Kuota</label><NumberField id="quota-{k}" name="quota" min={live && t ? Number(t.quota) : 1} required value={String(t?.quota ?? 100)} /></div>
 	<div class="field"><label for="limit-{k}">Maks. per akun (0 = bawaan)</label><NumberField id="limit-{k}" name="perAccountLimit" min={0} max={10} value={String(t?.perAccountLimit ?? 0)} /></div>
+	{#if days > 1}
+		<div class="field">
+			<label for="day-{k}">Berlaku untuk</label>
+			{#if live && t}
+				<input type="hidden" name="day" value={t.day ?? 0} />
+				<p class="muted">{t.day ? `Hanya hari ke-${t.day}` : 'Semua hari'}, tidak bisa diubah setelah dijual.</p>
+			{:else}
+				<Select id="day-{k}" name="day" value={String(t?.day ?? 0)} options={[{ value: '0', label: 'Semua hari' }, ...Array.from({ length: days }, (_, i) => ({ value: String(i + 1), label: `Hanya hari ke-${i + 1}` }))]} />
+			{/if}
+		</div>
+	{/if}
 	<div class="field"><label for="ss-{k}">Penjualan dibuka</label><DateTime id="ss-{k}" name="saleStartsAt" value={isoToLocal(t?.saleStartsAt, tz)} /></div>
 	<div class="field"><label for="se-{k}">Penjualan ditutup</label><DateTime id="se-{k}" name="saleEndsAt" value={isoToLocal(t?.saleEndsAt, tz)} /></div>
 	<div class="field wide"><label for="desc-{k}">Keterangan</label><input id="desc-{k}" name="description" value={t?.description ?? ''} /></div>

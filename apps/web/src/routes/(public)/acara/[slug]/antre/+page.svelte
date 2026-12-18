@@ -100,15 +100,15 @@
 			{#if st.state === 'QUEUE_STATE_EXPIRED'}
 				<p class="alert error">Waktu belimu sudah habis. Kamu bisa antre lagi dari belakang.</p>
 			{/if}
-			<p>Acara ini ramai peminat. Semua yang masuk sebelum penjualan dibuka diundi urutannya secara acak, jadi tidak perlu berebut detik pertama.</p>
+			<p>{ev.lottery ? 'Acara ini ramai peminat. Semua yang masuk sebelum penjualan dibuka diundi urutannya secara acak, jadi tidak perlu berebut detik pertama.' : 'Acara ini ramai peminat. Antreannya siapa cepat dia dapat: urutanmu sesuai waktu kamu masuk.'}</p>
 			<form method="POST" action="?/masuk" class="stack" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
 				<div class="cf-turnstile" data-sitekey={data.siteKey} data-language="id"></div>
 				<button class="btn" disabled={busy}>Masuk antrean</button>
 			</form>
 		{:else if st.state === 'QUEUE_STATE_WAITING_FOR_OPEN'}
 			<p class="badge good">Kamu sudah di ruang tunggu</p>
-			<Burst lit={0} size={260} label="Menunggu penjualan dibuka"><span class="big">{opensIn > 0 ? countdown(opensIn) : 'Mengundi…'}</span><span class="muted">sampai dibuka</span></Burst>
-			<p>Penjualan dibuka {formatDate(st.opensAt!, tz)}, {formatTime(st.opensAt!, tz)}. Urutanmu diundi saat itu. Biarkan halaman ini terbuka.</p>
+			<Burst lit={0} size={260} label="Menunggu penjualan dibuka"><span class="big">{opensIn > 0 ? countdown(opensIn) : ev.lottery ? 'Mengundi…' : 'Membuka…'}</span><span class="muted">sampai dibuka</span></Burst>
+			<p>Penjualan dibuka {formatDate(st.opensAt!, tz)}, {formatTime(st.opensAt!, tz)}. {ev.lottery ? 'Urutanmu diundi saat itu.' : 'Urutanmu sesuai waktu kamu masuk.'} Biarkan halaman ini terbuka.</p>
 			<p class="hint">{st.total} orang sudah menunggu.</p>
 		{:else if st.state === 'QUEUE_STATE_WAITING'}
 			<Burst {lit} size={320} label="Kemajuan antrean: {ahead} orang di depanmu">

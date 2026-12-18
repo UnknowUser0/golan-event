@@ -39,6 +39,7 @@ type TicketChanged struct {
 	// recipient by email.
 	TransferToEmail string `protobuf:"bytes,9,opt,name=transfer_to_email,json=transferToEmail,proto3" json:"transfer_to_email,omitempty"`
 	EventTitle      string `protobuf:"bytes,10,opt,name=event_title,json=eventTitle,proto3" json:"event_title,omitempty"`
+	TierDay         int32  `protobuf:"varint,11,opt,name=tier_day,json=tierDay,proto3" json:"tier_day,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -143,11 +144,18 @@ func (x *TicketChanged) GetEventTitle() string {
 	return ""
 }
 
+func (x *TicketChanged) GetTierDay() int32 {
+	if x != nil {
+		return x.TierDay
+	}
+	return 0
+}
+
 var File_golan_ticket_v1_events_proto protoreflect.FileDescriptor
 
 const file_golan_ticket_v1_events_proto_rawDesc = "" +
 	"\n" +
-	"\x1cgolan/ticket/v1/events.proto\x12\x0fgolan.ticket.v1\x1a\x1cgolan/ticket/v1/ticket.proto\"\xe0\x02\n" +
+	"\x1cgolan/ticket/v1/events.proto\x12\x0fgolan.ticket.v1\x1a\x1cgolan/ticket/v1/ticket.proto\"\xfb\x02\n" +
 	"\rTicketChanged\x12\x1b\n" +
 	"\tticket_id\x18\x01 \x01(\tR\bticketId\x12\x19\n" +
 	"\bevent_id\x18\x02 \x01(\tR\aeventId\x12'\n" +
@@ -161,7 +169,8 @@ const file_golan_ticket_v1_events_proto_rawDesc = "" +
 	"\x11transfer_to_email\x18\t \x01(\tR\x0ftransferToEmail\x12\x1f\n" +
 	"\vevent_title\x18\n" +
 	" \x01(\tR\n" +
-	"eventTitleBDZBgithub.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1;ticketv1b\x06proto3"
+	"eventTitle\x12\x19\n" +
+	"\btier_day\x18\v \x01(\x05R\atierDayBDZBgithub.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1;ticketv1b\x06proto3"
 
 var (
 	file_golan_ticket_v1_events_proto_rawDescOnce sync.Once

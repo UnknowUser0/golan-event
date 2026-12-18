@@ -26,6 +26,8 @@ message OrderIssued {
   google.protobuf.Timestamp event_starts_at = 13;
   google.protobuf.Timestamp event_ends_at = 14;
   google.protobuf.Timestamp issued_at = 15;
+  // 0 = every day of the event, N = day N only (copied from the tier).
+  int32 tier_day = 16;
 }
 
 // An issued order was refunded: its tickets are void.

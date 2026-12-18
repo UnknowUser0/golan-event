@@ -41,7 +41,7 @@ type Facts struct {
 	Now       func() time.Time
 }
 
-// Handle consumes order.events and ticket.events.
+// Handle consumes order.events, ticket.events and event.events (reminders).
 func (f *Facts) Handle(ctx context.Context, r *kgo.Record) error {
 	if f.Now().Sub(r.Timestamp) > MaxAge {
 		return nil
@@ -63,6 +63,13 @@ func (f *Facts) Handle(ctx context.Context, r *kgo.Record) error {
 			return nil
 		}
 		j, err = f.refunded(&ev)
+	case string(proto.MessageName(&eventv1.EventReminder{})):
+		var ev eventv1.EventReminder
+		if proto.Unmarshal(r.Value, &ev) != nil {
+			slog.Error("notify: undecodable EventReminder skipped")
+			return nil
+		}
+		j, err = f.reminder(ctx, &ev)
 	case string(proto.MessageName(&ticketv1.TicketChanged{})):
 		var ev ticketv1.TicketChanged
 		if proto.Unmarshal(r.Value, &ev) != nil {
@@ -94,6 +101,35 @@ func (f *Facts) refunded(ev *orderv1.OrderRefunded) (*notificationv1.SendJob, er
 	}
 	return job("order-refunded", "order-refunded-"+ev.GetOrderId(), ev.GetUserId(), ev.GetBuyerEmail(), ev.GetBuyerName(), map[string]any{
 		"eventTitle": ev.GetEventTitle(), "total": rupiah(ev.GetTotal().GetIdr()), "orderUrl": f.WebOrigin + "/pesanan/" + ev.GetOrderId(),
+	})
+}
+
+// reminder turns "someone saved this event" into the mail and push text.
+func (f *Facts) reminder(ctx context.Context, ev *eventv1.EventReminder) (*notificationv1.SendJob, error) {
+	if ev.GetEmail() == "" {
+		return nil, nil
+	}
+	res, err := f.Events.GetEvent(ctx, &eventv1.GetEventRequest{Id: ev.GetEventId()})
+	if status.Code(err) == codes.NotFound {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	when := formatWhen(ev.GetAt().AsTime(), res.GetEvent().GetTimezone())
+	var headline, detail string
+	switch ev.GetKind() {
+	case "war_soon":
+		headline, detail = "Penjualan tiket dibuka sebentar lagi", "Tiket mulai dijual "+when+". Masuk lebih awal supaya dapat tempat di antrean."
+	case "low_stock":
+		headline, detail = "Tiket hampir habis", "Tiketnya tinggal sedikit. Amankan sebelum kehabisan."
+	case "day_before":
+		headline, detail = "Acara dimulai kurang dari 24 jam lagi", "Mulai "+when+"."
+	default:
+		return nil, nil
+	}
+	return job("event-reminder", "event-reminder-"+ev.GetKind()+"-"+ev.GetEventId()+"-"+ev.GetUserId(), ev.GetUserId(), ev.GetEmail(), ev.GetName(), map[string]any{
+		"eventTitle": ev.GetEventTitle(), "headline": headline, "detail": detail, "eventUrl": f.WebOrigin + "/acara/" + ev.GetEventId(),
 	})
 }
 

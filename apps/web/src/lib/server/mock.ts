@@ -132,6 +132,14 @@ const EVENTS: GolanEvent[] = [
 		status: 'EVENT_STATUS_HIDDEN', moderationReason: 'Deskripsi memuat klaim yang menyesatkan.', summary: 'Disembunyikan moderator.', tiers: [tier('ev-8', 1, 'Umum', 20_000, 300)]
 	})
 ];
+// Multi-day sample: the conference runs 2 days, the student tier is day 1 only. The festival draws its line.
+{
+	const conf = EVENTS.find((e) => e.id === 'ev-5')!;
+	conf.endsAt = new Date(Date.parse(conf.startsAt) + 30 * 3_600_000).toISOString();
+	conf.tiers![1].day = 1;
+	EVENTS.find((e) => e.id === 'ev-6')!.lottery = true;
+}
+const SAVED = new Set<string>(['ev-6']);
 // Seats left per tier: one almost gone, one sold out, rest open.
 const LEFT: Record<string, number> = { 'ev-1-t1': 60, 'ev-1-t2': 0, 'ev-2-t1': 14, 'ev-3-t1': 480, 'ev-4-t1': 1700, 'ev-5-t1': 0, 'ev-5-t2': 0, 'ev-6-t1': 5000 };
 const published = () => EVENTS.filter((e) => e.status === 'EVENT_STATUS_PUBLISHED');
@@ -247,6 +255,9 @@ const routes: [string, RegExp, H][] = [
 		};
 	}],
 	// signed in
+	['GET', /^\/api\/v1\/saved-events$/, (_, q) => ({ events: EVENTS.filter((e) => SAVED.has(e.id) && e.status === 'EVENT_STATUS_PUBLISHED' && (!q.get('eventId') || e.id === q.get('eventId'))) })],
+	['PUT', /^\/api\/v1\/saved-events\/([^/]+)$/, ([id]) => { SAVED.add(id); return {}; }],
+	['DELETE', /^\/api\/v1\/saved-events\/([^/]+)$/, ([id]) => { SAVED.delete(id); return {}; }],
 	['GET', /^\/api\/v1\/me$/, (_, __, c) => ({ user: meOf(c.role) })],
 	['POST', /^\/api\/v1\/me\/onboarding$/, (_, __, c) => { Object.assign(NEWBIE, { name: c.body.displayName, onboarded: true }); return { user: NEWBIE }; }],
 	['PATCH', /^\/api\/v1\/me\/profile$/, (_, __, c) => { const u = meOf(c.role); Object.assign(u, { name: c.body.displayName || u.name, avatarMediaId: c.body.avatarMediaId, bannerMediaId: c.body.bannerMediaId }); return { user: u }; }],

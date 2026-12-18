@@ -157,6 +157,28 @@ func TestFacts(t *testing.T) {
 	}
 }
 
+func TestEventReminder(t *testing.T) {
+	now := time.Date(2026, 12, 17, 10, 0, 0, 0, time.UTC)
+	var got []*notificationv1.SendJob
+	f := &Facts{Events: events{}, WebOrigin: "https://golan.test", Now: func() time.Time { return now },
+		Enqueue: func(_ context.Context, _ string, j *notificationv1.SendJob) error { got = append(got, j); return nil }}
+	rem := func(kind, email string) *kgo.Record {
+		return record(&eventv1.EventReminder{EventId: "e1", UserId: "u1", Email: email, Name: "Ana Lestari", Kind: kind, EventTitle: "Konser", At: timestamppb.New(now)}, now)
+	}
+	for _, r := range []*kgo.Record{rem("war_soon", "a@b.test"), rem("low_stock", "a@b.test"), rem("day_before", "a@b.test"), rem("other", "a@b.test"), rem("war_soon", "")} {
+		if err := f.Handle(context.Background(), r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(got) != 3 { // unknown kind and missing email are skipped
+		t.Fatalf("%d jobs: %v", len(got), got)
+	}
+	p := got[0].GetPayload().AsMap()
+	if got[0].GetWorkflowId() != "event-reminder" || got[0].GetTransactionId() != "event-reminder-war_soon-e1-u1" || p["eventUrl"] != "https://golan.test/acara/e1" {
+		t.Fatalf("war_soon job %v", got[0])
+	}
+}
+
 func TestRupiah(t *testing.T) {
 	for in, want := range map[int64]string{0: "Rp0", 999: "Rp999", 1000: "Rp1.000", 150000: "Rp150.000", 12345678: "Rp12.345.678"} {
 		if got := rupiah(in); got != want {

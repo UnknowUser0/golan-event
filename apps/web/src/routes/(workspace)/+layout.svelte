@@ -114,7 +114,7 @@
 
 <style>
 	.shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); flex: 1 0 auto; min-height: 100dvh; }
-	aside { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); background: var(--color-surface); border-right: 2px solid var(--color-text); overflow-y: auto; }
+	aside { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-4) var(--space-4); background: var(--color-surface); border-right: 2px solid var(--color-text); overflow-y: auto; }
 	.brand { color: var(--color-text); text-decoration: none; padding: var(--space-1) var(--space-2); }
 	.tx { display: grid; min-width: 0; text-align: left; }
 	.tx strong, .org strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -124,6 +124,7 @@
 	.switch:hover, .me:hover, .switch[aria-expanded='true'], .me[aria-expanded='true'] { border-color: var(--color-text); }
 	.ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--kuning); color: var(--tinta); flex: none; }
 	.links { display: grid; gap: var(--space-1); align-content: start; flex: 1; }
+	.links a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.links a { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-3); border-radius: 14px; color: var(--color-text); text-decoration: none; font-weight: var(--weight-bold); font-size: var(--text-sm); transition: background var(--duration-fast), translate var(--duration-base) var(--ease-out); }
 	.links a:hover { background: var(--color-primary-soft); translate: 3px 0; }
 	.links a[aria-current='page'] { background: var(--tinta); color: #fff; }

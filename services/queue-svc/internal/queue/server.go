@@ -2,7 +2,7 @@
 //
 // State lives in Redis only, per event (keys share a {event} hash tag):
 //
-//	q:{ev}:line    ZSET account -> score. Joiners before sales open get a
+//	q:{ev}:line    ZSET account -> score. In lottery mode, joiners before sales open get a
 //	               random score in [0,1), so their order is a fair draw;
 //	               later joiners get 2+unix ms, i.e. arrival order after them.
 //	q:{ev}:cursor  highest score let through so far ("-inf" before any).
@@ -73,6 +73,7 @@ type cached struct {
 type room struct {
 	opens, ends time.Time
 	ok          bool // published and in war-ticket mode
+	lottery     bool // draw the line among early joiners instead of first come, first served
 }
 
 // eventCacheTTL keeps a join storm from turning into a GetEvent storm.
@@ -107,7 +108,7 @@ func (s *Server) room(ctx context.Context, ev string) (room, error) {
 		return room{}, err
 	}
 	e := r.GetEvent()
-	rm := room{ends: e.GetEndsAt().AsTime(), ok: e.GetWaitingRoom() && e.GetStatus() == eventv1.EventStatus_EVENT_STATUS_PUBLISHED}
+	rm := room{lottery: e.GetLottery(), ends: e.GetEndsAt().AsTime(), ok: e.GetWaitingRoom() && e.GetStatus() == eventv1.EventStatus_EVENT_STATUS_PUBLISHED}
 	// Sales open at the earliest tier's start; a tier with none is on sale
 	// from publication, so the queue admits straight away.
 	for i, t := range e.GetTiers() {
@@ -163,7 +164,7 @@ func (s *Server) Join(ctx context.Context, r *queuev1.JoinRequest) (*queuev1.Joi
 	}
 	line, _, adm := keys(ev)
 	score := 2 + float64(now.UnixMilli())
-	if now.Before(rm.opens) {
+	if rm.lottery && now.Before(rm.opens) {
 		score = randomScore()
 	}
 	_, err = s.Redis.TxPipelined(ctx, func(p redis.Pipeliner) error {

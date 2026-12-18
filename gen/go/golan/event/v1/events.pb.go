@@ -9,6 +9,7 @@ package eventv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -93,16 +94,128 @@ func (x *EventChanged) GetVersion() int64 {
 	return 0
 }
 
+// Reminder for someone who saved an event. kind is "war_soon" (sales open
+// within the hour), "low_stock" (a tier is nearly sold out) or "day_before".
+type EventReminder struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Kind          string                 `protobuf:"bytes,5,opt,name=kind,proto3" json:"kind,omitempty"`
+	EventTitle    string                 `protobuf:"bytes,6,opt,name=event_title,json=eventTitle,proto3" json:"event_title,omitempty"`
+	At            *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=at,proto3" json:"at,omitempty"`
+	Detail        string                 `protobuf:"bytes,8,opt,name=detail,proto3" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EventReminder) Reset() {
+	*x = EventReminder{}
+	mi := &file_golan_event_v1_events_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventReminder) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventReminder) ProtoMessage() {}
+
+func (x *EventReminder) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_event_v1_events_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventReminder.ProtoReflect.Descriptor instead.
+func (*EventReminder) Descriptor() ([]byte, []int) {
+	return file_golan_event_v1_events_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *EventReminder) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *EventReminder) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *EventReminder) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *EventReminder) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *EventReminder) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *EventReminder) GetEventTitle() string {
+	if x != nil {
+		return x.EventTitle
+	}
+	return ""
+}
+
+func (x *EventReminder) GetAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.At
+	}
+	return nil
+}
+
+func (x *EventReminder) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
 var File_golan_event_v1_events_proto protoreflect.FileDescriptor
 
 const file_golan_event_v1_events_proto_rawDesc = "" +
 	"\n" +
-	"\x1bgolan/event/v1/events.proto\x12\x0egolan.event.v1\x1a\x1agolan/event/v1/event.proto\"\xa1\x01\n" +
+	"\x1bgolan/event/v1/events.proto\x12\x0egolan.event.v1\x1a\x1agolan/event/v1/event.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa1\x01\n" +
 	"\fEventChanged\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x123\n" +
 	"\x06status\x18\x03 \x01(\x0e2\x1b.golan.event.v1.EventStatusR\x06status\x12\x18\n" +
-	"\aversion\x18\x04 \x01(\x03R\aversionBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/event/v1;eventv1b\x06proto3"
+	"\aversion\x18\x04 \x01(\x03R\aversion\"\xe6\x01\n" +
+	"\rEventReminder\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x12\n" +
+	"\x04kind\x18\x05 \x01(\tR\x04kind\x12\x1f\n" +
+	"\vevent_title\x18\x06 \x01(\tR\n" +
+	"eventTitle\x12*\n" +
+	"\x02at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x02at\x12\x16\n" +
+	"\x06detail\x18\b \x01(\tR\x06detailBBZ@github.com/UnknowUser0/golan-event/gen/go/golan/event/v1;eventv1b\x06proto3"
 
 var (
 	file_golan_event_v1_events_proto_rawDescOnce sync.Once
@@ -116,18 +229,21 @@ func file_golan_event_v1_events_proto_rawDescGZIP() []byte {
 	return file_golan_event_v1_events_proto_rawDescData
 }
 
-var file_golan_event_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_golan_event_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_golan_event_v1_events_proto_goTypes = []any{
-	(*EventChanged)(nil), // 0: golan.event.v1.EventChanged
-	(EventStatus)(0),     // 1: golan.event.v1.EventStatus
+	(*EventChanged)(nil),          // 0: golan.event.v1.EventChanged
+	(*EventReminder)(nil),         // 1: golan.event.v1.EventReminder
+	(EventStatus)(0),              // 2: golan.event.v1.EventStatus
+	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
 }
 var file_golan_event_v1_events_proto_depIdxs = []int32{
-	1, // 0: golan.event.v1.EventChanged.status:type_name -> golan.event.v1.EventStatus
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: golan.event.v1.EventChanged.status:type_name -> golan.event.v1.EventStatus
+	3, // 1: golan.event.v1.EventReminder.at:type_name -> google.protobuf.Timestamp
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_golan_event_v1_events_proto_init() }
@@ -142,7 +258,7 @@ func file_golan_event_v1_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_event_v1_events_proto_rawDesc), len(file_golan_event_v1_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

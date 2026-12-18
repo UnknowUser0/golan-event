@@ -22,6 +22,7 @@ import (
 
 	commonv1 "github.com/UnknowUser0/golan-event/gen/go/golan/common/v1"
 	eventv1 "github.com/UnknowUser0/golan-event/gen/go/golan/event/v1"
+	inventoryv1 "github.com/UnknowUser0/golan-event/gen/go/golan/inventory/v1"
 	orgv1 "github.com/UnknowUser0/golan-event/gen/go/golan/organizer/v1"
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
@@ -36,10 +37,11 @@ const MaxPriceIDR = 10_000_000
 
 type Server struct {
 	eventv1.UnimplementedEventServiceServer
-	DB    *pgxpool.Pool
-	Orgs  orgv1.OrganizerServiceClient
-	Users userv1.UserServiceClient // IsSuperAdmin, for moderation
-	Now   func() time.Time
+	DB        *pgxpool.Pool
+	Orgs      orgv1.OrganizerServiceClient
+	Users     userv1.UserServiceClient           // IsSuperAdmin, for moderation
+	Inventory inventoryv1.InventoryServiceClient // stock for low-stock reminders
+	Now       func() time.Time
 }
 
 func (s *Server) now() time.Time {
@@ -157,11 +159,11 @@ func (s *Server) CreateEvent(ctx context.Context, r *eventv1.CreateEventRequest)
 	id := uuid.Must(uuid.NewV7())
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `INSERT INTO events (id, organization_id, slug, title, summary, description, category,
-			starts_at, ends_at, timezone, venue, city, cover_media_id, waiting_room, created_by)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+			starts_at, ends_at, timezone, venue, city, cover_media_id, waiting_room, lottery, created_by)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
 			id, r.GetOrganizationId(), slugify(e.GetTitle(), id), strings.TrimSpace(e.GetTitle()), e.GetSummary(), e.GetDescription(),
 			e.GetCategory(), e.GetStartsAt().AsTime(), e.GetEndsAt().AsTime(), e.GetTimezone(), venue,
-			strings.TrimSpace(e.GetVenue().GetCity()), e.GetCoverMediaId(), e.GetWaitingRoom(), c.Sub)
+			strings.TrimSpace(e.GetVenue().GetCity()), e.GetCoverMediaId(), e.GetWaitingRoom(), e.GetWaitingRoom() && e.GetLottery(), c.Sub)
 		if err != nil {
 			return err
 		}
@@ -190,11 +192,11 @@ func (s *Server) UpdateEvent(ctx context.Context, r *eventv1.UpdateEventRequest)
 	venue, _ := protojson.Marshal(e.GetVenue())
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `UPDATE events SET title = $2, summary = $3, description = $4, category = $5, starts_at = $6,
-			ends_at = $7, timezone = $8, venue = $9, city = $10, cover_media_id = $11, waiting_room = $12, updated_at = now()
+			ends_at = $7, timezone = $8, venue = $9, city = $10, cover_media_id = $11, waiting_room = $12, lottery = $13, updated_at = now()
 			WHERE id = $1`,
 			e.GetId(), strings.TrimSpace(e.GetTitle()), e.GetSummary(), e.GetDescription(), e.GetCategory(),
 			e.GetStartsAt().AsTime(), e.GetEndsAt().AsTime(), e.GetTimezone(), venue, strings.TrimSpace(e.GetVenue().GetCity()),
-			e.GetCoverMediaId(), e.GetWaitingRoom())
+			e.GetCoverMediaId(), e.GetWaitingRoom(), e.GetWaitingRoom() && e.GetLottery())
 		if err != nil {
 			return err
 		}
@@ -230,11 +232,11 @@ func (s *Server) load(ctx context.Context, idOrSlug string) (*eventv1.Event, err
 	var starts, ends, created time.Time
 	var published *time.Time
 	err := s.DB.QueryRow(ctx, `SELECT e.id, e.organization_id, e.slug, e.title, e.summary, e.description, e.category,
-		e.starts_at, e.ends_at, e.timezone, e.venue, e.cover_media_id, e.waiting_room, e.status, e.published_at, e.created_at,
+		e.starts_at, e.ends_at, e.timezone, e.venue, e.cover_media_id, e.waiting_room, e.lottery, e.status, e.published_at, e.created_at,
 		e.moderation_reason, d.rundown, d.speakers
 		FROM events e JOIN event_details d ON d.event_id = e.id WHERE e.`+col+` = $1`, idOrSlug).
 		Scan(&id, &org, &e.Slug, &e.Title, &e.Summary, &e.Description, &e.Category, &starts, &ends, &e.Timezone,
-			&venue, &e.CoverMediaId, &e.WaitingRoom, &st, &published, &created, &e.ModerationReason, &rundown, &speakers)
+			&venue, &e.CoverMediaId, &e.WaitingRoom, &e.Lottery, &st, &published, &created, &e.ModerationReason, &rundown, &speakers)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Error(codes.NotFound, "event not found")
 	}
@@ -257,13 +259,13 @@ func (s *Server) load(ctx context.Context, idOrSlug string) (*eventv1.Event, err
 	return e, err
 }
 
-const tierCols = `id, event_id, name, description, price_idr, quota, sale_starts_at, sale_ends_at, per_account_limit, sort_order`
+const tierCols = `id, event_id, name, description, price_idr, quota, sale_starts_at, sale_ends_at, per_account_limit, sort_order, day`
 
 func scanTier(row pgx.Row) (*eventv1.Tier, error) {
 	t := &eventv1.Tier{Price: &commonv1.Money{}}
 	var id, ev uuid.UUID
 	var ss, se time.Time
-	if err := row.Scan(&id, &ev, &t.Name, &t.Description, &t.Price.Idr, &t.Quota, &ss, &se, &t.PerAccountLimit, &t.SortOrder); err != nil {
+	if err := row.Scan(&id, &ev, &t.Name, &t.Description, &t.Price.Idr, &t.Quota, &ss, &se, &t.PerAccountLimit, &t.SortOrder, &t.Day); err != nil {
 		return nil, err
 	}
 	t.Id, t.EventId, t.SaleStartsAt, t.SaleEndsAt = id.String(), ev.String(), timestamppb.New(ss), timestamppb.New(se)
@@ -389,6 +391,8 @@ func validateTier(t *eventv1.Tier) error {
 		return status.Error(codes.InvalidArgument, "sale must end after it starts")
 	case t.GetPerAccountLimit() < 0 || t.GetPerAccountLimit() > 10:
 		return status.Error(codes.InvalidArgument, "per_account_limit must be 0-10")
+	case t.GetDay() < 0 || t.GetDay() > 30:
+		return status.Error(codes.InvalidArgument, "day must be 0-30")
 	}
 	return nil
 }
@@ -414,9 +418,9 @@ func (s *Server) UpsertTier(ctx context.Context, r *eventv1.UpsertTierRequest) (
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		if t.GetId() == "" {
 			id = uuid.Must(uuid.NewV7())
-			_, err := tx.Exec(ctx, `INSERT INTO tiers (`+tierCols+`) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+			_, err := tx.Exec(ctx, `INSERT INTO tiers (`+tierCols+`) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
 				id, r.GetEventId(), strings.TrimSpace(t.GetName()), t.GetDescription(), t.GetPrice().GetIdr(), t.GetQuota(),
-				t.GetSaleStartsAt().AsTime(), t.GetSaleEndsAt().AsTime(), t.GetPerAccountLimit(), t.GetSortOrder())
+				t.GetSaleStartsAt().AsTime(), t.GetSaleEndsAt().AsTime(), t.GetPerAccountLimit(), t.GetSortOrder(), t.GetDay())
 			if err != nil {
 				return err
 			}
@@ -426,8 +430,8 @@ func (s *Server) UpsertTier(ctx context.Context, r *eventv1.UpsertTierRequest) (
 				return status.Error(codes.InvalidArgument, "invalid tier id")
 			}
 			var price int64
-			var quota int32
-			err = tx.QueryRow(ctx, `SELECT price_idr, quota FROM tiers WHERE id = $1 AND event_id = $2 FOR UPDATE`, id, r.GetEventId()).Scan(&price, &quota)
+			var quota, day int32
+			err = tx.QueryRow(ctx, `SELECT price_idr, quota, day FROM tiers WHERE id = $1 AND event_id = $2 FOR UPDATE`, id, r.GetEventId()).Scan(&price, &quota, &day)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return status.Error(codes.NotFound, "tier not found")
 			}
@@ -436,13 +440,13 @@ func (s *Server) UpsertTier(ctx context.Context, r *eventv1.UpsertTierRequest) (
 			}
 			// Once on sale, buyers have paid this price and may hold these
 			// seats: the price is frozen and quota can only grow.
-			if st == "published" && (price != t.GetPrice().GetIdr() || t.GetQuota() < quota) {
-				return status.Error(codes.FailedPrecondition, "published tier: price is fixed and quota can only increase")
+			if st == "published" && (price != t.GetPrice().GetIdr() || t.GetQuota() < quota || day != t.GetDay()) {
+				return status.Error(codes.FailedPrecondition, "published tier: price and day are fixed and quota can only increase")
 			}
 			if _, err := tx.Exec(ctx, `UPDATE tiers SET name = $2, description = $3, price_idr = $4, quota = $5, sale_starts_at = $6,
-				sale_ends_at = $7, per_account_limit = $8, sort_order = $9 WHERE id = $1`,
+				sale_ends_at = $7, per_account_limit = $8, sort_order = $9, day = $10 WHERE id = $1`,
 				id, strings.TrimSpace(t.GetName()), t.GetDescription(), t.GetPrice().GetIdr(), t.GetQuota(),
-				t.GetSaleStartsAt().AsTime(), t.GetSaleEndsAt().AsTime(), t.GetPerAccountLimit(), t.GetSortOrder()); err != nil {
+				t.GetSaleStartsAt().AsTime(), t.GetSaleEndsAt().AsTime(), t.GetPerAccountLimit(), t.GetSortOrder(), t.GetDay()); err != nil {
 				return err
 			}
 		}

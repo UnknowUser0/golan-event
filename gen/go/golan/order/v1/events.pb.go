@@ -41,8 +41,10 @@ type OrderIssued struct {
 	EventStartsAt  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=event_starts_at,json=eventStartsAt,proto3" json:"event_starts_at,omitempty"`
 	EventEndsAt    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=event_ends_at,json=eventEndsAt,proto3" json:"event_ends_at,omitempty"`
 	IssuedAt       *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=issued_at,json=issuedAt,proto3" json:"issued_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// 0 = every day of the event, N = day N only (copied from the tier).
+	TierDay       int32 `protobuf:"varint,16,opt,name=tier_day,json=tierDay,proto3" json:"tier_day,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OrderIssued) Reset() {
@@ -180,6 +182,13 @@ func (x *OrderIssued) GetIssuedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *OrderIssued) GetTierDay() int32 {
+	if x != nil {
+		return x.TierDay
+	}
+	return 0
+}
+
 // An issued order was refunded: its tickets are void.
 type OrderRefunded struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
@@ -295,7 +304,7 @@ var File_golan_order_v1_events_proto protoreflect.FileDescriptor
 
 const file_golan_order_v1_events_proto_rawDesc = "" +
 	"\n" +
-	"\x1bgolan/order/v1/events.proto\x12\x0egolan.order.v1\x1a\x1bgolan/common/v1/money.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x04\n" +
+	"\x1bgolan/order/v1/events.proto\x12\x0egolan.order.v1\x1a\x1bgolan/common/v1/money.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf9\x04\n" +
 	"\vOrderIssued\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1f\n" +
@@ -315,7 +324,8 @@ const file_golan_order_v1_events_proto_rawDesc = "" +
 	"\fplatform_fee\x18\f \x01(\v2\x16.golan.common.v1.MoneyR\vplatformFee\x12B\n" +
 	"\x0fevent_starts_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\reventStartsAt\x12>\n" +
 	"\revent_ends_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\veventEndsAt\x127\n" +
-	"\tissued_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\"\xd1\x02\n" +
+	"\tissued_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\x12\x19\n" +
+	"\btier_day\x18\x10 \x01(\x05R\atierDay\"\xd1\x02\n" +
 	"\rOrderRefunded\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12,\n" +

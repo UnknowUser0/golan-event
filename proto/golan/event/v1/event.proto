@@ -82,6 +82,17 @@ service EventService {
   }
   // Internal: order-svc reads price and limits from here at checkout.
   rpc GetTier(GetTierRequest) returns (GetTierResponse);
+
+  // Bookmarks ("whitelist"): any event, including ones not on sale yet.
+  rpc SaveEvent(SaveEventRequest) returns (SaveEventResponse) {
+    option (google.api.http) = {put: "/api/v1/saved-events/{event_id}"};
+  }
+  rpc UnsaveEvent(UnsaveEventRequest) returns (UnsaveEventResponse) {
+    option (google.api.http) = {delete: "/api/v1/saved-events/{event_id}"};
+  }
+  rpc ListSavedEvents(ListSavedEventsRequest) returns (ListSavedEventsResponse) {
+    option (google.api.http) = {get: "/api/v1/saved-events"};
+  }
 }
 
 enum EventStatus {
@@ -116,6 +127,8 @@ message Tier {
   // Max tickets of this tier per account (0 = platform default).
   int32 per_account_limit = 9;
   int32 sort_order = 10;
+  // 0 = valid on every day of the event; N = only on day N (1-based).
+  int32 day = 11;
 }
 
 message RundownItem {
@@ -155,6 +168,9 @@ message Event {
   bool waiting_room = 19;
   // Set while the event is hidden by moderation.
   string moderation_reason = 20;
+  // With waiting_room: draw the line at random among everyone who joined
+  // before sales open (gacha) instead of first come, first served.
+  bool lottery = 21;
 }
 
 message CreateEventRequest {
@@ -168,7 +184,7 @@ message CreateEventResponse {
 
 message UpdateEventRequest {
   // Fields copied: title, summary, description, category, starts_at,
-  // ends_at, timezone, venue, cover_media_id, waiting_room.
+  // ends_at, timezone, venue, cover_media_id, waiting_room, lottery.
   Event event = 1;
 }
 
@@ -282,5 +298,27 @@ message ListHiddenEventsRequest {
 }
 
 message ListHiddenEventsResponse {
+  repeated Event events = 1;
+}
+
+message SaveEventRequest {
+  string event_id = 1;
+}
+
+message SaveEventResponse {}
+
+message UnsaveEventRequest {
+  string event_id = 1;
+}
+
+message UnsaveEventResponse {}
+
+message ListSavedEventsRequest {
+  // Set to check one event: the answer holds it if it is saved, nothing if not.
+  string event_id = 1;
+}
+
+message ListSavedEventsResponse {
+  // Newest saved first; cancelled and hidden events are left out.
   repeated Event events = 1;
 }
