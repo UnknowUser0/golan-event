@@ -22,9 +22,11 @@ export const WORKSPACES: Workspace[] = [
 		id: 'admin', label: 'Admin', icon: 'shield', home: '/admin', prefixes: ['/admin'],
 		links: [
 			{ href: '/admin', label: 'Dasbor', icon: 'home' },
-			{ href: '/admin/verifikasi', label: 'Verifikasi & pengguna', icon: 'users', perm: 'org.verify' },
+			{ href: '/admin/verifikasi', label: 'Verifikasi', icon: 'check', perm: 'org.verify' },
+			{ href: '/admin/pengguna', label: 'Pengguna', icon: 'users', perm: 'users.read' },
 			{ href: '/admin/payout', label: 'Pencairan', icon: 'wallet', perm: 'payout.manage' },
 			{ href: '/admin/biaya-platform', label: 'Biaya platform', icon: 'settings', perm: 'fee.manage' },
+			{ href: '/admin/mitra', label: 'Mitra', icon: 'building', perm: 'org.verify' },
 			{ href: '/admin/moderasi', label: 'Moderasi', icon: 'shield', perm: 'moderation.manage' },
 			{ href: '/admin/audit', label: 'Log audit', icon: 'list', perm: 'audit.read' },
 			{ href: '/admin/peran', label: 'Peran dan izin', icon: 'key', perm: 'roles.manage' }

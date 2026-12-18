@@ -2,6 +2,7 @@
 	import Bars from '@golan/ui/Bars.svelte';
 	import HBars from '@golan/ui/HBars.svelte';
 	import Metric from '@golan/ui/Metric.svelte';
+	import Pager from '@golan/ui/Pager.svelte';
 	import { formatRupiah, formatShort, rupiahShort } from '@golan/ui/format';
 	let { data } = $props();
 	const b = $derived(data.orgBase);
@@ -25,7 +26,7 @@
 		<Metric icon="ticket" label="Tiket terjual" value={data.stats.tickets.toLocaleString('id-ID')} hint="Dari acara yang tayang" />
 		<Metric icon="wallet" label="Penjualan kotor" value={rupiahShort(data.stats.gross)} hint="{formatRupiah(data.stats.gross)}, sebelum biaya platform" />
 	{/if}
-	<Metric icon="calendar" label="Acara tayang" value={live} hint="{data.events.length} acara seluruhnya" href="#acara" />
+	<Metric icon="calendar" label="Acara tayang" value={live} hint={data.more ? `dari ${data.events.length} acara terbaru` : `${data.events.length} acara seluruhnya`} href="#acara" />
 	{#if data.balance}<Metric icon="chart" label="Siap dicairkan" value={rupiahShort(data.balance.available?.idr)} hint="Tertahan {formatRupiah(data.balance.pending?.idr)}" href="/penyelenggara/{b.org.id}/keuangan" />{/if}
 </div>
 
@@ -41,12 +42,12 @@
 		<h2>Acara</h2>
 		{#if owner && approved}<a class="btn" href="/penyelenggara/{b.org.id}/acara/baru">Buat acara</a>{/if}
 	</div>
-	{#if data.events.length}
+	{#if data.rows.length}
 		<div class="scroll">
 			<table>
 				<thead><tr><th>Judul</th><th>Tanggal</th><th>Status</th></tr></thead>
 				<tbody>
-					{#each data.events as ev (ev.id)}
+					{#each data.rows as ev (ev.id)}
 						<tr>
 							<td><a href="/penyelenggara/{b.org.id}/acara/{ev.id}">{ev.title}</a></td>
 							<td>{formatShort(ev.startsAt, ev.timezone)}</td>
@@ -56,6 +57,7 @@
 				</tbody>
 			</table>
 		</div>
+		<Pager next={data.next} nextHref={(t) => `?halaman=${encodeURIComponent(t)}#acara`} firstHref={data.first ? '?#acara' : undefined} label="Halaman acara" />
 	{:else}
 		<p class="muted">{approved ? 'Belum ada acara. Buat acara pertama Anda.' : 'Acara bisa dibuat setelah organisasi diverifikasi admin.'}</p>
 	{/if}

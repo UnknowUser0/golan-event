@@ -65,10 +65,16 @@ message Ticket {
   google.protobuf.Timestamp created_at = 14;
 }
 
-message ListMyTicketsRequest {}
+message ListMyTicketsRequest {
+  // 0 = 200 (the old cap); at most 200.
+  int32 page_size = 1;
+  string page_token = 2;
+}
 
 message ListMyTicketsResponse {
   repeated Ticket tickets = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
 }
 
 message GetTicketRequest {

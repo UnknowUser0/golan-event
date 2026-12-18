@@ -21,7 +21,7 @@ export const load: PageServerLoad = async (event) => {
 		redirect(303, `/masuk?kembali=${encodeURIComponent(event.url.pathname)}`);
 	}
 	const ev = await loadEvent(event);
-	if (!ev.waitingRoom) redirect(303, `/acara/${event.params.slug}`);
+	if (!ev.waitingRoom) redirect(303, `/acara/${ev.id}`);
 	const ids = (ev.tiers ?? []).map((t) => `tier_ids=${encodeURIComponent(t.id)}`).join('&');
 	const [status, left] = await Promise.all([
 		queueStatus(event, ev.id),

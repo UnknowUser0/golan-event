@@ -228,7 +228,10 @@ func (x *Ticket) GetCreatedAt() *timestamppb.Timestamp {
 }
 
 type ListMyTicketsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 0 = 200 (the old cap); at most 200.
+	PageSize      int32  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -263,9 +266,25 @@ func (*ListMyTicketsRequest) Descriptor() ([]byte, []int) {
 	return file_golan_ticket_v1_ticket_proto_rawDescGZIP(), []int{1}
 }
 
+func (x *ListMyTicketsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListMyTicketsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
 type ListMyTicketsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Tickets       []*Ticket              `protobuf:"bytes,1,rep,name=tickets,proto3" json:"tickets,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Tickets []*Ticket              `protobuf:"bytes,1,rep,name=tickets,proto3" json:"tickets,omitempty"`
+	// Empty on the last page.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -305,6 +324,13 @@ func (x *ListMyTicketsResponse) GetTickets() []*Ticket {
 		return x.Tickets
 	}
 	return nil
+}
+
+func (x *ListMyTicketsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
 }
 
 type GetTicketRequest struct {
@@ -789,10 +815,14 @@ const file_golan_ticket_v1_ticket_proto_rawDesc = "" +
 	"\x04code\x18\f \x01(\tR\x04code\x12*\n" +
 	"\x11transfer_to_email\x18\r \x01(\tR\x0ftransferToEmail\x129\n" +
 	"\n" +
-	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x16\n" +
-	"\x14ListMyTicketsRequest\"J\n" +
+	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"R\n" +
+	"\x14ListMyTicketsRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\"r\n" +
 	"\x15ListMyTicketsResponse\x121\n" +
-	"\atickets\x18\x01 \x03(\v2\x17.golan.ticket.v1.TicketR\atickets\"\"\n" +
+	"\atickets\x18\x01 \x03(\v2\x17.golan.ticket.v1.TicketR\atickets\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\"\n" +
 	"\x10GetTicketRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x98\x01\n" +
 	"\x11GetTicketResponse\x12/\n" +

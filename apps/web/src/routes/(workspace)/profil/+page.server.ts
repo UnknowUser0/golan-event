@@ -1,6 +1,8 @@
 import { fail } from '@sveltejs/kit';
+import { WEB_ORIGIN } from '$app/env/private';
 import { api, friendly } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
+import type { Organization, Role } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -31,6 +33,16 @@ export const actions: Actions = {
 		} catch (e) {
 			return fail(400, { error: friendly(e) });
 		}
+	},
+	hapus: async (event) => {
+		try {
+			const mine = await api<{ organizations?: Organization[]; roles?: Role[] }>(event, '/api/v1/me/organizations');
+			if (mine.roles?.includes('ROLE_OWNER')) return fail(400, { error: 'Kamu masih pemilik organisasi. Hubungi admin Golan untuk menutup akunmu.' });
+			await api(event, '/api/v1/me', { method: 'DELETE' });
+		} catch (e) {
+			return fail(400, { error: friendly(e) });
+		}
+		await event.locals.logtoClient.signOut(WEB_ORIGIN);
 	},
 	sendCode: async (event) => {
 		const phone = String((await event.request.formData()).get('phone') ?? '').trim();

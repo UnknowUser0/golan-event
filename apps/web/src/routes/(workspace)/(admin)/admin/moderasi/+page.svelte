@@ -2,7 +2,13 @@
 	import { confirmDialog } from '@golan/ui/confirm';
 	import { enhance } from '$app/forms';
 	import { formatShort } from '@golan/ui/format';
+	import Pager from '@golan/ui/Pager.svelte';
 	let { data, form } = $props();
+	// The hidden list is loaded whole; show 10 at a time.
+	const SIZE = 10;
+	let page = $state(1);
+	const pages = $derived(Math.max(1, Math.ceil(data.hidden.length / SIZE)));
+	const shown = $derived(data.hidden.slice((Math.min(page, pages) - 1) * SIZE, Math.min(page, pages) * SIZE));
 </script>
 
 <svelte:head><title>Moderasi — Admin Golan Event</title></svelte:head>
@@ -25,7 +31,7 @@
 
 <section class="card">
 	<h2>Sedang disembunyikan ({data.hidden.length})</h2>
-	{#each data.hidden as ev (ev.id)}
+	{#each shown as ev (ev.id)}
 		<div class="item">
 			<p><strong>{ev.title}</strong> · {formatShort(ev.startsAt, ev.timezone)}</p>
 			<p class="muted">Alasan: {ev.moderationReason}</p>
@@ -37,6 +43,7 @@
 	{:else}
 		<p class="muted">Tidak ada.</p>
 	{/each}
+	<Pager {page} {pages} onpage={(p) => (page = p)} total={data.hidden.length} label="Halaman acara disembunyikan" />
 </section>
 
 <style>

@@ -5,7 +5,7 @@
 	import Icon from './Icon.svelte';
 	// Takes an event from event-svc or a search hit; both render the same
 	// card, on the web and in the app (each passes its own link).
-	let { event, cover, href = `/acara/${event.slug}`, status }: { event: GolanEvent | EventHit; cover?: string; href?: string; status?: { label: string; tone: string } | null } = $props();
+	let { event, cover, href = `/acara/${event.id}`, status }: { event: GolanEvent | EventHit; cover?: string; href?: string; status?: { label: string; tone: string } | null } = $props();
 	const city = $derived('tiers' in event ? event.venue?.city : event.city);
 	const price = $derived(
 		'tiers' in event ? lowestPrice(event.tiers ?? []) : event.minPrice ? (event.minPrice.idr === '0' ? 'Gratis' : `Mulai ${formatPrice(event.minPrice.idr)}`) : ''

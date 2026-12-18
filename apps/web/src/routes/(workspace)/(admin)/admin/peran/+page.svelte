@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import Check from '@golan/ui/Check.svelte';
 	import Disclosure from '@golan/ui/Disclosure.svelte';
+	import Pager from '@golan/ui/Pager.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
 	let { data, form } = $props();
 	const assignable = $derived(data.roles.filter((r) => r.id !== 'user'));
@@ -74,7 +75,7 @@
 	{#each data.users as u (u.id)}
 		<form method="POST" action="?/assign" use:enhance class="user">
 			<input type="hidden" name="userId" value={u.id} />
-			<div class="who"><strong>{u.name || u.email}</strong><span class="muted">{u.email}</span></div>
+			<div class="who"><a href="/admin/pengguna/{u.id}"><strong>{u.name || u.email}</strong></a><span class="muted">{u.email}</span></div>
 			<div class="chips">
 				{#each assignable as r (r.id)}
 					<Check name="role" value={r.id} checked={u.roles.includes(r.id)}>{r.name}</Check>
@@ -85,6 +86,7 @@
 	{:else}
 		<p class="muted">Tidak ada pengguna.</p>
 	{/each}
+	<Pager next={data.next} nextHref={(t) => `?${new URLSearchParams({ ...(data.q ? { q: data.q } : {}), page: t })}`} firstHref={data.page ? `?${new URLSearchParams(data.q ? { q: data.q } : {})}` : undefined} label="Halaman pemegang peran" />
 </section>
 
 <style>

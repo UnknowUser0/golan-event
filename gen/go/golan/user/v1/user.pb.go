@@ -510,6 +510,94 @@ func (x *IsSuperAdminResponse) GetSuperAdmin() bool {
 	return false
 }
 
+type GetUserAdminRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserAdminRequest) Reset() {
+	*x = GetUserAdminRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserAdminRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserAdminRequest) ProtoMessage() {}
+
+func (x *GetUserAdminRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserAdminRequest.ProtoReflect.Descriptor instead.
+func (*GetUserAdminRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetUserAdminRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetUserAdminResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserAdminResponse) Reset() {
+	*x = GetUserAdminResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserAdminResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserAdminResponse) ProtoMessage() {}
+
+func (x *GetUserAdminResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserAdminResponse.ProtoReflect.Descriptor instead.
+func (*GetUserAdminResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetUserAdminResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 type ListUsersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Case-insensitive match on email or name.
@@ -522,7 +610,7 @@ type ListUsersRequest struct {
 
 func (x *ListUsersRequest) Reset() {
 	*x = ListUsersRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[9]
+	mi := &file_golan_user_v1_user_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -534,7 +622,7 @@ func (x *ListUsersRequest) String() string {
 func (*ListUsersRequest) ProtoMessage() {}
 
 func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[9]
+	mi := &file_golan_user_v1_user_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -547,7 +635,7 @@ func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
 func (*ListUsersRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{9}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListUsersRequest) GetQuery() string {
@@ -581,7 +669,7 @@ type ListUsersResponse struct {
 
 func (x *ListUsersResponse) Reset() {
 	*x = ListUsersResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[10]
+	mi := &file_golan_user_v1_user_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -593,7 +681,7 @@ func (x *ListUsersResponse) String() string {
 func (*ListUsersResponse) ProtoMessage() {}
 
 func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[10]
+	mi := &file_golan_user_v1_user_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -606,7 +694,7 @@ func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersResponse.ProtoReflect.Descriptor instead.
 func (*ListUsersResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{10}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListUsersResponse) GetUsers() []*User {
@@ -641,7 +729,7 @@ type AuditEntry struct {
 
 func (x *AuditEntry) Reset() {
 	*x = AuditEntry{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[11]
+	mi := &file_golan_user_v1_user_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -653,7 +741,7 @@ func (x *AuditEntry) String() string {
 func (*AuditEntry) ProtoMessage() {}
 
 func (x *AuditEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[11]
+	mi := &file_golan_user_v1_user_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -666,7 +754,7 @@ func (x *AuditEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditEntry.ProtoReflect.Descriptor instead.
 func (*AuditEntry) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{11}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AuditEntry) GetId() string {
@@ -745,7 +833,7 @@ type ListAuditLogRequest struct {
 
 func (x *ListAuditLogRequest) Reset() {
 	*x = ListAuditLogRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[12]
+	mi := &file_golan_user_v1_user_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -757,7 +845,7 @@ func (x *ListAuditLogRequest) String() string {
 func (*ListAuditLogRequest) ProtoMessage() {}
 
 func (x *ListAuditLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[12]
+	mi := &file_golan_user_v1_user_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -770,7 +858,7 @@ func (x *ListAuditLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogRequest.ProtoReflect.Descriptor instead.
 func (*ListAuditLogRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{12}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListAuditLogRequest) GetPageSize() int32 {
@@ -811,7 +899,7 @@ type ListAuditLogResponse struct {
 
 func (x *ListAuditLogResponse) Reset() {
 	*x = ListAuditLogResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[13]
+	mi := &file_golan_user_v1_user_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -823,7 +911,7 @@ func (x *ListAuditLogResponse) String() string {
 func (*ListAuditLogResponse) ProtoMessage() {}
 
 func (x *ListAuditLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[13]
+	mi := &file_golan_user_v1_user_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -836,7 +924,7 @@ func (x *ListAuditLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogResponse.ProtoReflect.Descriptor instead.
 func (*ListAuditLogResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{13}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListAuditLogResponse) GetEntries() []*AuditEntry {
@@ -863,7 +951,7 @@ type HasPermissionRequest struct {
 
 func (x *HasPermissionRequest) Reset() {
 	*x = HasPermissionRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[14]
+	mi := &file_golan_user_v1_user_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -875,7 +963,7 @@ func (x *HasPermissionRequest) String() string {
 func (*HasPermissionRequest) ProtoMessage() {}
 
 func (x *HasPermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[14]
+	mi := &file_golan_user_v1_user_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -888,7 +976,7 @@ func (x *HasPermissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HasPermissionRequest.ProtoReflect.Descriptor instead.
 func (*HasPermissionRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{14}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *HasPermissionRequest) GetUserId() string {
@@ -914,7 +1002,7 @@ type HasPermissionResponse struct {
 
 func (x *HasPermissionResponse) Reset() {
 	*x = HasPermissionResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[15]
+	mi := &file_golan_user_v1_user_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -926,7 +1014,7 @@ func (x *HasPermissionResponse) String() string {
 func (*HasPermissionResponse) ProtoMessage() {}
 
 func (x *HasPermissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[15]
+	mi := &file_golan_user_v1_user_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -939,7 +1027,7 @@ func (x *HasPermissionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HasPermissionResponse.ProtoReflect.Descriptor instead.
 func (*HasPermissionResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{15}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *HasPermissionResponse) GetAllowed() bool {
@@ -965,7 +1053,7 @@ type Role struct {
 
 func (x *Role) Reset() {
 	*x = Role{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[16]
+	mi := &file_golan_user_v1_user_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -977,7 +1065,7 @@ func (x *Role) String() string {
 func (*Role) ProtoMessage() {}
 
 func (x *Role) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[16]
+	mi := &file_golan_user_v1_user_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -990,7 +1078,7 @@ func (x *Role) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Role.ProtoReflect.Descriptor instead.
 func (*Role) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{16}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Role) GetId() string {
@@ -1045,7 +1133,7 @@ type PermissionInfo struct {
 
 func (x *PermissionInfo) Reset() {
 	*x = PermissionInfo{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[17]
+	mi := &file_golan_user_v1_user_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1057,7 +1145,7 @@ func (x *PermissionInfo) String() string {
 func (*PermissionInfo) ProtoMessage() {}
 
 func (x *PermissionInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[17]
+	mi := &file_golan_user_v1_user_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1070,7 +1158,7 @@ func (x *PermissionInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PermissionInfo.ProtoReflect.Descriptor instead.
 func (*PermissionInfo) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{17}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *PermissionInfo) GetId() string {
@@ -1095,7 +1183,7 @@ type ListRolesRequest struct {
 
 func (x *ListRolesRequest) Reset() {
 	*x = ListRolesRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[18]
+	mi := &file_golan_user_v1_user_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1107,7 +1195,7 @@ func (x *ListRolesRequest) String() string {
 func (*ListRolesRequest) ProtoMessage() {}
 
 func (x *ListRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[18]
+	mi := &file_golan_user_v1_user_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1120,7 +1208,7 @@ func (x *ListRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRolesRequest.ProtoReflect.Descriptor instead.
 func (*ListRolesRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{18}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{20}
 }
 
 type ListRolesResponse struct {
@@ -1133,7 +1221,7 @@ type ListRolesResponse struct {
 
 func (x *ListRolesResponse) Reset() {
 	*x = ListRolesResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[19]
+	mi := &file_golan_user_v1_user_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1145,7 +1233,7 @@ func (x *ListRolesResponse) String() string {
 func (*ListRolesResponse) ProtoMessage() {}
 
 func (x *ListRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[19]
+	mi := &file_golan_user_v1_user_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1158,7 +1246,7 @@ func (x *ListRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRolesResponse.ProtoReflect.Descriptor instead.
 func (*ListRolesResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{19}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListRolesResponse) GetRoles() []*Role {
@@ -1187,7 +1275,7 @@ type SaveRoleRequest struct {
 
 func (x *SaveRoleRequest) Reset() {
 	*x = SaveRoleRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[20]
+	mi := &file_golan_user_v1_user_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1199,7 +1287,7 @@ func (x *SaveRoleRequest) String() string {
 func (*SaveRoleRequest) ProtoMessage() {}
 
 func (x *SaveRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[20]
+	mi := &file_golan_user_v1_user_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1212,7 +1300,7 @@ func (x *SaveRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveRoleRequest.ProtoReflect.Descriptor instead.
 func (*SaveRoleRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{20}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SaveRoleRequest) GetId() string {
@@ -1252,7 +1340,7 @@ type SaveRoleResponse struct {
 
 func (x *SaveRoleResponse) Reset() {
 	*x = SaveRoleResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[21]
+	mi := &file_golan_user_v1_user_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1352,7 @@ func (x *SaveRoleResponse) String() string {
 func (*SaveRoleResponse) ProtoMessage() {}
 
 func (x *SaveRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[21]
+	mi := &file_golan_user_v1_user_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,7 +1365,7 @@ func (x *SaveRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveRoleResponse.ProtoReflect.Descriptor instead.
 func (*SaveRoleResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{21}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SaveRoleResponse) GetRole() *Role {
@@ -1296,7 +1384,7 @@ type DeleteRoleRequest struct {
 
 func (x *DeleteRoleRequest) Reset() {
 	*x = DeleteRoleRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[22]
+	mi := &file_golan_user_v1_user_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1308,7 +1396,7 @@ func (x *DeleteRoleRequest) String() string {
 func (*DeleteRoleRequest) ProtoMessage() {}
 
 func (x *DeleteRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[22]
+	mi := &file_golan_user_v1_user_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1321,7 +1409,7 @@ func (x *DeleteRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRoleRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{22}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeleteRoleRequest) GetId() string {
@@ -1339,7 +1427,7 @@ type DeleteRoleResponse struct {
 
 func (x *DeleteRoleResponse) Reset() {
 	*x = DeleteRoleResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[23]
+	mi := &file_golan_user_v1_user_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1351,7 +1439,7 @@ func (x *DeleteRoleResponse) String() string {
 func (*DeleteRoleResponse) ProtoMessage() {}
 
 func (x *DeleteRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[23]
+	mi := &file_golan_user_v1_user_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +1452,7 @@ func (x *DeleteRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRoleResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{23}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{25}
 }
 
 type SetUserRolesRequest struct {
@@ -1378,7 +1466,7 @@ type SetUserRolesRequest struct {
 
 func (x *SetUserRolesRequest) Reset() {
 	*x = SetUserRolesRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[24]
+	mi := &file_golan_user_v1_user_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1390,7 +1478,7 @@ func (x *SetUserRolesRequest) String() string {
 func (*SetUserRolesRequest) ProtoMessage() {}
 
 func (x *SetUserRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[24]
+	mi := &file_golan_user_v1_user_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1403,7 +1491,7 @@ func (x *SetUserRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserRolesRequest.ProtoReflect.Descriptor instead.
 func (*SetUserRolesRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{24}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SetUserRolesRequest) GetUserId() string {
@@ -1429,7 +1517,7 @@ type SetUserRolesResponse struct {
 
 func (x *SetUserRolesResponse) Reset() {
 	*x = SetUserRolesResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[25]
+	mi := &file_golan_user_v1_user_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1441,7 +1529,7 @@ func (x *SetUserRolesResponse) String() string {
 func (*SetUserRolesResponse) ProtoMessage() {}
 
 func (x *SetUserRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[25]
+	mi := &file_golan_user_v1_user_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1454,7 +1542,7 @@ func (x *SetUserRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserRolesResponse.ProtoReflect.Descriptor instead.
 func (*SetUserRolesResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{25}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SetUserRolesResponse) GetUser() *User {
@@ -1479,7 +1567,7 @@ type CompleteOnboardingRequest struct {
 
 func (x *CompleteOnboardingRequest) Reset() {
 	*x = CompleteOnboardingRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[26]
+	mi := &file_golan_user_v1_user_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1491,7 +1579,7 @@ func (x *CompleteOnboardingRequest) String() string {
 func (*CompleteOnboardingRequest) ProtoMessage() {}
 
 func (x *CompleteOnboardingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[26]
+	mi := &file_golan_user_v1_user_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1504,7 +1592,7 @@ func (x *CompleteOnboardingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteOnboardingRequest.ProtoReflect.Descriptor instead.
 func (*CompleteOnboardingRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{26}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CompleteOnboardingRequest) GetDisplayName() string {
@@ -1553,7 +1641,7 @@ type UpdateProfileRequest struct {
 
 func (x *UpdateProfileRequest) Reset() {
 	*x = UpdateProfileRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[27]
+	mi := &file_golan_user_v1_user_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1565,7 +1653,7 @@ func (x *UpdateProfileRequest) String() string {
 func (*UpdateProfileRequest) ProtoMessage() {}
 
 func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[27]
+	mi := &file_golan_user_v1_user_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1578,7 +1666,7 @@ func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{27}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *UpdateProfileRequest) GetDisplayName() string {
@@ -1612,7 +1700,7 @@ type StartPhoneVerificationRequest struct {
 
 func (x *StartPhoneVerificationRequest) Reset() {
 	*x = StartPhoneVerificationRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[28]
+	mi := &file_golan_user_v1_user_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1624,7 +1712,7 @@ func (x *StartPhoneVerificationRequest) String() string {
 func (*StartPhoneVerificationRequest) ProtoMessage() {}
 
 func (x *StartPhoneVerificationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[28]
+	mi := &file_golan_user_v1_user_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1637,7 +1725,7 @@ func (x *StartPhoneVerificationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartPhoneVerificationRequest.ProtoReflect.Descriptor instead.
 func (*StartPhoneVerificationRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{28}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *StartPhoneVerificationRequest) GetPhone() string {
@@ -1657,7 +1745,7 @@ type StartPhoneVerificationResponse struct {
 
 func (x *StartPhoneVerificationResponse) Reset() {
 	*x = StartPhoneVerificationResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[29]
+	mi := &file_golan_user_v1_user_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1669,7 +1757,7 @@ func (x *StartPhoneVerificationResponse) String() string {
 func (*StartPhoneVerificationResponse) ProtoMessage() {}
 
 func (x *StartPhoneVerificationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[29]
+	mi := &file_golan_user_v1_user_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1682,7 +1770,7 @@ func (x *StartPhoneVerificationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartPhoneVerificationResponse.ProtoReflect.Descriptor instead.
 func (*StartPhoneVerificationResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{29}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *StartPhoneVerificationResponse) GetRetryAfterSeconds() int32 {
@@ -1701,7 +1789,7 @@ type ConfirmPhoneVerificationRequest struct {
 
 func (x *ConfirmPhoneVerificationRequest) Reset() {
 	*x = ConfirmPhoneVerificationRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[30]
+	mi := &file_golan_user_v1_user_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1713,7 +1801,7 @@ func (x *ConfirmPhoneVerificationRequest) String() string {
 func (*ConfirmPhoneVerificationRequest) ProtoMessage() {}
 
 func (x *ConfirmPhoneVerificationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[30]
+	mi := &file_golan_user_v1_user_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1726,7 +1814,7 @@ func (x *ConfirmPhoneVerificationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmPhoneVerificationRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmPhoneVerificationRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{30}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ConfirmPhoneVerificationRequest) GetCode() string {
@@ -1744,7 +1832,7 @@ type GetSetupStatusRequest struct {
 
 func (x *GetSetupStatusRequest) Reset() {
 	*x = GetSetupStatusRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[31]
+	mi := &file_golan_user_v1_user_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1756,7 +1844,7 @@ func (x *GetSetupStatusRequest) String() string {
 func (*GetSetupStatusRequest) ProtoMessage() {}
 
 func (x *GetSetupStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[31]
+	mi := &file_golan_user_v1_user_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1769,7 +1857,7 @@ func (x *GetSetupStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSetupStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetSetupStatusRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{31}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{33}
 }
 
 type GetSetupStatusResponse struct {
@@ -1781,7 +1869,7 @@ type GetSetupStatusResponse struct {
 
 func (x *GetSetupStatusResponse) Reset() {
 	*x = GetSetupStatusResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[32]
+	mi := &file_golan_user_v1_user_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1793,7 +1881,7 @@ func (x *GetSetupStatusResponse) String() string {
 func (*GetSetupStatusResponse) ProtoMessage() {}
 
 func (x *GetSetupStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[32]
+	mi := &file_golan_user_v1_user_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1806,7 +1894,7 @@ func (x *GetSetupStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSetupStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetSetupStatusResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{32}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetSetupStatusResponse) GetNeeded() bool {
@@ -1825,7 +1913,7 @@ type ClaimSuperAdminRequest struct {
 
 func (x *ClaimSuperAdminRequest) Reset() {
 	*x = ClaimSuperAdminRequest{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[33]
+	mi := &file_golan_user_v1_user_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1837,7 +1925,7 @@ func (x *ClaimSuperAdminRequest) String() string {
 func (*ClaimSuperAdminRequest) ProtoMessage() {}
 
 func (x *ClaimSuperAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[33]
+	mi := &file_golan_user_v1_user_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1850,7 +1938,7 @@ func (x *ClaimSuperAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimSuperAdminRequest.ProtoReflect.Descriptor instead.
 func (*ClaimSuperAdminRequest) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{33}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ClaimSuperAdminRequest) GetSetupCode() string {
@@ -1869,7 +1957,7 @@ type CompleteOnboardingResponse struct {
 
 func (x *CompleteOnboardingResponse) Reset() {
 	*x = CompleteOnboardingResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[34]
+	mi := &file_golan_user_v1_user_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1881,7 +1969,7 @@ func (x *CompleteOnboardingResponse) String() string {
 func (*CompleteOnboardingResponse) ProtoMessage() {}
 
 func (x *CompleteOnboardingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[34]
+	mi := &file_golan_user_v1_user_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +1982,7 @@ func (x *CompleteOnboardingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteOnboardingResponse.ProtoReflect.Descriptor instead.
 func (*CompleteOnboardingResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{34}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CompleteOnboardingResponse) GetUser() *User {
@@ -1913,7 +2001,7 @@ type UpdateProfileResponse struct {
 
 func (x *UpdateProfileResponse) Reset() {
 	*x = UpdateProfileResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[35]
+	mi := &file_golan_user_v1_user_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1925,7 +2013,7 @@ func (x *UpdateProfileResponse) String() string {
 func (*UpdateProfileResponse) ProtoMessage() {}
 
 func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[35]
+	mi := &file_golan_user_v1_user_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1938,7 +2026,7 @@ func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileResponse.ProtoReflect.Descriptor instead.
 func (*UpdateProfileResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{35}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *UpdateProfileResponse) GetUser() *User {
@@ -1957,7 +2045,7 @@ type ConfirmPhoneVerificationResponse struct {
 
 func (x *ConfirmPhoneVerificationResponse) Reset() {
 	*x = ConfirmPhoneVerificationResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[36]
+	mi := &file_golan_user_v1_user_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1969,7 +2057,7 @@ func (x *ConfirmPhoneVerificationResponse) String() string {
 func (*ConfirmPhoneVerificationResponse) ProtoMessage() {}
 
 func (x *ConfirmPhoneVerificationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[36]
+	mi := &file_golan_user_v1_user_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1982,7 +2070,7 @@ func (x *ConfirmPhoneVerificationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmPhoneVerificationResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmPhoneVerificationResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{36}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ConfirmPhoneVerificationResponse) GetUser() *User {
@@ -2001,7 +2089,7 @@ type ClaimSuperAdminResponse struct {
 
 func (x *ClaimSuperAdminResponse) Reset() {
 	*x = ClaimSuperAdminResponse{}
-	mi := &file_golan_user_v1_user_proto_msgTypes[37]
+	mi := &file_golan_user_v1_user_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2013,7 +2101,7 @@ func (x *ClaimSuperAdminResponse) String() string {
 func (*ClaimSuperAdminResponse) ProtoMessage() {}
 
 func (x *ClaimSuperAdminResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_user_v1_user_proto_msgTypes[37]
+	mi := &file_golan_user_v1_user_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2026,7 +2114,7 @@ func (x *ClaimSuperAdminResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimSuperAdminResponse.ProtoReflect.Descriptor instead.
 func (*ClaimSuperAdminResponse) Descriptor() ([]byte, []int) {
-	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{37}
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ClaimSuperAdminResponse) GetUser() *User {
@@ -2034,6 +2122,78 @@ func (x *ClaimSuperAdminResponse) GetUser() *User {
 		return x.User
 	}
 	return nil
+}
+
+type DeleteMyAccountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMyAccountRequest) Reset() {
+	*x = DeleteMyAccountRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMyAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMyAccountRequest) ProtoMessage() {}
+
+func (x *DeleteMyAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMyAccountRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMyAccountRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{40}
+}
+
+type DeleteMyAccountResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMyAccountResponse) Reset() {
+	*x = DeleteMyAccountResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMyAccountResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMyAccountResponse) ProtoMessage() {}
+
+func (x *DeleteMyAccountResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMyAccountResponse.ProtoReflect.Descriptor instead.
+func (*DeleteMyAccountResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{41}
 }
 
 var File_golan_user_v1_user_proto protoreflect.FileDescriptor
@@ -2073,7 +2233,11 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"7\n" +
 	"\x14IsSuperAdminResponse\x12\x1f\n" +
 	"\vsuper_admin\x18\x01 \x01(\bR\n" +
-	"superAdmin\"d\n" +
+	"superAdmin\".\n" +
+	"\x13GetUserAdminRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"?\n" +
+	"\x14GetUserAdminResponse\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"d\n" +
 	"\x10ListUsersRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2171,7 +2335,9 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	" ConfirmPhoneVerificationResponse\x12'\n" +
 	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"B\n" +
 	"\x17ClaimSuperAdminResponse\x12'\n" +
-	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user2\xd1\x0f\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"\x18\n" +
+	"\x16DeleteMyAccountRequest\"\x19\n" +
+	"\x17DeleteMyAccountResponse2\xc7\x11\n" +
 	"\vUserService\x12V\n" +
 	"\x05GetMe\x12\x1b.golan.user.v1.GetMeRequest\x1a\x1c.golan.user.v1.GetMeResponse\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/api/v1/me\x12H\n" +
@@ -2189,7 +2355,10 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\x18ConfirmPhoneVerification\x12..golan.user.v1.ConfirmPhoneVerificationRequest\x1a/.golan.user.v1.ConfirmPhoneVerificationResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/me/phone:confirm\x12{\n" +
 	"\x0eGetSetupStatus\x12$.golan.user.v1.GetSetupStatusRequest\x1a%.golan.user.v1.GetSetupStatusResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/public/v1/setup\x12\x80\x01\n" +
 	"\x0fClaimSuperAdmin\x12%.golan.user.v1.ClaimSuperAdminRequest\x1a&.golan.user.v1.ClaimSuperAdminResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/setup/claim\x12\x87\x01\n" +
-	"\fSetUserRoles\x12\".golan.user.v1.SetUserRolesRequest\x1a#.golan.user.v1.SetUserRolesResponse\".\x82\xd3\xe4\x93\x02(:\x01*\x1a#/api/v1/admin/users/{user_id}/roles\x12k\n" +
+	"\fSetUserRoles\x12\".golan.user.v1.SetUserRolesRequest\x1a#.golan.user.v1.SetUserRolesResponse\".\x82\xd3\xe4\x93\x02(:\x01*\x1a#/api/v1/admin/users/{user_id}/roles\x12t\n" +
+	"\x0fDeleteMyAccount\x12%.golan.user.v1.DeleteMyAccountRequest\x1a&.golan.user.v1.DeleteMyAccountResponse\"\x12\x82\xd3\xe4\x93\x02\f*\n" +
+	"/api/v1/me\x12~\n" +
+	"\fGetUserAdmin\x12\".golan.user.v1.GetUserAdminRequest\x1a#.golan.user.v1.GetUserAdminResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/admin/users/{user_id}\x12k\n" +
 	"\tListUsers\x12\x1f.golan.user.v1.ListUsersRequest\x1a .golan.user.v1.ListUsersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/users\x12x\n" +
 	"\fListAuditLog\x12\".golan.user.v1.ListAuditLogRequest\x1a#.golan.user.v1.ListAuditLogResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/admin/audit-logB@Z>github.com/UnknowUser0/golan-event/gen/go/golan/user/v1;userv1b\x06proto3"
 
@@ -2205,7 +2374,7 @@ func file_golan_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_golan_user_v1_user_proto_rawDescData
 }
 
-var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_golan_user_v1_user_proto_goTypes = []any{
 	(*User)(nil),                             // 0: golan.user.v1.User
 	(*GetMeRequest)(nil),                     // 1: golan.user.v1.GetMeRequest
@@ -2216,92 +2385,101 @@ var file_golan_user_v1_user_proto_goTypes = []any{
 	(*FindUserByEmailResponse)(nil),          // 6: golan.user.v1.FindUserByEmailResponse
 	(*IsSuperAdminRequest)(nil),              // 7: golan.user.v1.IsSuperAdminRequest
 	(*IsSuperAdminResponse)(nil),             // 8: golan.user.v1.IsSuperAdminResponse
-	(*ListUsersRequest)(nil),                 // 9: golan.user.v1.ListUsersRequest
-	(*ListUsersResponse)(nil),                // 10: golan.user.v1.ListUsersResponse
-	(*AuditEntry)(nil),                       // 11: golan.user.v1.AuditEntry
-	(*ListAuditLogRequest)(nil),              // 12: golan.user.v1.ListAuditLogRequest
-	(*ListAuditLogResponse)(nil),             // 13: golan.user.v1.ListAuditLogResponse
-	(*HasPermissionRequest)(nil),             // 14: golan.user.v1.HasPermissionRequest
-	(*HasPermissionResponse)(nil),            // 15: golan.user.v1.HasPermissionResponse
-	(*Role)(nil),                             // 16: golan.user.v1.Role
-	(*PermissionInfo)(nil),                   // 17: golan.user.v1.PermissionInfo
-	(*ListRolesRequest)(nil),                 // 18: golan.user.v1.ListRolesRequest
-	(*ListRolesResponse)(nil),                // 19: golan.user.v1.ListRolesResponse
-	(*SaveRoleRequest)(nil),                  // 20: golan.user.v1.SaveRoleRequest
-	(*SaveRoleResponse)(nil),                 // 21: golan.user.v1.SaveRoleResponse
-	(*DeleteRoleRequest)(nil),                // 22: golan.user.v1.DeleteRoleRequest
-	(*DeleteRoleResponse)(nil),               // 23: golan.user.v1.DeleteRoleResponse
-	(*SetUserRolesRequest)(nil),              // 24: golan.user.v1.SetUserRolesRequest
-	(*SetUserRolesResponse)(nil),             // 25: golan.user.v1.SetUserRolesResponse
-	(*CompleteOnboardingRequest)(nil),        // 26: golan.user.v1.CompleteOnboardingRequest
-	(*UpdateProfileRequest)(nil),             // 27: golan.user.v1.UpdateProfileRequest
-	(*StartPhoneVerificationRequest)(nil),    // 28: golan.user.v1.StartPhoneVerificationRequest
-	(*StartPhoneVerificationResponse)(nil),   // 29: golan.user.v1.StartPhoneVerificationResponse
-	(*ConfirmPhoneVerificationRequest)(nil),  // 30: golan.user.v1.ConfirmPhoneVerificationRequest
-	(*GetSetupStatusRequest)(nil),            // 31: golan.user.v1.GetSetupStatusRequest
-	(*GetSetupStatusResponse)(nil),           // 32: golan.user.v1.GetSetupStatusResponse
-	(*ClaimSuperAdminRequest)(nil),           // 33: golan.user.v1.ClaimSuperAdminRequest
-	(*CompleteOnboardingResponse)(nil),       // 34: golan.user.v1.CompleteOnboardingResponse
-	(*UpdateProfileResponse)(nil),            // 35: golan.user.v1.UpdateProfileResponse
-	(*ConfirmPhoneVerificationResponse)(nil), // 36: golan.user.v1.ConfirmPhoneVerificationResponse
-	(*ClaimSuperAdminResponse)(nil),          // 37: golan.user.v1.ClaimSuperAdminResponse
-	(*timestamppb.Timestamp)(nil),            // 38: google.protobuf.Timestamp
+	(*GetUserAdminRequest)(nil),              // 9: golan.user.v1.GetUserAdminRequest
+	(*GetUserAdminResponse)(nil),             // 10: golan.user.v1.GetUserAdminResponse
+	(*ListUsersRequest)(nil),                 // 11: golan.user.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),                // 12: golan.user.v1.ListUsersResponse
+	(*AuditEntry)(nil),                       // 13: golan.user.v1.AuditEntry
+	(*ListAuditLogRequest)(nil),              // 14: golan.user.v1.ListAuditLogRequest
+	(*ListAuditLogResponse)(nil),             // 15: golan.user.v1.ListAuditLogResponse
+	(*HasPermissionRequest)(nil),             // 16: golan.user.v1.HasPermissionRequest
+	(*HasPermissionResponse)(nil),            // 17: golan.user.v1.HasPermissionResponse
+	(*Role)(nil),                             // 18: golan.user.v1.Role
+	(*PermissionInfo)(nil),                   // 19: golan.user.v1.PermissionInfo
+	(*ListRolesRequest)(nil),                 // 20: golan.user.v1.ListRolesRequest
+	(*ListRolesResponse)(nil),                // 21: golan.user.v1.ListRolesResponse
+	(*SaveRoleRequest)(nil),                  // 22: golan.user.v1.SaveRoleRequest
+	(*SaveRoleResponse)(nil),                 // 23: golan.user.v1.SaveRoleResponse
+	(*DeleteRoleRequest)(nil),                // 24: golan.user.v1.DeleteRoleRequest
+	(*DeleteRoleResponse)(nil),               // 25: golan.user.v1.DeleteRoleResponse
+	(*SetUserRolesRequest)(nil),              // 26: golan.user.v1.SetUserRolesRequest
+	(*SetUserRolesResponse)(nil),             // 27: golan.user.v1.SetUserRolesResponse
+	(*CompleteOnboardingRequest)(nil),        // 28: golan.user.v1.CompleteOnboardingRequest
+	(*UpdateProfileRequest)(nil),             // 29: golan.user.v1.UpdateProfileRequest
+	(*StartPhoneVerificationRequest)(nil),    // 30: golan.user.v1.StartPhoneVerificationRequest
+	(*StartPhoneVerificationResponse)(nil),   // 31: golan.user.v1.StartPhoneVerificationResponse
+	(*ConfirmPhoneVerificationRequest)(nil),  // 32: golan.user.v1.ConfirmPhoneVerificationRequest
+	(*GetSetupStatusRequest)(nil),            // 33: golan.user.v1.GetSetupStatusRequest
+	(*GetSetupStatusResponse)(nil),           // 34: golan.user.v1.GetSetupStatusResponse
+	(*ClaimSuperAdminRequest)(nil),           // 35: golan.user.v1.ClaimSuperAdminRequest
+	(*CompleteOnboardingResponse)(nil),       // 36: golan.user.v1.CompleteOnboardingResponse
+	(*UpdateProfileResponse)(nil),            // 37: golan.user.v1.UpdateProfileResponse
+	(*ConfirmPhoneVerificationResponse)(nil), // 38: golan.user.v1.ConfirmPhoneVerificationResponse
+	(*ClaimSuperAdminResponse)(nil),          // 39: golan.user.v1.ClaimSuperAdminResponse
+	(*DeleteMyAccountRequest)(nil),           // 40: golan.user.v1.DeleteMyAccountRequest
+	(*DeleteMyAccountResponse)(nil),          // 41: golan.user.v1.DeleteMyAccountResponse
+	(*timestamppb.Timestamp)(nil),            // 42: google.protobuf.Timestamp
 }
 var file_golan_user_v1_user_proto_depIdxs = []int32{
-	38, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	42, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: golan.user.v1.GetMeResponse.user:type_name -> golan.user.v1.User
 	0,  // 2: golan.user.v1.GetUserResponse.user:type_name -> golan.user.v1.User
 	0,  // 3: golan.user.v1.FindUserByEmailResponse.user:type_name -> golan.user.v1.User
-	0,  // 4: golan.user.v1.ListUsersResponse.users:type_name -> golan.user.v1.User
-	38, // 5: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
-	11, // 6: golan.user.v1.ListAuditLogResponse.entries:type_name -> golan.user.v1.AuditEntry
-	16, // 7: golan.user.v1.ListRolesResponse.roles:type_name -> golan.user.v1.Role
-	17, // 8: golan.user.v1.ListRolesResponse.catalog:type_name -> golan.user.v1.PermissionInfo
-	16, // 9: golan.user.v1.SaveRoleResponse.role:type_name -> golan.user.v1.Role
-	0,  // 10: golan.user.v1.SetUserRolesResponse.user:type_name -> golan.user.v1.User
-	0,  // 11: golan.user.v1.CompleteOnboardingResponse.user:type_name -> golan.user.v1.User
-	0,  // 12: golan.user.v1.UpdateProfileResponse.user:type_name -> golan.user.v1.User
-	0,  // 13: golan.user.v1.ConfirmPhoneVerificationResponse.user:type_name -> golan.user.v1.User
-	0,  // 14: golan.user.v1.ClaimSuperAdminResponse.user:type_name -> golan.user.v1.User
-	1,  // 15: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
-	3,  // 16: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
-	5,  // 17: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
-	7,  // 18: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
-	14, // 19: golan.user.v1.UserService.HasPermission:input_type -> golan.user.v1.HasPermissionRequest
-	18, // 20: golan.user.v1.UserService.ListRoles:input_type -> golan.user.v1.ListRolesRequest
-	20, // 21: golan.user.v1.UserService.SaveRole:input_type -> golan.user.v1.SaveRoleRequest
-	22, // 22: golan.user.v1.UserService.DeleteRole:input_type -> golan.user.v1.DeleteRoleRequest
-	26, // 23: golan.user.v1.UserService.CompleteOnboarding:input_type -> golan.user.v1.CompleteOnboardingRequest
-	27, // 24: golan.user.v1.UserService.UpdateProfile:input_type -> golan.user.v1.UpdateProfileRequest
-	28, // 25: golan.user.v1.UserService.StartPhoneVerification:input_type -> golan.user.v1.StartPhoneVerificationRequest
-	30, // 26: golan.user.v1.UserService.ConfirmPhoneVerification:input_type -> golan.user.v1.ConfirmPhoneVerificationRequest
-	31, // 27: golan.user.v1.UserService.GetSetupStatus:input_type -> golan.user.v1.GetSetupStatusRequest
-	33, // 28: golan.user.v1.UserService.ClaimSuperAdmin:input_type -> golan.user.v1.ClaimSuperAdminRequest
-	24, // 29: golan.user.v1.UserService.SetUserRoles:input_type -> golan.user.v1.SetUserRolesRequest
-	9,  // 30: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
-	12, // 31: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
-	2,  // 32: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
-	4,  // 33: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
-	6,  // 34: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
-	8,  // 35: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
-	15, // 36: golan.user.v1.UserService.HasPermission:output_type -> golan.user.v1.HasPermissionResponse
-	19, // 37: golan.user.v1.UserService.ListRoles:output_type -> golan.user.v1.ListRolesResponse
-	21, // 38: golan.user.v1.UserService.SaveRole:output_type -> golan.user.v1.SaveRoleResponse
-	23, // 39: golan.user.v1.UserService.DeleteRole:output_type -> golan.user.v1.DeleteRoleResponse
-	34, // 40: golan.user.v1.UserService.CompleteOnboarding:output_type -> golan.user.v1.CompleteOnboardingResponse
-	35, // 41: golan.user.v1.UserService.UpdateProfile:output_type -> golan.user.v1.UpdateProfileResponse
-	29, // 42: golan.user.v1.UserService.StartPhoneVerification:output_type -> golan.user.v1.StartPhoneVerificationResponse
-	36, // 43: golan.user.v1.UserService.ConfirmPhoneVerification:output_type -> golan.user.v1.ConfirmPhoneVerificationResponse
-	32, // 44: golan.user.v1.UserService.GetSetupStatus:output_type -> golan.user.v1.GetSetupStatusResponse
-	37, // 45: golan.user.v1.UserService.ClaimSuperAdmin:output_type -> golan.user.v1.ClaimSuperAdminResponse
-	25, // 46: golan.user.v1.UserService.SetUserRoles:output_type -> golan.user.v1.SetUserRolesResponse
-	10, // 47: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
-	13, // 48: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
-	32, // [32:49] is the sub-list for method output_type
-	15, // [15:32] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	0,  // 4: golan.user.v1.GetUserAdminResponse.user:type_name -> golan.user.v1.User
+	0,  // 5: golan.user.v1.ListUsersResponse.users:type_name -> golan.user.v1.User
+	42, // 6: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
+	13, // 7: golan.user.v1.ListAuditLogResponse.entries:type_name -> golan.user.v1.AuditEntry
+	18, // 8: golan.user.v1.ListRolesResponse.roles:type_name -> golan.user.v1.Role
+	19, // 9: golan.user.v1.ListRolesResponse.catalog:type_name -> golan.user.v1.PermissionInfo
+	18, // 10: golan.user.v1.SaveRoleResponse.role:type_name -> golan.user.v1.Role
+	0,  // 11: golan.user.v1.SetUserRolesResponse.user:type_name -> golan.user.v1.User
+	0,  // 12: golan.user.v1.CompleteOnboardingResponse.user:type_name -> golan.user.v1.User
+	0,  // 13: golan.user.v1.UpdateProfileResponse.user:type_name -> golan.user.v1.User
+	0,  // 14: golan.user.v1.ConfirmPhoneVerificationResponse.user:type_name -> golan.user.v1.User
+	0,  // 15: golan.user.v1.ClaimSuperAdminResponse.user:type_name -> golan.user.v1.User
+	1,  // 16: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
+	3,  // 17: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
+	5,  // 18: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
+	7,  // 19: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
+	16, // 20: golan.user.v1.UserService.HasPermission:input_type -> golan.user.v1.HasPermissionRequest
+	20, // 21: golan.user.v1.UserService.ListRoles:input_type -> golan.user.v1.ListRolesRequest
+	22, // 22: golan.user.v1.UserService.SaveRole:input_type -> golan.user.v1.SaveRoleRequest
+	24, // 23: golan.user.v1.UserService.DeleteRole:input_type -> golan.user.v1.DeleteRoleRequest
+	28, // 24: golan.user.v1.UserService.CompleteOnboarding:input_type -> golan.user.v1.CompleteOnboardingRequest
+	29, // 25: golan.user.v1.UserService.UpdateProfile:input_type -> golan.user.v1.UpdateProfileRequest
+	30, // 26: golan.user.v1.UserService.StartPhoneVerification:input_type -> golan.user.v1.StartPhoneVerificationRequest
+	32, // 27: golan.user.v1.UserService.ConfirmPhoneVerification:input_type -> golan.user.v1.ConfirmPhoneVerificationRequest
+	33, // 28: golan.user.v1.UserService.GetSetupStatus:input_type -> golan.user.v1.GetSetupStatusRequest
+	35, // 29: golan.user.v1.UserService.ClaimSuperAdmin:input_type -> golan.user.v1.ClaimSuperAdminRequest
+	26, // 30: golan.user.v1.UserService.SetUserRoles:input_type -> golan.user.v1.SetUserRolesRequest
+	40, // 31: golan.user.v1.UserService.DeleteMyAccount:input_type -> golan.user.v1.DeleteMyAccountRequest
+	9,  // 32: golan.user.v1.UserService.GetUserAdmin:input_type -> golan.user.v1.GetUserAdminRequest
+	11, // 33: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
+	14, // 34: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
+	2,  // 35: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
+	4,  // 36: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
+	6,  // 37: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
+	8,  // 38: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
+	17, // 39: golan.user.v1.UserService.HasPermission:output_type -> golan.user.v1.HasPermissionResponse
+	21, // 40: golan.user.v1.UserService.ListRoles:output_type -> golan.user.v1.ListRolesResponse
+	23, // 41: golan.user.v1.UserService.SaveRole:output_type -> golan.user.v1.SaveRoleResponse
+	25, // 42: golan.user.v1.UserService.DeleteRole:output_type -> golan.user.v1.DeleteRoleResponse
+	36, // 43: golan.user.v1.UserService.CompleteOnboarding:output_type -> golan.user.v1.CompleteOnboardingResponse
+	37, // 44: golan.user.v1.UserService.UpdateProfile:output_type -> golan.user.v1.UpdateProfileResponse
+	31, // 45: golan.user.v1.UserService.StartPhoneVerification:output_type -> golan.user.v1.StartPhoneVerificationResponse
+	38, // 46: golan.user.v1.UserService.ConfirmPhoneVerification:output_type -> golan.user.v1.ConfirmPhoneVerificationResponse
+	34, // 47: golan.user.v1.UserService.GetSetupStatus:output_type -> golan.user.v1.GetSetupStatusResponse
+	39, // 48: golan.user.v1.UserService.ClaimSuperAdmin:output_type -> golan.user.v1.ClaimSuperAdminResponse
+	27, // 49: golan.user.v1.UserService.SetUserRoles:output_type -> golan.user.v1.SetUserRolesResponse
+	41, // 50: golan.user.v1.UserService.DeleteMyAccount:output_type -> golan.user.v1.DeleteMyAccountResponse
+	10, // 51: golan.user.v1.UserService.GetUserAdmin:output_type -> golan.user.v1.GetUserAdminResponse
+	12, // 52: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
+	15, // 53: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
+	35, // [35:54] is the sub-list for method output_type
+	16, // [16:35] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_golan_user_v1_user_proto_init() }
@@ -2315,7 +2493,7 @@ func file_golan_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_user_v1_user_proto_rawDesc), len(file_golan_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   38,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

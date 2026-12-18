@@ -139,6 +139,18 @@ func (e *ChecklistError) Error() string {
 	return b.String()
 }
 
+// DeleteUser removes one identity from Logto through the Management API.
+func DeleteUser(ctx context.Context, cfg Config, sub string) error {
+	if cfg.HTTP == nil {
+		cfg.HTTP = &http.Client{Timeout: 15 * time.Second}
+	}
+	c := &client{cfg: cfg}
+	if err := c.login(ctx); err != nil {
+		return err
+	}
+	return c.call(ctx, http.MethodDelete, "/api/users/"+url.PathEscape(sub), nil, nil)
+}
+
 func checklist(steps ...string) error { return &ChecklistError{steps} }
 
 func (c *client) login(ctx context.Context) error {

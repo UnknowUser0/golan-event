@@ -29,7 +29,7 @@ export const load: PageServerLoad = async (event) => {
 	);
 	return {
 		def: policies.defaultPolicy, overrides: policies.overrides ?? [], batches: batches.batches ?? [],
-		next: batches.nextPageToken ?? '', status, names, meId: me?.id ?? '', timezones, statuses
+		next: batches.nextPageToken ?? '', page, status, names, meId: me?.id ?? '', timezones, statuses
 	};
 };
 

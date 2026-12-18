@@ -2,7 +2,7 @@ import { FEE_BPS, FEE_FLAT_IDR, PAYOUT_DAY, PAYOUT_HOLD_DAYS } from '$app/env/pr
 import { api } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
 import { eventStatus, type EventStatus } from '#lib/eventStatus.ts';
-import type { EventHit, GolanEvent, Organization, SearchResponse, Ticket } from '@golan/ui/types';
+import type { EventHit, GolanEvent, Organization, Partner, SearchResponse, Ticket } from '@golan/ui/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -19,6 +19,7 @@ export const load: PageServerLoad = async (event) => {
 		cityList(event),
 		organizers(event, events)
 	]);
+	const partners = await partnerList(event);
 	return {
 		events,
 		next: res.nextPageToken ?? '',
@@ -27,6 +28,7 @@ export const load: PageServerLoad = async (event) => {
 		statuses: labels,
 		cities,
 		orgs,
+		partners,
 		// Fee numbers come from env so a change is a config edit, not a deploy of copy.
 		fees: FEE_BPS && FEE_FLAT_IDR ? { bps: Number(FEE_BPS), flat: Number(FEE_FLAT_IDR), payoutDay: Number(PAYOUT_DAY) || 0, holdDays: Number(PAYOUT_HOLD_DAYS) || 0 } : null,
 		// shortcut: no source for these yet; the page hides each block while its list is empty.
@@ -59,6 +61,17 @@ async function organizers(event: Parameters<PageServerLoad>[0], events: GolanEve
 	).filter((o): o is Organization => !!o);
 	const logos = await mediaUrls(event, found.map((o) => o.logoMediaId));
 	return found.map((o) => ({ id: o.id, name: o.name, logo: logos[o.logoMediaId]?.card ?? '' }));
+}
+
+/** Direct partners with their logo URLs. Failure just hides the section. */
+async function partnerList(event: Parameters<PageServerLoad>[0]) {
+	try {
+		const { partners = [] } = await api<{ partners?: Partner[] }>(event, '/api/public/v1/partners');
+		const logos = await mediaUrls(event, partners.map((p) => p.logoMediaId));
+		return partners.map((p) => ({ id: p.id, name: p.name, url: p.websiteUrl ?? '', logo: logos[p.logoMediaId]?.card ?? '' })).filter((p) => p.logo);
+	} catch {
+		return [];
+	}
 }
 
 /** Cities that have events, from the search facets. Search down just hides the filter. */

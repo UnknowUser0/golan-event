@@ -64,6 +64,10 @@
       "svelte": "./src/Select.svelte",
       "default": "./src/Select.svelte"
     },
+    "./Pager.svelte": {
+      "svelte": "./src/Pager.svelte",
+      "default": "./src/Pager.svelte"
+    },
     "./Check.svelte": {
       "svelte": "./src/Check.svelte",
       "default": "./src/Check.svelte"

@@ -33,6 +33,8 @@ type Server struct {
 	BootstrapEmail string
 	// WhatsApp sends verification codes; nil means the feature is not set up.
 	WhatsApp WhatsApp
+	// DeleteIdentity removes the person from the login provider; nil means account deletion is not set up.
+	DeleteIdentity func(ctx context.Context, sub string) error
 }
 
 // WarnIfBootstrapIgnored logs once at start when the bootstrap email can no
@@ -209,6 +211,17 @@ func (s *Server) IsSuperAdmin(ctx context.Context, r *userv1.IsSuperAdminRequest
 	return &userv1.IsSuperAdminResponse{SuperAdmin: ok}, err
 }
 
+func (s *Server) GetUserAdmin(ctx context.Context, r *userv1.GetUserAdminRequest) (*userv1.GetUserAdminResponse, error) {
+	if _, err := s.require(ctx, PermUsersRead); err != nil {
+		return nil, err
+	}
+	u, err := s.get(ctx, r.GetUserId())
+	if err != nil {
+		return nil, err
+	}
+	return &userv1.GetUserAdminResponse{User: u}, nil
+}
+
 func (s *Server) ListUsers(ctx context.Context, r *userv1.ListUsersRequest) (*userv1.ListUsersResponse, error) {
 	if _, err := s.require(ctx, PermUsersRead); err != nil {
 		return nil, err
@@ -244,4 +257,42 @@ func (s *Server) ListUsers(ctx context.Context, r *userv1.ListUsersRequest) (*us
 		resp.Users = append(resp.Users, u)
 	}
 	return resp, nil
+}
+
+func (s *Server) DeleteMyAccount(ctx context.Context, _ *userv1.DeleteMyAccountRequest) (*userv1.DeleteMyAccountResponse, error) {
+	c, err := auth.Require(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if s.DeleteIdentity == nil {
+		return nil, status.Error(codes.FailedPrecondition, "account deletion is not set up on this server")
+	}
+	if ok, err := s.IsSuperAdmin(ctx, &userv1.IsSuperAdminRequest{UserId: c.Sub}); err != nil {
+		return nil, err
+	} else if ok.GetSuperAdmin() {
+		return nil, status.Error(codes.FailedPrecondition, "a super admin cannot delete their own account")
+	}
+	// Wipe first: if the identity delete fails the person can simply retry, and
+	// nothing personal is left behind in the meantime.
+	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `UPDATE users SET email = 'deleted-' || id || '@deleted.invalid', email_verified = false, name = '', picture = '',
+			display_name = 'Pengguna terhapus', birth_date = NULL, gender = '', country = '', city = '', avatar_media_id = '', banner_media_id = '',
+			phone = '', phone_verified_at = NULL, onboarded_at = NULL, updated_at = now() WHERE id = $1`, c.Sub); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM user_roles WHERE user_id = $1`, c.Sub); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM phone_verifications WHERE user_id = $1`, c.Sub); err != nil {
+			return err
+		}
+		return record(ctx, tx, c.Sub, "delete_account", c.Sub)
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := s.DeleteIdentity(ctx, c.Sub); err != nil {
+		return nil, status.Error(codes.Unavailable, "could not remove the login identity, try again")
+	}
+	return &userv1.DeleteMyAccountResponse{}, nil
 }

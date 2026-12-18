@@ -27,6 +27,7 @@ import (
 	ticketv1 "github.com/UnknowUser0/golan-event/gen/go/golan/ticket/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
+	"github.com/UnknowUser0/golan-event/pkg/paging"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
 	"github.com/UnknowUser0/golan-event/pkg/ticketqr"
 )
@@ -197,21 +198,28 @@ func (s *Server) issue(ctx context.Context, ev *orderv1.OrderIssued) error {
 	return nil
 }
 
-func (s *Server) ListMyTickets(ctx context.Context, _ *ticketv1.ListMyTicketsRequest) (*ticketv1.ListMyTicketsResponse, error) {
+func (s *Server) ListMyTickets(ctx context.Context, r *ticketv1.ListMyTicketsRequest) (*ticketv1.ListMyTicketsResponse, error) {
 	c, err := auth.Require(ctx)
 	if err != nil {
 		return nil, err
 	}
 	// Upcoming first; past and void tickets after, newest first.
-	// ponytail: capped at 200 — page it when a fan collects more.
+	limit, offset := paging.Parse(r.GetPageToken(), r.GetPageSize(), 200, 200)
 	rows, err := s.DB.Query(ctx, `SELECT `+cols+` FROM tickets WHERE holder_user_id = $1
 		ORDER BY (event_ends_at < now() OR status = 'void'), CASE WHEN event_ends_at >= now() THEN event_starts_at END,
-		event_starts_at DESC LIMIT 200`, c.Sub)
+		event_starts_at DESC, id LIMIT $2 OFFSET $3`, c.Sub, limit+1, offset)
 	if err != nil {
 		return nil, err
 	}
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (*ticketv1.Ticket, error) { return scan(r) })
-	return &ticketv1.ListMyTicketsResponse{Tickets: list}, err
+	if err != nil {
+		return nil, err
+	}
+	next := paging.Next(offset, limit, len(list))
+	if len(list) > limit {
+		list = list[:limit]
+	}
+	return &ticketv1.ListMyTicketsResponse{Tickets: list, NextPageToken: next}, nil
 }
 
 // mine loads a ticket the caller holds (NotFound otherwise, so ids can't be probed).

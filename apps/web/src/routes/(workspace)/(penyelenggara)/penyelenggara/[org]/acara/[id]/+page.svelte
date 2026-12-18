@@ -33,7 +33,7 @@
 {/if}
 
 <div class="row">
-	<a class="btn ghost" href="/acara/{ev.slug}">Lihat halaman publik</a>
+	<a class="btn ghost" href="/acara/{ev.id}">Lihat halaman publik</a>
 	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/checkin"><Icon name="scan" size={18} /> Check-in</a>
 	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/peserta"><Icon name="users" size={18} /> Peserta</a>
 	{#if draft}
@@ -166,7 +166,9 @@
 	.row form { margin: 0; }
 	:global(.tier) { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
 	.spread { justify-content: space-between; }
-	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-block: var(--space-3); }
-	.cols :global(.field) { margin: 0; }
+	.cols { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-block: var(--space-3); }
+	/* Fields grow to fill each row, so a short last row never leaves a hole. */
+	.cols :global(.field) { margin: 0; flex: 1 1 200px; }
+	.cols > :global(.btn) { flex: none; }
 	.wide { grid-column: 1 / -1; }
 </style>

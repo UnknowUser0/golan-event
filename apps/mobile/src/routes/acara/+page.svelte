@@ -56,7 +56,7 @@
 
 	// Checkout (QRIS, waiting room, Turnstile) runs on the web: one place to
 	// keep war-proof. The app opens it in the browser.
-	const buy = () => ev && openUrl(`${WEB_ORIGIN}/acara/${encodeURIComponent(ev.slug)}`);
+	const buy = () => ev && openUrl(`${WEB_ORIGIN}/acara/${encodeURIComponent(ev.id)}`);
 </script>
 
 {#if error}

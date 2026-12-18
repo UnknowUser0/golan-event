@@ -16,7 +16,7 @@ export const load: PageServerLoad = async (event) => {
 		urut: sorts[p.get('urut') ?? ''] ? (p.get('urut') as string) : '',
 		halaman: Math.max(1, Math.min(50, Math.trunc(Number(p.get('halaman') ?? 1)) || 1))
 	};
-	const q = new URLSearchParams({ q: f.q, page: String(f.halaman), pageSize: '20' });
+	const q = new URLSearchParams({ q: f.q, page: String(f.halaman), pageSize: '24' });
 	if (f.kategori) q.set('category', f.kategori);
 	if (f.kota) q.set('city', f.kota);
 	if (f.gratis) q.set('freeOnly', 'true');

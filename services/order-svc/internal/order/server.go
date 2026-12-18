@@ -32,6 +32,7 @@ import (
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/admission"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
+	"github.com/UnknowUser0/golan-event/pkg/paging"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
 )
 
@@ -396,18 +397,25 @@ func (s *Server) GetOrder(ctx context.Context, r *orderv1.GetOrderRequest) (*ord
 	return &orderv1.GetOrderResponse{Order: o, ServerTime: timestamppb.Now()}, nil
 }
 
-func (s *Server) ListMyOrders(ctx context.Context, _ *orderv1.ListMyOrdersRequest) (*orderv1.ListMyOrdersResponse, error) {
+func (s *Server) ListMyOrders(ctx context.Context, r *orderv1.ListMyOrdersRequest) (*orderv1.ListMyOrdersResponse, error) {
 	c, err := auth.Require(ctx)
 	if err != nil {
 		return nil, err
 	}
-	// ponytail: newest 100 only — add a page token when someone has more.
-	rows, err := s.DB.Query(ctx, `SELECT `+cols+` FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100`, c.Sub)
+	limit, offset := paging.Parse(r.GetPageToken(), r.GetPageSize(), 100, 100)
+	rows, err := s.DB.Query(ctx, `SELECT `+cols+` FROM orders WHERE user_id = $1 ORDER BY created_at DESC, id LIMIT $2 OFFSET $3`, c.Sub, limit+1, offset)
 	if err != nil {
 		return nil, err
 	}
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (*orderv1.Order, error) { return scanOrder(r) })
-	return &orderv1.ListMyOrdersResponse{Orders: list}, err
+	if err != nil {
+		return nil, err
+	}
+	next := paging.Next(offset, limit, len(list))
+	if len(list) > limit {
+		list = list[:limit]
+	}
+	return &orderv1.ListMyOrdersResponse{Orders: list, NextPageToken: next}, nil
 }
 
 func (s *Server) CancelOrder(ctx context.Context, r *orderv1.CancelOrderRequest) (*orderv1.CancelOrderResponse, error) {

@@ -1,18 +1,24 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Pager from '@golan/ui/Pager.svelte';
 	import { formatShort } from '@golan/ui/format';
 	let { data, form } = $props();
+	// The queue can grow long: show 10 at a time (the list is loaded whole, so this pages in the browser).
+	const SIZE = 10;
+	let page = $state(1);
+	const pages = $derived(Math.max(1, Math.ceil(data.kyc.length / SIZE)));
+	const shown = $derived(data.kyc.slice((Math.min(page, pages) - 1) * SIZE, Math.min(page, pages) * SIZE));
 	const types: Record<string, string> = { individual: 'Perorangan', community: 'Komunitas', foundation: 'Yayasan', cv: 'CV', pt: 'PT', other: 'Lainnya' };
 </script>
 
 <svelte:head><title>Admin — Golan Event</title></svelte:head>
 
-<h1>Verifikasi dan pengguna</h1>
+<h1>Verifikasi</h1>
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 
 <section class="card">
 	<h2>Verifikasi menunggu ({data.kyc.length})</h2>
-	{#each data.kyc as k (k.organizationId)}
+	{#each shown as k (k.organizationId)}
 		<div class="kyc">
 			<p><strong>{k.organizationName}</strong> · {types[k.organization?.orgType ?? ''] ?? ''} · diajukan {formatShort(k.submittedAt)}</p>
 			{#if k.organization}
@@ -38,23 +44,7 @@
 	{:else}
 		<p class="muted">Tidak ada pengajuan.</p>
 	{/each}
-</section>
-
-<section class="card">
-	<h2>Pengguna</h2>
-	<form method="GET" class="row">
-		<label class="sr-only" for="q">Cari</label>
-		<input id="q" name="q" placeholder="Cari email atau nama" value={data.q} />
-		<button class="btn soft">Cari</button>
-	</form>
-	<table>
-		<thead><tr><th>Nama</th><th>Email</th><th>Peran</th></tr></thead>
-		<tbody>
-			{#each data.users as u (u.id)}
-				<tr><td>{u.name}</td><td>{u.email}</td><td>{u.roles?.join(', ')}</td></tr>
-			{/each}
-		</tbody>
-	</table>
+	<Pager {page} {pages} onpage={(p) => (page = p)} total={data.kyc.length} label="Halaman pengajuan" />
 </section>
 
 <style>

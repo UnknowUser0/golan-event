@@ -22,6 +22,11 @@ service CheckinService {
   rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {
     option (google.api.http) = {get: "/api/v1/events/{event_id}/checkin/manifest"};
   }
+  // The attendee list for the organizer's screen: searchable, filterable and
+  // paged, so a big event never has to be downloaded whole (no QR keys here).
+  rpc ListAttendees(ListAttendeesRequest) returns (ListAttendeesResponse) {
+    option (google.api.http) = {get: "/api/v1/events/{event_id}/checkin/attendees"};
+  }
   // Uploads check-ins made offline. The earliest upload of a ticket wins;
   // later ones come back as duplicates so staff can follow up.
   rpc SyncScans(SyncScansRequest) returns (SyncScansResponse) {
@@ -74,6 +79,32 @@ message ScanResponse {
   ScanResult result = 1;
   Admission ticket = 2;
   google.protobuf.Timestamp first_checked_in_at = 3;
+}
+
+message ListAttendeesRequest {
+  string event_id = 1;
+  // Matches a name or ticket code, ignoring case.
+  string query = 2;
+  // "in" (checked in), "out" (not yet) or empty for everyone.
+  string checked_in = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+
+message Attendee {
+  string ticket_id = 1;
+  string holder_name = 2;
+  string tier_name = 3;
+  string code = 4;
+  google.protobuf.Timestamp checked_in_at = 5;
+}
+
+message ListAttendeesResponse {
+  repeated Attendee attendees = 1;
+  string next_page_token = 2;
+  // Counts for today over the whole event, whatever the filter.
+  int64 total = 3;
+  int64 checked_in = 4;
 }
 
 message GetManifestRequest {

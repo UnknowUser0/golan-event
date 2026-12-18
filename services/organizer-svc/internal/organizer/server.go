@@ -267,9 +267,20 @@ func (s *Server) ListMyOrganizations(ctx context.Context, _ *orgv1.ListMyOrganiz
 	if err != nil {
 		return nil, err
 	}
+	return s.orgsOf(ctx, c.Sub)
+}
+
+func (s *Server) ListUserOrganizations(ctx context.Context, r *orgv1.ListUserOrganizationsRequest) (*orgv1.ListMyOrganizationsResponse, error) {
+	if _, err := s.requireSuperAdmin(ctx); err != nil {
+		return nil, err
+	}
+	return s.orgsOf(ctx, r.GetUserId())
+}
+
+func (s *Server) orgsOf(ctx context.Context, userID string) (*orgv1.ListMyOrganizationsResponse, error) {
 	rows, err := s.DB.Query(ctx, `SELECT `+orgCols+`, m.role FROM members m
 		JOIN organizations o ON o.id = m.organization_id LEFT JOIN kyc k ON k.organization_id = o.id
-		WHERE m.user_id = $1 ORDER BY o.name`, c.Sub)
+		WHERE m.user_id = $1 ORDER BY o.name`, userID)
 	if err != nil {
 		return nil, err
 	}

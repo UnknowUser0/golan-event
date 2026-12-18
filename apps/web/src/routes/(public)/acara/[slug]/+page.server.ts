@@ -12,6 +12,7 @@ export const load: PageServerLoad = async (event) => {
 		if (e instanceof ApiError && e.status === 404) error(404, 'Acara tidak ditemukan');
 		throw e;
 	}
+	if (event.params.slug !== ev.id) redirect(308, `/acara/${ev.id}${event.url.search}`);
 	const ids = (ev.tiers ?? []).map((t) => `tier_ids=${encodeURIComponent(t.id)}`).join('&');
 	const [org, covers, left] = await Promise.all([
 		api<{ organization: Organization }>(event, `/api/public/v1/organizations/${ev.organizationId}`).then((r) => r.organization),

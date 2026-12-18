@@ -19,20 +19,25 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	OrganizerService_CreateOrganization_FullMethodName  = "/golan.organizer.v1.OrganizerService/CreateOrganization"
-	OrganizerService_GetOrganization_FullMethodName     = "/golan.organizer.v1.OrganizerService/GetOrganization"
-	OrganizerService_ListMyOrganizations_FullMethodName = "/golan.organizer.v1.OrganizerService/ListMyOrganizations"
-	OrganizerService_UpdateOrganization_FullMethodName  = "/golan.organizer.v1.OrganizerService/UpdateOrganization"
-	OrganizerService_ListMembers_FullMethodName         = "/golan.organizer.v1.OrganizerService/ListMembers"
-	OrganizerService_AddMember_FullMethodName           = "/golan.organizer.v1.OrganizerService/AddMember"
-	OrganizerService_RemoveMember_FullMethodName        = "/golan.organizer.v1.OrganizerService/RemoveMember"
-	OrganizerService_SubmitKyc_FullMethodName           = "/golan.organizer.v1.OrganizerService/SubmitKyc"
-	OrganizerService_ReviewKyc_FullMethodName           = "/golan.organizer.v1.OrganizerService/ReviewKyc"
-	OrganizerService_ListKycSubmissions_FullMethodName  = "/golan.organizer.v1.OrganizerService/ListKycSubmissions"
-	OrganizerService_SetPayoutAccount_FullMethodName    = "/golan.organizer.v1.OrganizerService/SetPayoutAccount"
-	OrganizerService_GetPayoutAccount_FullMethodName    = "/golan.organizer.v1.OrganizerService/GetPayoutAccount"
-	OrganizerService_CheckMembership_FullMethodName     = "/golan.organizer.v1.OrganizerService/CheckMembership"
-	OrganizerService_RevealPayoutAccount_FullMethodName = "/golan.organizer.v1.OrganizerService/RevealPayoutAccount"
+	OrganizerService_CreateOrganization_FullMethodName    = "/golan.organizer.v1.OrganizerService/CreateOrganization"
+	OrganizerService_GetOrganization_FullMethodName       = "/golan.organizer.v1.OrganizerService/GetOrganization"
+	OrganizerService_ListMyOrganizations_FullMethodName   = "/golan.organizer.v1.OrganizerService/ListMyOrganizations"
+	OrganizerService_UpdateOrganization_FullMethodName    = "/golan.organizer.v1.OrganizerService/UpdateOrganization"
+	OrganizerService_ListMembers_FullMethodName           = "/golan.organizer.v1.OrganizerService/ListMembers"
+	OrganizerService_AddMember_FullMethodName             = "/golan.organizer.v1.OrganizerService/AddMember"
+	OrganizerService_RemoveMember_FullMethodName          = "/golan.organizer.v1.OrganizerService/RemoveMember"
+	OrganizerService_SubmitKyc_FullMethodName             = "/golan.organizer.v1.OrganizerService/SubmitKyc"
+	OrganizerService_ReviewKyc_FullMethodName             = "/golan.organizer.v1.OrganizerService/ReviewKyc"
+	OrganizerService_ListKycSubmissions_FullMethodName    = "/golan.organizer.v1.OrganizerService/ListKycSubmissions"
+	OrganizerService_SetPayoutAccount_FullMethodName      = "/golan.organizer.v1.OrganizerService/SetPayoutAccount"
+	OrganizerService_GetPayoutAccount_FullMethodName      = "/golan.organizer.v1.OrganizerService/GetPayoutAccount"
+	OrganizerService_ListUserOrganizations_FullMethodName = "/golan.organizer.v1.OrganizerService/ListUserOrganizations"
+	OrganizerService_ListPartners_FullMethodName          = "/golan.organizer.v1.OrganizerService/ListPartners"
+	OrganizerService_CreatePartner_FullMethodName         = "/golan.organizer.v1.OrganizerService/CreatePartner"
+	OrganizerService_UpdatePartner_FullMethodName         = "/golan.organizer.v1.OrganizerService/UpdatePartner"
+	OrganizerService_DeletePartner_FullMethodName         = "/golan.organizer.v1.OrganizerService/DeletePartner"
+	OrganizerService_CheckMembership_FullMethodName       = "/golan.organizer.v1.OrganizerService/CheckMembership"
+	OrganizerService_RevealPayoutAccount_FullMethodName   = "/golan.organizer.v1.OrganizerService/RevealPayoutAccount"
 )
 
 // OrganizerServiceClient is the client API for OrganizerService service.
@@ -56,6 +61,13 @@ type OrganizerServiceClient interface {
 	// Owner only; needs approved KYC.
 	SetPayoutAccount(ctx context.Context, in *SetPayoutAccountRequest, opts ...grpc.CallOption) (*SetPayoutAccountResponse, error)
 	GetPayoutAccount(ctx context.Context, in *GetPayoutAccountRequest, opts ...grpc.CallOption) (*GetPayoutAccountResponse, error)
+	// Super admin only: the organizations one user belongs to (admin user page).
+	ListUserOrganizations(ctx context.Context, in *ListUserOrganizationsRequest, opts ...grpc.CallOption) (*ListMyOrganizationsResponse, error)
+	// Direct partners shown on the home page. Reading is public; writing is super admin only.
+	ListPartners(ctx context.Context, in *ListPartnersRequest, opts ...grpc.CallOption) (*ListPartnersResponse, error)
+	CreatePartner(ctx context.Context, in *CreatePartnerRequest, opts ...grpc.CallOption) (*CreatePartnerResponse, error)
+	UpdatePartner(ctx context.Context, in *UpdatePartnerRequest, opts ...grpc.CallOption) (*UpdatePartnerResponse, error)
+	DeletePartner(ctx context.Context, in *DeletePartnerRequest, opts ...grpc.CallOption) (*DeletePartnerResponse, error)
 	// Internal: is user_id a member with one of roles (any role if empty)?
 	CheckMembership(ctx context.Context, in *CheckMembershipRequest, opts ...grpc.CallOption) (*CheckMembershipResponse, error)
 	// Internal (payout-svc): the full account number, to send a payout.
@@ -190,6 +202,56 @@ func (c *organizerServiceClient) GetPayoutAccount(ctx context.Context, in *GetPa
 	return out, nil
 }
 
+func (c *organizerServiceClient) ListUserOrganizations(ctx context.Context, in *ListUserOrganizationsRequest, opts ...grpc.CallOption) (*ListMyOrganizationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMyOrganizationsResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_ListUserOrganizations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizerServiceClient) ListPartners(ctx context.Context, in *ListPartnersRequest, opts ...grpc.CallOption) (*ListPartnersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPartnersResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_ListPartners_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizerServiceClient) CreatePartner(ctx context.Context, in *CreatePartnerRequest, opts ...grpc.CallOption) (*CreatePartnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreatePartnerResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_CreatePartner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizerServiceClient) UpdatePartner(ctx context.Context, in *UpdatePartnerRequest, opts ...grpc.CallOption) (*UpdatePartnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdatePartnerResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_UpdatePartner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizerServiceClient) DeletePartner(ctx context.Context, in *DeletePartnerRequest, opts ...grpc.CallOption) (*DeletePartnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeletePartnerResponse)
+	err := c.cc.Invoke(ctx, OrganizerService_DeletePartner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *organizerServiceClient) CheckMembership(ctx context.Context, in *CheckMembershipRequest, opts ...grpc.CallOption) (*CheckMembershipResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CheckMembershipResponse)
@@ -231,6 +293,13 @@ type OrganizerServiceServer interface {
 	// Owner only; needs approved KYC.
 	SetPayoutAccount(context.Context, *SetPayoutAccountRequest) (*SetPayoutAccountResponse, error)
 	GetPayoutAccount(context.Context, *GetPayoutAccountRequest) (*GetPayoutAccountResponse, error)
+	// Super admin only: the organizations one user belongs to (admin user page).
+	ListUserOrganizations(context.Context, *ListUserOrganizationsRequest) (*ListMyOrganizationsResponse, error)
+	// Direct partners shown on the home page. Reading is public; writing is super admin only.
+	ListPartners(context.Context, *ListPartnersRequest) (*ListPartnersResponse, error)
+	CreatePartner(context.Context, *CreatePartnerRequest) (*CreatePartnerResponse, error)
+	UpdatePartner(context.Context, *UpdatePartnerRequest) (*UpdatePartnerResponse, error)
+	DeletePartner(context.Context, *DeletePartnerRequest) (*DeletePartnerResponse, error)
 	// Internal: is user_id a member with one of roles (any role if empty)?
 	CheckMembership(context.Context, *CheckMembershipRequest) (*CheckMembershipResponse, error)
 	// Internal (payout-svc): the full account number, to send a payout.
@@ -280,6 +349,21 @@ func (UnimplementedOrganizerServiceServer) SetPayoutAccount(context.Context, *Se
 }
 func (UnimplementedOrganizerServiceServer) GetPayoutAccount(context.Context, *GetPayoutAccountRequest) (*GetPayoutAccountResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPayoutAccount not implemented")
+}
+func (UnimplementedOrganizerServiceServer) ListUserOrganizations(context.Context, *ListUserOrganizationsRequest) (*ListMyOrganizationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUserOrganizations not implemented")
+}
+func (UnimplementedOrganizerServiceServer) ListPartners(context.Context, *ListPartnersRequest) (*ListPartnersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPartners not implemented")
+}
+func (UnimplementedOrganizerServiceServer) CreatePartner(context.Context, *CreatePartnerRequest) (*CreatePartnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreatePartner not implemented")
+}
+func (UnimplementedOrganizerServiceServer) UpdatePartner(context.Context, *UpdatePartnerRequest) (*UpdatePartnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePartner not implemented")
+}
+func (UnimplementedOrganizerServiceServer) DeletePartner(context.Context, *DeletePartnerRequest) (*DeletePartnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeletePartner not implemented")
 }
 func (UnimplementedOrganizerServiceServer) CheckMembership(context.Context, *CheckMembershipRequest) (*CheckMembershipResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckMembership not implemented")
@@ -524,6 +608,96 @@ func _OrganizerService_GetPayoutAccount_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrganizerService_ListUserOrganizations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserOrganizationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).ListUserOrganizations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_ListUserOrganizations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).ListUserOrganizations(ctx, req.(*ListUserOrganizationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizerService_ListPartners_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPartnersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).ListPartners(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_ListPartners_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).ListPartners(ctx, req.(*ListPartnersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizerService_CreatePartner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePartnerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).CreatePartner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_CreatePartner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).CreatePartner(ctx, req.(*CreatePartnerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizerService_UpdatePartner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePartnerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).UpdatePartner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_UpdatePartner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).UpdatePartner(ctx, req.(*UpdatePartnerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizerService_DeletePartner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeletePartnerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizerServiceServer).DeletePartner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizerService_DeletePartner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizerServiceServer).DeletePartner(ctx, req.(*DeletePartnerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrganizerService_CheckMembership_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CheckMembershipRequest)
 	if err := dec(in); err != nil {
@@ -614,6 +788,26 @@ var OrganizerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPayoutAccount",
 			Handler:    _OrganizerService_GetPayoutAccount_Handler,
+		},
+		{
+			MethodName: "ListUserOrganizations",
+			Handler:    _OrganizerService_ListUserOrganizations_Handler,
+		},
+		{
+			MethodName: "ListPartners",
+			Handler:    _OrganizerService_ListPartners_Handler,
+		},
+		{
+			MethodName: "CreatePartner",
+			Handler:    _OrganizerService_CreatePartner_Handler,
+		},
+		{
+			MethodName: "UpdatePartner",
+			Handler:    _OrganizerService_UpdatePartner_Handler,
+		},
+		{
+			MethodName: "DeletePartner",
+			Handler:    _OrganizerService_DeletePartner_Handler,
 		},
 		{
 			MethodName: "CheckMembership",

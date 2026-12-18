@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Icon from '@golan/ui/Icon.svelte';
+	import { confirmDialog } from '@golan/ui/confirm';
 	import Upload from '#lib/components/Upload.svelte';
 	let { data, form } = $props();
 	const me = $derived(data.me!);
@@ -46,9 +47,21 @@
 		<div><button class="btn">Kirim kode</button></div>
 	</form>
 </section>
+
+<section class="card stack">
+	<h2>Data dan akun</h2>
+	<p class="muted">Unduh salinan data yang kami simpan tentangmu (profil, pesanan, tiket, acara tersimpan). Menghapus akun mengosongkan profilmu dan menutup loginmu. Riwayat pesanan tetap ada tanpa namamu, karena dibutuhkan untuk pembukuan.</p>
+	<div class="acts">
+		<a class="btn soft" href="/profil/data.json" download>Unduh data saya</a>
+		<form method="POST" action="?/hapus" use:enhance={async ({ cancel }) => { if (!(await confirmDialog('Hapus akunmu? Tiket yang belum dipakai tidak bisa dipulihkan.'))) cancel(); }}>
+			<button class="btn danger">Hapus akun</button>
+		</form>
+	</div>
+</section>
 </div>
 
 <style>
+	.acts { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 	.top { padding: 0; overflow: hidden; }
 	.banner { height: 160px; background: var(--color-blue, #1538d6) center / cover; }
 	.who { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); margin-top: -40px; }

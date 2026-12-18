@@ -88,6 +88,11 @@ func run(ctx context.Context, args []string) error {
 		return fmt.Errorf("KAFKA_BROKERS is required to serve")
 	}
 	srv := &user.Server{DB: db, BootstrapEmail: bootstrapEmail}
+	if m2mID, m2mKey := env.Optional("LOGTO_M2M_APP_ID", ""), env.Optional("LOGTO_M2M_APP_SECRET", ""); m2mID != "" && m2mKey != "" {
+		endpoint := env.Optional("LOGTO_ENDPOINT", "")
+		cfg := logto.Config{BaseURL: env.Optional("LOGTO_INTERNAL_URL", endpoint), M2MID: m2mID, M2MKey: m2mKey}
+		srv.DeleteIdentity = func(ctx context.Context, sub string) error { return logto.DeleteUser(ctx, cfg, sub) }
+	}
 	if wahaURL != "" {
 		srv.WhatsApp = &user.WAHA{URL: wahaURL, Key: wahaKey, Session: wahaSession}
 	}

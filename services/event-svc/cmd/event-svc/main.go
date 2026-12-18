@@ -86,5 +86,10 @@ func run(ctx context.Context, args []string) error {
 	srv := &event.Server{DB: db, Orgs: orgv1.NewOrganizerServiceClient(orgs),
 		Users: userv1.NewUserServiceClient(users), Inventory: inventoryv1.NewInventoryServiceClient(inv)}
 	eventv1.RegisterEventServiceServer(s.GRPC, srv)
-	return s.Run(ctx, func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) }, srv.Reminders)
+	return s.Run(ctx,
+		func(ctx context.Context) error { return outbox.Relay(ctx, db, kcl) },
+		srv.Reminders,
+		func(ctx context.Context) error {
+			return kafka.Consume(ctx, kc, name+"-autosave", []string{"order.events"}, srv.HandleOrder)
+		})
 }

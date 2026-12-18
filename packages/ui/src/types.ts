@@ -98,6 +98,8 @@ export type User = {
 	/** Masked; only set once verified. */
 	phone?: string;
 	phoneVerified?: boolean;
+	emailVerified?: boolean;
+	createdAt?: string;
 };
 
 export type OrderStatus =
@@ -308,3 +310,5 @@ export type AuditEntry = {
 	detailJson: string;
 	at: string;
 };
+
+export type Partner = { id: string; name: string; logoMediaId: string; websiteUrl?: string };

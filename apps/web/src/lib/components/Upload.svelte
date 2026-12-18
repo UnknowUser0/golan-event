@@ -86,5 +86,5 @@
 	.drop:hover, .drop.over { border-color: var(--color-text); background: var(--color-primary-soft); translate: 0 -2px; }
 	.drop:disabled { opacity: 0.6; cursor: progress; }
 	.drop:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-	img { border-radius: var(--radius); margin-bottom: var(--space-2); max-width: min(100%, 320px); aspect-ratio: 16 / 9; object-fit: cover; }
+	img { border-radius: var(--radius); margin-bottom: var(--space-2); max-width: min(100%, 320px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 </style>

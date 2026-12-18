@@ -40,7 +40,7 @@ p { margin: 0 0 var(--space-3); }
 .grid > div:nth-child(4n+4) { --tilt: 1.8deg; --lift: 8px; }
 .grid > div > a.card { flex: 1; }
 .stack > * + * { margin-top: var(--space-4); }
-.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
 
 /* Workspace page layouts. They answer to the width of the page (container "ws"), not the screen,

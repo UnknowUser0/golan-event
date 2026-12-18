@@ -15,5 +15,5 @@ export const load: PageServerLoad = async (event) => {
 	const q = new URLSearchParams({ pageSize: '30' });
 	if (token) q.set('pageToken', token);
 	const res = await api<{ entries?: Entry[]; nextPageToken?: string }>(event, `/api/v1/organizations/${id}/ledger?${q}`);
-	return { org: mine.organizations![i], entries: res.entries ?? [], next: res.nextPageToken ?? '' };
+	return { org: mine.organizations![i], entries: res.entries ?? [], next: res.nextPageToken ?? '', first: !!token };
 };

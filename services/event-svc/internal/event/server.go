@@ -27,6 +27,7 @@ import (
 	userv1 "github.com/UnknowUser0/golan-event/gen/go/golan/user/v1"
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
+	"github.com/UnknowUser0/golan-event/pkg/paging"
 )
 
 // Topic carries EventChanged facts (search indexing, order refunds on cancel).
@@ -357,7 +358,8 @@ func (s *Server) ListOrganizationEvents(ctx context.Context, r *eventv1.ListOrga
 	if _, err := s.member(ctx, r.GetOrganizationId()); err != nil {
 		return nil, err
 	}
-	rows, err := s.DB.Query(ctx, `SELECT id FROM events WHERE organization_id = $1 ORDER BY starts_at DESC LIMIT 200`, r.GetOrganizationId())
+	limit, offset := paging.Parse(r.GetPageToken(), r.GetPageSize(), 50, 200)
+	rows, err := s.DB.Query(ctx, `SELECT id FROM events WHERE organization_id = $1 ORDER BY starts_at DESC, id LIMIT $2 OFFSET $3`, r.GetOrganizationId(), limit+1, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -365,7 +367,10 @@ func (s *Server) ListOrganizationEvents(ctx context.Context, r *eventv1.ListOrga
 	if err != nil {
 		return nil, err
 	}
-	resp := &eventv1.ListOrganizationEventsResponse{}
+	resp := &eventv1.ListOrganizationEventsResponse{NextPageToken: paging.Next(offset, limit, len(ids))}
+	if len(ids) > limit {
+		ids = ids[:limit]
+	}
 	for _, id := range ids {
 		e, err := s.load(ctx, id.String())
 		if err != nil {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Pager from '@golan/ui/Pager.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
 	import NumberField from '@golan/ui/NumberField.svelte';
 	import DateTime from '@golan/ui/DateTime.svelte';
@@ -134,14 +135,14 @@
 			</tbody>
 		</table>
 	</div>
-	{#if data.next}
-		<a class="btn ghost" href="?{new URLSearchParams({ status: data.status, page: data.next })}">Berikutnya</a>
-	{/if}
+	<Pager next={data.next} nextHref={(t) => `?${new URLSearchParams({ status: data.status, page: t })}`} firstHref={data.page ? `?${new URLSearchParams({ status: data.status })}` : undefined} label="Halaman pencairan" />
 </section>
 
 <style>
-	.policy { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-top: var(--space-3); }
-	.policy .wide { grid-column: 1 / -1; }
+	.policy { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-top: var(--space-3); }
+	/* Fields grow to fill each row, so a short last row never leaves a hole. */
+	.policy > :global(*) { flex: 1 1 170px; }
+	.policy .wide { flex-basis: 100%; }
 	.check label { display: flex; gap: var(--space-2); align-items: center; font-weight: normal; }
 	.check input { width: auto; min-height: 0; }
 	:global(.ds) { border-top: 1px solid var(--color-border); padding-block: var(--space-2); }

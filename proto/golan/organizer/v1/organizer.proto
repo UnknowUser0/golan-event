@@ -67,6 +67,29 @@ service OrganizerService {
   rpc GetPayoutAccount(GetPayoutAccountRequest) returns (GetPayoutAccountResponse) {
     option (google.api.http) = {get: "/api/v1/organizations/{organization_id}/payout-account"};
   }
+  // Super admin only: the organizations one user belongs to (admin user page).
+  rpc ListUserOrganizations(ListUserOrganizationsRequest) returns (ListMyOrganizationsResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/users/{user_id}/organizations"};
+  }
+  // Direct partners shown on the home page. Reading is public; writing is super admin only.
+  rpc ListPartners(ListPartnersRequest) returns (ListPartnersResponse) {
+    option (google.api.http) = {get: "/api/public/v1/partners"};
+  }
+  rpc CreatePartner(CreatePartnerRequest) returns (CreatePartnerResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/partners"
+      body: "*"
+    };
+  }
+  rpc UpdatePartner(UpdatePartnerRequest) returns (UpdatePartnerResponse) {
+    option (google.api.http) = {
+      patch: "/api/v1/admin/partners/{id}"
+      body: "*"
+    };
+  }
+  rpc DeletePartner(DeletePartnerRequest) returns (DeletePartnerResponse) {
+    option (google.api.http) = {delete: "/api/v1/admin/partners/{id}"};
+  }
   // Internal: is user_id a member with one of roles (any role if empty)?
   rpc CheckMembership(CheckMembershipRequest) returns (CheckMembershipResponse);
   // Internal (payout-svc): the full account number, to send a payout.
@@ -152,6 +175,10 @@ message GetOrganizationResponse {
 }
 
 message ListMyOrganizationsRequest {}
+
+message ListUserOrganizationsRequest {
+  string user_id = 1;
+}
 
 message ListMyOrganizationsResponse {
   repeated Organization organizations = 1;
@@ -285,3 +312,39 @@ message RevealPayoutAccountResponse {
   string account_holder = 3;
   string account_last4 = 4;
 }
+
+message Partner {
+  string id = 1;
+  string name = 2;
+  string logo_media_id = 3;
+  string website_url = 4;
+}
+
+message ListPartnersRequest {}
+message ListPartnersResponse {
+  repeated Partner partners = 1;
+}
+
+message CreatePartnerRequest {
+  string name = 1;
+  string logo_media_id = 2;
+  string website_url = 3;
+}
+message CreatePartnerResponse {
+  Partner partner = 1;
+}
+
+message UpdatePartnerRequest {
+  string id = 1;
+  string name = 2;
+  string logo_media_id = 3;
+  string website_url = 4;
+}
+message UpdatePartnerResponse {
+  Partner partner = 1;
+}
+
+message DeletePartnerRequest {
+  string id = 1;
+}
+message DeletePartnerResponse {}

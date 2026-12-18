@@ -63,8 +63,18 @@ const ROLES: MockRole[] = [
 	{ id: 'super_admin', name: 'Super admin', description: 'Boleh semuanya, termasuk mengatur peran.', system: true, permissions: CATALOG.map((c) => c.id) }
 ];
 const HELD = new Map<string, string[]>([[ADMIN.id, ['super_admin']], [uuid(3), ['admin']]]);
-const USERS = () => [ME, ADMIN, { ...ME, id: uuid(3), name: 'Bagas Pratama', email: 'bagas@example.com' }, { ...ME, id: uuid(4), name: 'Sari Wulandari', email: 'sari@example.com' }]
-	.map((u) => ({ ...u, roles: ['user', ...(HELD.get(u.id) ?? [])] }));
+const FIRST = ['Andi', 'Budi', 'Citra', 'Dian', 'Eka', 'Farah', 'Gilang', 'Hana', 'Indra', 'Jihan'];
+const LAST = ['Saputra', 'Wijaya', 'Hartono', 'Kusuma', 'Nasution', 'Siregar'];
+// Enough accounts to need three pages at 20 per page.
+const MANY: User[] = Array.from({ length: 52 }, (_, i) => ({ ...ME, id: uuid(200 + i), name: `${FIRST[i % 10]} ${LAST[i % 6]}`, email: `${FIRST[i % 10].toLowerCase()}.${i}@example.com`, createdAt: at(-i - 1), emailVerified: true, phone: i % 3 ? '+62 812-****-789' : '', phoneVerified: i % 3 > 0 }));
+const USERS = () => [ME, ADMIN, { ...ME, id: uuid(3), name: 'Bagas Pratama', email: 'bagas@example.com' }, { ...ME, id: uuid(4), name: 'Sari Wulandari', email: 'sari@example.com' }, ...MANY]
+	.map((u) => ({ ...u, createdAt: u.createdAt ?? at(-60), emailVerified: true, roles: ['user', ...(HELD.get(u.id) ?? [])] }));
+/** Cursor paging like the real list endpoints: the token is just "where to start". */
+const slice = <T,>(all: T[], q: URLSearchParams) => {
+	const size = Math.min(Number(q.get('pageSize') ?? 50) || 50, 100);
+	const from = Number(q.get('pageToken') ?? 0) || 0;
+	return { rows: all.slice(from, from + size), nextPageToken: from + size < all.length ? String(from + size) : '' };
+};
 const roleView = (r: MockRole) => ({ ...r, members: [...HELD.values()].filter((v) => v.includes(r.id)).length });
 
 const ORGS: Organization[] = [
@@ -212,7 +222,7 @@ const AUDIT: AuditEntry[] = [
 	{ id: 'a3', service: 'payout-svc', actorId: ADMIN.id, actorEmail: ADMIN.email, action: 'batch.submit', targetType: 'batch', targetId: 'bat-1', detailJson: '{}', at: at(-2) }
 ];
 for (let i = 0; i < 40; i++) AUDIT.push({ id: `g${i}`, service: ['organizer-svc', 'user-svc', 'event-svc', 'order-svc'][i % 4], actorId: ADMIN.id, actorEmail: ADMIN.email, action: 'seed', targetType: 'event', targetId: `ev-${i}`, detailJson: '{}', at: at(-((i * 5) % 14), 12) });
-const LEDGER = Array.from({ length: 12 }, (_, i) => ({
+const LEDGER = Array.from({ length: 75 }, (_, i) => ({
 	transactionId: `tx-${i + 1}`, kind: ['penjualan tiket', 'biaya layanan', 'penarikan'][i % 3], reference: `ord-${i + 1}`, account: 'saldo penyelenggara',
 	amount: m((i % 3 === 0 ? 1 : -1) * (i % 3 === 2 ? 2_000_000 : 350_000 + i * 10_000)), createdAt: at(-i)
 }));
@@ -221,6 +231,11 @@ const LEDGER = Array.from({ length: 12 }, (_, i) => ({
 type Q = URLSearchParams;
 type Ctx = { role: DevRole; body: Record<string, unknown> };
 type H = (p: string[], q: Q, c: Ctx) => unknown;
+const PARTNERS = [
+	{ id: 'pt-1', name: 'Bank Nusantara', logoMediaId: 'img-logo', websiteUrl: 'https://example.com' },
+	{ id: 'pt-2', name: 'Kopi Senja', logoMediaId: 'img-p2', websiteUrl: '' },
+	{ id: 'pt-3', name: 'Radio Kota', logoMediaId: 'img-p3', websiteUrl: 'https://example.com' }
+];
 const E404 = () => new ApiError(404, 5, 'Data contoh tidak ditemukan');
 const sortSoon = (a: GolanEvent, b: GolanEvent) => Date.parse(a.startsAt) - Date.parse(b.startsAt);
 
@@ -239,6 +254,10 @@ const routes: [string, RegExp, H][] = [
 	['GET', /^\/api\/public\/v1\/recommendations$/, () => ({ hits: published().slice(2, 6).map(hit) })],
 	['GET', /^\/api\/public\/v1\/organizations\/([^/]+)$/, ([id]) => { const o = ORGS.find((x) => x.id === id); if (!o) throw E404(); return { organization: o }; }],
 	['GET', /^\/api\/public\/v1\/availability$/, (_, q) => ({ tiers: q.getAll('tier_ids').map((tierId) => ({ tierId, remaining: LEFT[tierId] ?? 100 })) })],
+	['GET', /^\/api\/public\/v1\/partners$/, () => ({ partners: PARTNERS })],
+	['POST', /^\/api\/v1\/admin\/partners$/, (_, __, c) => { const p = { id: 'pt-' + (PARTNERS.length + 1) + Date.now() % 1000, name: String(c.body.name), logoMediaId: String(c.body.logoMediaId), websiteUrl: String(c.body.websiteUrl) }; PARTNERS.push(p); return { partner: p }; }],
+	['PATCH', /^\/api\/v1\/admin\/partners\/([^/]+)$/, ([id], _, c) => { const p = PARTNERS.find((x) => x.id === id); if (!p) throw E404(); Object.assign(p, { name: c.body.name, logoMediaId: c.body.logoMediaId, websiteUrl: c.body.websiteUrl }); return { partner: p }; }],
+	['DELETE', /^\/api\/v1\/admin\/partners\/([^/]+)$/, ([id]) => { const i = PARTNERS.findIndex((x) => x.id === id); if (i >= 0) PARTNERS.splice(i, 1); return {}; }],
 	['GET', /^\/api\/public\/v1\/media\/([^/]+)$/, ([id]) => ({ media: { id, status: 'MEDIA_STATUS_READY', purpose: 'cover', urls: placeholder(id) } })],
 	['GET', /^\/api\/public\/v1\/search\/events$/, (_, q) => {
 		const term = (q.get('q') ?? '').toLowerCase();
@@ -260,14 +279,15 @@ const routes: [string, RegExp, H][] = [
 	['DELETE', /^\/api\/v1\/saved-events\/([^/]+)$/, ([id]) => { SAVED.delete(id); return {}; }],
 	['GET', /^\/api\/v1\/me$/, (_, __, c) => ({ user: meOf(c.role) })],
 	['POST', /^\/api\/v1\/me\/onboarding$/, (_, __, c) => { Object.assign(NEWBIE, { name: c.body.displayName, onboarded: true }); return { user: NEWBIE }; }],
+	['DELETE', /^\/api\/v1\/me$/, () => ({})],
 	['PATCH', /^\/api\/v1\/me\/profile$/, (_, __, c) => { const u = meOf(c.role); Object.assign(u, { name: c.body.displayName || u.name, avatarMediaId: c.body.avatarMediaId, bannerMediaId: c.body.bannerMediaId }); return { user: u }; }],
 	['POST', /^\/api\/v1\/me\/phone:send$/, () => ({ retryAfterSeconds: 60 })],
 	['POST', /^\/api\/v1\/me\/phone:confirm$/, (_, __, c) => { if (c.body.code !== '123456') throw new ApiError(400, 3, 'Kode itu belum benar'); Object.assign(ME, { phone: '+6281****890', phoneVerified: true }); return { user: ME }; }],
 	['GET', /^\/api\/public\/v1\/setup$/, () => ({ needed: setupNeeded })],
 	['POST', /^\/api\/v1\/setup\/claim$/, (_, __, c) => { if (c.body.setupCode !== 'SETUP123') throw new ApiError(400, 3, 'Kode penyiapan itu belum benar'); setupNeeded = false; return { user: ADMIN }; }],
-	['GET', /^\/api\/v1\/me\/tickets$/, () => ({ tickets: TICKETS.filter((t) => t.status !== 'TICKET_STATUS_TRANSFER_PENDING') })],
+	['GET', /^\/api\/v1\/me\/tickets$/, (_, q) => { const { rows, nextPageToken } = slice(TICKETS.filter((t) => t.status !== 'TICKET_STATUS_TRANSFER_PENDING'), q); return { tickets: rows, nextPageToken }; }],
 	['GET', /^\/api\/v1\/me\/transfers$/, () => ({ tickets: [{ ...tk(5, EVENTS[0], 'Reguler', 'TICKET_STATUS_TRANSFER_PENDING'), holderName: 'Rafi Ahmad' }] })],
-	['GET', /^\/api\/v1\/me\/orders$/, () => ({ orders: [...ORDERS.values()].map(withCharge).reverse() })],
+	['GET', /^\/api\/v1\/me\/orders$/, (_, q) => { const { rows, nextPageToken } = slice([...ORDERS.values()].map(withCharge).reverse(), q); return { orders: rows, nextPageToken }; }],
 	['GET', /^\/api\/v1\/me\/organizations$/, () => ({ organizations: ORGS.slice(0, 2), roles: MY_ROLES })],
 	['GET', /^\/api\/v1\/orders\/([^/]+)$/, ([id]) => { const o = ORDERS.get(id); if (!o) throw E404(); return { order: withCharge(o), serverTime: new Date().toISOString() }; }],
 	['POST', /^\/api\/v1\/orders$/, (_, __, c) => {
@@ -293,7 +313,7 @@ const routes: [string, RegExp, H][] = [
 	['GET', /^\/api\/v1\/organizations\/([^/]+)\/members$/, () => ({ members: MEMBERS })],
 	['POST', /^\/api\/v1\/organizations\/[^/]+\/members$/, () => ({})],
 	['DELETE', /^\/api\/v1\/organizations\/[^/]+\/members\/[^/]+$/, () => ({})],
-	['GET', /^\/api\/v1\/organizations\/([^/]+)\/events$/, ([id]) => ({ events: EVENTS.filter((e) => e.organizationId === id) })],
+	['GET', /^\/api\/v1\/organizations\/([^/]+)\/events$/, ([id], q) => { const r = slice(EVENTS.filter((e) => e.organizationId === id), q); return { events: r.rows, nextPageToken: r.nextPageToken }; }],
 	['POST', /^\/api\/v1\/organizations\/([^/]+)\/events$/, () => ({ event: EVENTS[6] })],
 	['GET', /^\/api\/v1\/organizations\/[^/]+\/balance$/, () => ({ pending: m(4_300_000), available: m(12_450_000), paidOut: m(33_000_000) })],
 	['GET', /^\/api\/v1\/organizations\/[^/]+\/payout-account$/, () => ({ account: { bankCode: 'BCA', accountHolder: 'Senandika Musik', accountNumberLast4: '4821' } })],
@@ -308,7 +328,7 @@ const routes: [string, RegExp, H][] = [
 			{ id: 'w3', organizationId: 'org-1', amount: m(1_000_000), status: 'WITHDRAWAL_STATUS_FAILED', failureReason: 'Rekening ditolak bank', createdAt: at(-60) }
 		]
 	})],
-	['GET', /^\/api\/v1\/organizations\/[^/]+\/ledger$/, () => ({ entries: LEDGER, nextPageToken: '' })],
+	['GET', /^\/api\/v1\/organizations\/[^/]+\/ledger$/, (_, q) => { const { rows, nextPageToken } = slice(LEDGER, q); return { entries: rows, nextPageToken }; }],
 	['GET', /^\/api\/v1\/events\/([^/]+)\/orders$/, ([id]) => ({
 		orders: salesOrders(Number(id.replace(/\D/g, '')) || 1), ticketsSold: 412, gross: m(144_200_000 - (Number(id.replace(/\D/g, '')) || 1) * 9_000_000), nextPageToken: ''
 	})],
@@ -319,6 +339,14 @@ const routes: [string, RegExp, H][] = [
 		realtimeToken: '', realtimeSubscriptionToken: '', realtimeChannel: '', serverTime: new Date().toISOString()
 	})],
 	['POST', /^\/api\/v1\/events\/[^/]+\/checkin\/scan$/, () => ({ result: 'SCAN_RESULT_ADMITTED', ticket: { ticketId: TICKETS[0].id, holderName: ME.name, tierName: 'Reguler', code: 'GLN-7F3K' } })],
+	['GET', /^\/api\/v1\/events\/[^/]+\/checkin\/attendees$/, (_, q) => {
+		const names = ['Dewi Lestari', 'Rafi Ahmad', 'Sari Wulandari', 'Bagas Pratama', 'Putri Maharani', 'Dimas Aji', 'Nadia Kusuma'];
+		const all = Array.from({ length: 83 }, (_, i) => ({ ticketId: uuid(300 + i), holderName: names[i % 7], tierName: i % 4 ? 'Reguler' : 'VIP', code: `GLN-${1000 + i * 7}`, checkedInAt: i % 3 === 0 ? at(0) : undefined }));
+		const s = (q.get('query') ?? '').toLowerCase(), f = q.get('checkedIn') ?? '';
+		const hit = all.filter((a) => (!s || a.holderName.toLowerCase().includes(s) || a.code.toLowerCase().includes(s)) && (f !== 'in' || a.checkedInAt) && (f !== 'out' || !a.checkedInAt));
+		const r = slice(hit, q);
+		return { attendees: r.rows, nextPageToken: r.nextPageToken, total: String(all.length), checkedIn: String(all.filter((a) => a.checkedInAt).length) };
+	}],
 	['GET', /^\/api\/v1\/events\/[^/]+\/checkin\/manifest$/, () => ({
 		tickets: Array.from({ length: 14 }, (_, i) => ({ ticketId: uuid(300 + i), holderName: ['Dewi Lestari', 'Rafi Ahmad', 'Sari Wulandari', 'Bagas Pratama', 'Putri Maharani', 'Dimas Aji', 'Nadia Kusuma'][i % 7], tierName: i % 4 ? 'Reguler' : 'VIP', code: `GLN-${1000 + i * 7}`, checkedInAt: i % 3 === 0 ? at(0) : undefined, qrKey: 'AAECAwQ=' }))
 	})],
@@ -334,7 +362,13 @@ const routes: [string, RegExp, H][] = [
 	['PATCH', /^\/api\/v1\/events\/[^/]+$/, () => ({})],
 	// admin
 	['GET', /^\/api\/v1\/admin\/kyc$/, () => ({ submissions: [{ organizationId: 'org-2', organizationName: ORGS[1].name, legalName: 'CV Kopi Nusantara Kolektif', documentMediaId: 'doc-1', submittedAt: at(-1), organization: ORGS[1] }] })],
-	['GET', /^\/api\/v1\/admin\/users$/, () => ({ users: USERS() })],
+	['GET', /^\/api\/v1\/admin\/users$/, (_, q) => {
+		const term = (q.get('query') ?? '').toLowerCase();
+		const { rows, nextPageToken } = slice(USERS().filter((u) => !term || u.email.toLowerCase().includes(term) || u.name.toLowerCase().includes(term)), q);
+		return { users: rows, nextPageToken };
+	}],
+	['GET', /^\/api\/v1\/admin\/users\/[^/]+\/organizations$/, () => ({ organizations: ORGS.slice(0, 2), roles: ['ROLE_OWNER', 'ROLE_FINANCE'] })],
+	['GET', /^\/api\/v1\/admin\/users\/([^/]+)$/, ([id]) => { const u = USERS().find((x) => x.id === id); if (!u) throw new ApiError(404, 5, 'user not found'); return { user: u }; }],
 	['GET', /^\/api\/v1\/admin\/roles$/, () => ({ roles: ROLES.map(roleView), catalog: CATALOG })],
 	['PUT', /^\/api\/v1\/admin\/roles\/([^/]+)$/, ([id], _, c) => {
 		if (id === 'super_admin') throw new ApiError(400, 9, 'super_admin cannot be edited: it always may do everything');
@@ -364,7 +398,10 @@ const routes: [string, RegExp, H][] = [
 		return { user: USERS().find((u) => u.id === id) };
 	}],
 	['POST', /^\/api\/v1\/admin\/organizations\/[^/]+\/kyc:review$/, () => ({})],
-	['GET', /^\/api\/v1\/admin\/audit-log$/, () => ({ entries: AUDIT, nextPageToken: '' })],
+	['GET', /^\/api\/v1\/admin\/audit-log$/, (_, q) => {
+		const { rows, nextPageToken } = slice(AUDIT.filter((a) => (!q.get('service') || a.service === q.get('service')) && (!q.get('targetId') || a.targetId === q.get('targetId'))), q);
+		return { entries: rows, nextPageToken };
+	}],
 	['GET', /^\/api\/v1\/admin\/platform-fee$/, () => ({ fee: { bps: 500, flat: m(2500), updatedAt: at(-20), updatedBy: 'admin@example.com' } })],
 	['PUT', /^\/api\/v1\/admin\/platform-fee$/, () => ({})],
 	['GET', /^\/api\/v1\/admin\/events\/hidden$/, () => ({ events: EVENTS.filter((e) => e.status === 'EVENT_STATUS_HIDDEN') })],
@@ -430,7 +467,9 @@ export const devPages = (): { group: string; label: string; href: string; needs?
 	{ group: 'Penyelenggara', label: 'Daftar peserta', href: '/penyelenggara/org-1/acara/ev-1/peserta', needs: 'penyelenggara' },
 	{ group: 'Penyelenggara', label: 'Check-in', href: '/penyelenggara/org-1/acara/ev-1/checkin', needs: 'penyelenggara' },
 	{ group: 'Admin', label: 'Dasbor admin', href: '/admin', needs: 'admin' },
-	{ group: 'Admin', label: 'Verifikasi dan pengguna', href: '/admin/verifikasi', needs: 'admin' },
+	{ group: 'Admin', label: 'Verifikasi', href: '/admin/verifikasi', needs: 'admin' },
+	{ group: 'Admin', label: 'Pengguna', href: '/admin/pengguna', needs: 'admin' },
+	{ group: 'Admin', label: 'Detail pengguna', href: `/admin/pengguna/${uuid(1)}`, needs: 'admin' },
 	{ group: 'Admin', label: 'Moderasi', href: '/admin/moderasi', needs: 'admin' },
 	{ group: 'Admin', label: 'Pencairan', href: '/admin/payout', needs: 'admin' },
 	{ group: 'Admin', label: 'Biaya platform', href: '/admin/biaya-platform', needs: 'admin' },

@@ -64,6 +64,16 @@ service UserService {
   rpc SetUserRoles(SetUserRolesRequest) returns (SetUserRolesResponse) {
     option (google.api.http) = {put: "/api/v1/admin/users/{user_id}/roles" body: "*"};
   }
+  // The caller erases their own account: profile data is wiped, roles are
+  // dropped and the Logto identity is deleted. Orders and tickets stay (the
+  // books must balance) but no longer point at a person.
+  rpc DeleteMyAccount(DeleteMyAccountRequest) returns (DeleteMyAccountResponse) {
+    option (google.api.http) = {delete: "/api/v1/me"};
+  }
+  // Needs users.read: one user's profile for the admin detail page.
+  rpc GetUserAdmin(GetUserAdminRequest) returns (GetUserAdminResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/users/{user_id}"};
+  }
   // Super admin only.
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
     option (google.api.http) = {get: "/api/v1/admin/users"};
@@ -123,6 +133,14 @@ message IsSuperAdminRequest {
 
 message IsSuperAdminResponse {
   bool super_admin = 1;
+}
+
+message GetUserAdminRequest {
+  string user_id = 1;
+}
+
+message GetUserAdminResponse {
+  User user = 1;
 }
 
 message ListUsersRequest {
@@ -277,3 +295,6 @@ message ConfirmPhoneVerificationResponse {
 message ClaimSuperAdminResponse {
   User user = 1;
 }
+
+message DeleteMyAccountRequest {}
+message DeleteMyAccountResponse {}

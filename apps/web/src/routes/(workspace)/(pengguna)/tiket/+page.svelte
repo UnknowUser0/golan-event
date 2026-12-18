@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Metric from '@golan/ui/Metric.svelte';
+	import Pager from '@golan/ui/Pager.svelte';
 	import { formatDate, formatTime } from '@golan/ui/format';
 	let { data, form } = $props();
 	const upcoming = $derived(data.tickets.filter((t) => Date.parse(t.eventEndsAt) > Date.now() && t.status !== 'TICKET_STATUS_VOID'));
@@ -61,6 +62,7 @@
 		{:else}
 			<p class="muted">Tiket yang sudah lewat atau dipakai muncul di sini.</p>
 		{/each}
+		<Pager next={data.next} nextHref={(t) => `?page=${encodeURIComponent(t)}`} firstHref={data.page ? '?' : undefined} label="Halaman tiket" />
 	</section>
 </div>
 

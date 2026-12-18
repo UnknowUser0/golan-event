@@ -10,7 +10,13 @@ export const load: PageServerLoad = async (event) => {
 	const id = encodeURIComponent(event.params.org);
 	const role = orgBase.role;
 	const money = role === 'ROLE_OWNER' || role === 'ROLE_FINANCE';
-	const events = await api<{ events?: GolanEvent[] }>(event, `/api/v1/organizations/${id}/events`).then((r) => r.events ?? []);
+	// The list is paged on the server; the numbers above it come from the 50 newest events.
+	const token = event.url.searchParams.get('halaman') ?? '';
+	const [list, recent] = await Promise.all([
+		api<{ events?: GolanEvent[]; nextPageToken?: string }>(event, `/api/v1/organizations/${id}/events?pageSize=8${token ? `&pageToken=${encodeURIComponent(token)}` : ''}`),
+		api<{ events?: GolanEvent[]; nextPageToken?: string }>(event, `/api/v1/organizations/${id}/events?pageSize=50`)
+	]);
+	const events = recent.events ?? [];
 	const balance = money
 		? await api<{ pending?: { idr: string }; available?: { idr: string }; paidOut?: { idr: string } }>(event, `/api/v1/organizations/${id}/balance`).catch(() => null) // the page still loads if the ledger is down
 		: null;
@@ -21,6 +27,10 @@ export const load: PageServerLoad = async (event) => {
 	const issued = sales.flatMap((s) => (s.orders ?? []).filter((o) => o.status === 'ORDER_STATUS_ISSUED'));
 	return {
 		events,
+		rows: list.events ?? [],
+		next: list.nextPageToken ?? '',
+		first: !!token,
+		more: !!recent.nextPageToken,
 		balance,
 		stats: money
 			? {

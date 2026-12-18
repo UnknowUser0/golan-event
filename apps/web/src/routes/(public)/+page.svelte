@@ -119,7 +119,7 @@
 			<section aria-labelledby="untukmu" class="sec">
 				<div class="hd"><h2 id="untukmu" class="hl" use:reveal>Untukmu</h2><span class="hand note" aria-hidden="true">mirip yang pernah kamu ikuti</span></div>
 				<div class="grid">
-					{#each fy.hits as h, i (h.id)}
+					{#each fy.hits.slice(0, fy.hits.length > 3 ? Math.floor(fy.hits.length / 3) * 3 : 3) as h, i (h.id)}
 						<div use:reveal={{ delay: i * 80 }}><EventCard event={h} cover={fy.covers[h.coverMediaId]?.card} /></div>
 					{/each}
 				</div>
@@ -140,7 +140,7 @@
 	{/if}
 	{#if data.events.length}
 		<div class="grid">
-			{#each data.events as ev, i (ev.id)}
+			{#each data.events.slice(0, data.events.length > 3 ? Math.floor(data.events.length / 3) * 3 : 3) as ev, i (ev.id)}
 				<div use:reveal={{ delay: (i % 4) * 80 }}><EventCard event={ev} cover={data.covers[ev.coverMediaId]?.card} status={data.statuses[ev.id]} /></div>
 			{/each}
 		</div>
@@ -177,6 +177,20 @@
 					{#if o.logo}<img src={o.logo} alt="" width="36" height="36" loading="lazy" />{:else}<span class="ini" aria-hidden="true">{initials(o.name)}</span>{/if}
 					{o.name}
 				</a></li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
+{#if data.partners.length}
+	<section class="sec partners" aria-labelledby="mitra" use:reveal>
+		<h2 id="mitra" class="small">Bekerja sama langsung dengan kami</h2>
+		<ul>
+			{#each data.partners as p (p.id)}
+				<li>
+					{#if p.url}<a href={p.url} target="_blank" rel="noopener noreferrer" aria-label="{p.name} (situs web, tab baru)"><img src={p.logo} alt={p.name} loading="lazy" /></a>
+					{:else}<img src={p.logo} alt={p.name} loading="lazy" />{/if}
+				</li>
 			{/each}
 		</ul>
 	</section>
@@ -316,7 +330,8 @@
 		@keyframes golan-drift { to { translate: 0 var(--dy); } }
 	}
 	/* ---- categories ---- */
-	.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin-bottom: var(--space-8); }
+	.cats { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-8); }
+	.cats > .cat { flex: 1 1 200px; }
 	.cat { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-pill); background: var(--color-surface); border: 2px solid var(--color-text); color: var(--color-text); font-weight: var(--weight-bold); text-decoration: none; transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out); }
 	.cat:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 6px 0 -2px var(--color-text); }
 	.cat:hover .ci { animation: golan-wiggle 0.5s var(--ease-out); }
@@ -344,6 +359,13 @@
 	.empty h3 { font-size: 1.8rem; margin: 0; }
 	.empty p { max-width: 44ch; color: var(--color-text-muted); margin: 0; }
 	.act { justify-content: center; margin-top: var(--space-3); }
+	.partners { display: grid; gap: var(--space-4); }
+	.partners .small { font-size: var(--text-base); color: var(--color-text-muted); margin: 0; }
+	.partners ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; }
+	/* Tiles grow to fill each row, so the last row never leaves a hole. */
+	.partners li { flex: 1 1 180px; display: grid; place-items: center; min-height: 96px; padding: var(--space-3) var(--space-6); border-radius: 20px; background: var(--color-surface); border: 2px solid var(--color-text); }
+	.partners li a { display: grid; place-items: center; width: 100%; height: 100%; }
+	.partners img { max-width: 100%; max-height: 56px; width: auto; height: auto; object-fit: contain; }
 	.orgs { display: grid; gap: var(--space-3); }
 	.orgs .small { font-size: var(--text-base); color: var(--color-text-muted); margin: 0; }
 	.orgs ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; }
@@ -420,7 +442,6 @@
 		.col { height: 500px; }
 		.p1 { width: 190px; } .p2 { width: 210px; } .p3 { width: 190px; left: 100px; }
 		.s3 { right: 90px; }
-		.cats { grid-template-columns: repeat(2, 1fr); }
 		.hd { flex-direction: column; align-items: start; gap: var(--space-2); }
 	}
 	@media (max-width: 560px) { .safe { grid-template-columns: minmax(0, 1fr); } }

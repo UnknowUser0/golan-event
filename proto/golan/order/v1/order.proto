@@ -119,10 +119,16 @@ message GetOrderResponse {
   google.protobuf.Timestamp server_time = 2;
 }
 
-message ListMyOrdersRequest {}
+message ListMyOrdersRequest {
+  // 0 = 100 (the old cap); at most 100.
+  int32 page_size = 1;
+  string page_token = 2;
+}
 
 message ListMyOrdersResponse {
   repeated Order orders = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
 }
 
 message CancelOrderRequest {

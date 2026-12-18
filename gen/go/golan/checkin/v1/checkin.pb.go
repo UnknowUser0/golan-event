@@ -286,6 +286,229 @@ func (x *ScanResponse) GetFirstCheckedInAt() *timestamppb.Timestamp {
 	return nil
 }
 
+type ListAttendeesRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	EventId string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	// Matches a name or ticket code, ignoring case.
+	Query string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
+	// "in" (checked in), "out" (not yet) or empty for everyone.
+	CheckedIn     string `protobuf:"bytes,3,opt,name=checked_in,json=checkedIn,proto3" json:"checked_in,omitempty"`
+	PageSize      int32  `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAttendeesRequest) Reset() {
+	*x = ListAttendeesRequest{}
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAttendeesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAttendeesRequest) ProtoMessage() {}
+
+func (x *ListAttendeesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAttendeesRequest.ProtoReflect.Descriptor instead.
+func (*ListAttendeesRequest) Descriptor() ([]byte, []int) {
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListAttendeesRequest) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *ListAttendeesRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListAttendeesRequest) GetCheckedIn() string {
+	if x != nil {
+		return x.CheckedIn
+	}
+	return ""
+}
+
+func (x *ListAttendeesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAttendeesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type Attendee struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TicketId      string                 `protobuf:"bytes,1,opt,name=ticket_id,json=ticketId,proto3" json:"ticket_id,omitempty"`
+	HolderName    string                 `protobuf:"bytes,2,opt,name=holder_name,json=holderName,proto3" json:"holder_name,omitempty"`
+	TierName      string                 `protobuf:"bytes,3,opt,name=tier_name,json=tierName,proto3" json:"tier_name,omitempty"`
+	Code          string                 `protobuf:"bytes,4,opt,name=code,proto3" json:"code,omitempty"`
+	CheckedInAt   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=checked_in_at,json=checkedInAt,proto3" json:"checked_in_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Attendee) Reset() {
+	*x = Attendee{}
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Attendee) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Attendee) ProtoMessage() {}
+
+func (x *Attendee) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Attendee.ProtoReflect.Descriptor instead.
+func (*Attendee) Descriptor() ([]byte, []int) {
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Attendee) GetTicketId() string {
+	if x != nil {
+		return x.TicketId
+	}
+	return ""
+}
+
+func (x *Attendee) GetHolderName() string {
+	if x != nil {
+		return x.HolderName
+	}
+	return ""
+}
+
+func (x *Attendee) GetTierName() string {
+	if x != nil {
+		return x.TierName
+	}
+	return ""
+}
+
+func (x *Attendee) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *Attendee) GetCheckedInAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CheckedInAt
+	}
+	return nil
+}
+
+type ListAttendeesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Attendees     []*Attendee            `protobuf:"bytes,1,rep,name=attendees,proto3" json:"attendees,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Counts for today over the whole event, whatever the filter.
+	Total         int64 `protobuf:"varint,3,opt,name=total,proto3" json:"total,omitempty"`
+	CheckedIn     int64 `protobuf:"varint,4,opt,name=checked_in,json=checkedIn,proto3" json:"checked_in,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAttendeesResponse) Reset() {
+	*x = ListAttendeesResponse{}
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAttendeesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAttendeesResponse) ProtoMessage() {}
+
+func (x *ListAttendeesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAttendeesResponse.ProtoReflect.Descriptor instead.
+func (*ListAttendeesResponse) Descriptor() ([]byte, []int) {
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListAttendeesResponse) GetAttendees() []*Attendee {
+	if x != nil {
+		return x.Attendees
+	}
+	return nil
+}
+
+func (x *ListAttendeesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+func (x *ListAttendeesResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListAttendeesResponse) GetCheckedIn() int64 {
+	if x != nil {
+		return x.CheckedIn
+	}
+	return 0
+}
+
 type GetManifestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
@@ -295,7 +518,7 @@ type GetManifestRequest struct {
 
 func (x *GetManifestRequest) Reset() {
 	*x = GetManifestRequest{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[3]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -307,7 +530,7 @@ func (x *GetManifestRequest) String() string {
 func (*GetManifestRequest) ProtoMessage() {}
 
 func (x *GetManifestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[3]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -320,7 +543,7 @@ func (x *GetManifestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetManifestRequest.ProtoReflect.Descriptor instead.
 func (*GetManifestRequest) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{3}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetManifestRequest) GetEventId() string {
@@ -345,7 +568,7 @@ type ManifestTicket struct {
 
 func (x *ManifestTicket) Reset() {
 	*x = ManifestTicket{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[4]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -357,7 +580,7 @@ func (x *ManifestTicket) String() string {
 func (*ManifestTicket) ProtoMessage() {}
 
 func (x *ManifestTicket) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[4]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -370,7 +593,7 @@ func (x *ManifestTicket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ManifestTicket.ProtoReflect.Descriptor instead.
 func (*ManifestTicket) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{4}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ManifestTicket) GetTicketId() string {
@@ -425,7 +648,7 @@ type GetManifestResponse struct {
 
 func (x *GetManifestResponse) Reset() {
 	*x = GetManifestResponse{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[5]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -437,7 +660,7 @@ func (x *GetManifestResponse) String() string {
 func (*GetManifestResponse) ProtoMessage() {}
 
 func (x *GetManifestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[5]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -450,7 +673,7 @@ func (x *GetManifestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetManifestResponse.ProtoReflect.Descriptor instead.
 func (*GetManifestResponse) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{5}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetManifestResponse) GetTickets() []*ManifestTicket {
@@ -477,7 +700,7 @@ type OfflineScan struct {
 
 func (x *OfflineScan) Reset() {
 	*x = OfflineScan{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[6]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -489,7 +712,7 @@ func (x *OfflineScan) String() string {
 func (*OfflineScan) ProtoMessage() {}
 
 func (x *OfflineScan) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[6]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -502,7 +725,7 @@ func (x *OfflineScan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfflineScan.ProtoReflect.Descriptor instead.
 func (*OfflineScan) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{6}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *OfflineScan) GetTicketId() string {
@@ -530,7 +753,7 @@ type SyncScansRequest struct {
 
 func (x *SyncScansRequest) Reset() {
 	*x = SyncScansRequest{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[7]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -542,7 +765,7 @@ func (x *SyncScansRequest) String() string {
 func (*SyncScansRequest) ProtoMessage() {}
 
 func (x *SyncScansRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[7]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -555,7 +778,7 @@ func (x *SyncScansRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncScansRequest.ProtoReflect.Descriptor instead.
 func (*SyncScansRequest) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{7}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SyncScansRequest) GetEventId() string {
@@ -593,7 +816,7 @@ type SyncResult struct {
 
 func (x *SyncResult) Reset() {
 	*x = SyncResult{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[8]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +828,7 @@ func (x *SyncResult) String() string {
 func (*SyncResult) ProtoMessage() {}
 
 func (x *SyncResult) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[8]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +841,7 @@ func (x *SyncResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncResult.ProtoReflect.Descriptor instead.
 func (*SyncResult) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{8}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SyncResult) GetTicketId() string {
@@ -651,7 +874,7 @@ type SyncScansResponse struct {
 
 func (x *SyncScansResponse) Reset() {
 	*x = SyncScansResponse{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[9]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -663,7 +886,7 @@ func (x *SyncScansResponse) String() string {
 func (*SyncScansResponse) ProtoMessage() {}
 
 func (x *SyncScansResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[9]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -676,7 +899,7 @@ func (x *SyncScansResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncScansResponse.ProtoReflect.Descriptor instead.
 func (*SyncScansResponse) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{9}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SyncScansResponse) GetResults() []*SyncResult {
@@ -695,7 +918,7 @@ type GetStatsRequest struct {
 
 func (x *GetStatsRequest) Reset() {
 	*x = GetStatsRequest{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[10]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -707,7 +930,7 @@ func (x *GetStatsRequest) String() string {
 func (*GetStatsRequest) ProtoMessage() {}
 
 func (x *GetStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[10]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -720,7 +943,7 @@ func (x *GetStatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatsRequest.ProtoReflect.Descriptor instead.
 func (*GetStatsRequest) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{10}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetStatsRequest) GetEventId() string {
@@ -741,7 +964,7 @@ type TierStats struct {
 
 func (x *TierStats) Reset() {
 	*x = TierStats{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[11]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -753,7 +976,7 @@ func (x *TierStats) String() string {
 func (*TierStats) ProtoMessage() {}
 
 func (x *TierStats) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[11]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -766,7 +989,7 @@ func (x *TierStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TierStats.ProtoReflect.Descriptor instead.
 func (*TierStats) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{11}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *TierStats) GetTierName() string {
@@ -804,7 +1027,7 @@ type RecentScan struct {
 
 func (x *RecentScan) Reset() {
 	*x = RecentScan{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[12]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -816,7 +1039,7 @@ func (x *RecentScan) String() string {
 func (*RecentScan) ProtoMessage() {}
 
 func (x *RecentScan) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[12]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -829,7 +1052,7 @@ func (x *RecentScan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecentScan.ProtoReflect.Descriptor instead.
 func (*RecentScan) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{12}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RecentScan) GetResult() ScanResult {
@@ -891,7 +1114,7 @@ type GetStatsResponse struct {
 
 func (x *GetStatsResponse) Reset() {
 	*x = GetStatsResponse{}
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[13]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +1126,7 @@ func (x *GetStatsResponse) String() string {
 func (*GetStatsResponse) ProtoMessage() {}
 
 func (x *GetStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[13]
+	mi := &file_golan_checkin_v1_checkin_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -916,7 +1139,7 @@ func (x *GetStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatsResponse.ProtoReflect.Descriptor instead.
 func (*GetStatsResponse) Descriptor() ([]byte, []int) {
-	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{13}
+	return file_golan_checkin_v1_checkin_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetStatsResponse) GetTickets() int64 {
@@ -1000,7 +1223,28 @@ const file_golan_checkin_v1_checkin_proto_rawDesc = "" +
 	"\fScanResponse\x124\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x1c.golan.checkin.v1.ScanResultR\x06result\x123\n" +
 	"\x06ticket\x18\x02 \x01(\v2\x1b.golan.checkin.v1.AdmissionR\x06ticket\x12I\n" +
-	"\x13first_checked_in_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x10firstCheckedInAt\"/\n" +
+	"\x13first_checked_in_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x10firstCheckedInAt\"\xa2\x01\n" +
+	"\x14ListAttendeesRequest\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x14\n" +
+	"\x05query\x18\x02 \x01(\tR\x05query\x12\x1d\n" +
+	"\n" +
+	"checked_in\x18\x03 \x01(\tR\tcheckedIn\x12\x1b\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x05 \x01(\tR\tpageToken\"\xb9\x01\n" +
+	"\bAttendee\x12\x1b\n" +
+	"\tticket_id\x18\x01 \x01(\tR\bticketId\x12\x1f\n" +
+	"\vholder_name\x18\x02 \x01(\tR\n" +
+	"holderName\x12\x1b\n" +
+	"\ttier_name\x18\x03 \x01(\tR\btierName\x12\x12\n" +
+	"\x04code\x18\x04 \x01(\tR\x04code\x12>\n" +
+	"\rchecked_in_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vcheckedInAt\"\xae\x01\n" +
+	"\x15ListAttendeesResponse\x128\n" +
+	"\tattendees\x18\x01 \x03(\v2\x1a.golan.checkin.v1.AttendeeR\tattendees\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x14\n" +
+	"\x05total\x18\x03 \x01(\x03R\x05total\x12\x1d\n" +
+	"\n" +
+	"checked_in\x18\x04 \x01(\x03R\tcheckedIn\"/\n" +
 	"\x12GetManifestRequest\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\"\xd6\x01\n" +
 	"\x0eManifestTicket\x12\x1b\n" +
@@ -1068,10 +1312,11 @@ const file_golan_checkin_v1_checkin_proto_rawDesc = "" +
 	"\x17SCAN_RESULT_WRONG_EVENT\x10\x05\x12\x14\n" +
 	"\x10SCAN_RESULT_VOID\x10\x06\x12 \n" +
 	"\x1cSCAN_RESULT_TRANSFER_PENDING\x10\a\x12\x19\n" +
-	"\x15SCAN_RESULT_WRONG_DAY\x10\b2\xaa\x04\n" +
+	"\x15SCAN_RESULT_WRONG_DAY\x10\b2\xc2\x05\n" +
 	"\x0eCheckinService\x12x\n" +
 	"\x04Scan\x12\x1d.golan.checkin.v1.ScanRequest\x1a\x1e.golan.checkin.v1.ScanResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/events/{event_id}/checkin/scan\x12\x8e\x01\n" +
-	"\vGetManifest\x12$.golan.checkin.v1.GetManifestRequest\x1a%.golan.checkin.v1.GetManifestResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/events/{event_id}/checkin/manifest\x12\x87\x01\n" +
+	"\vGetManifest\x12$.golan.checkin.v1.GetManifestRequest\x1a%.golan.checkin.v1.GetManifestResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/events/{event_id}/checkin/manifest\x12\x95\x01\n" +
+	"\rListAttendees\x12&.golan.checkin.v1.ListAttendeesRequest\x1a'.golan.checkin.v1.ListAttendeesResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/events/{event_id}/checkin/attendees\x12\x87\x01\n" +
 	"\tSyncScans\x12\".golan.checkin.v1.SyncScansRequest\x1a#.golan.checkin.v1.SyncScansResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/events/{event_id}/checkin/sync\x12\x82\x01\n" +
 	"\bGetStats\x12!.golan.checkin.v1.GetStatsRequest\x1a\".golan.checkin.v1.GetStatsResponse\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/events/{event_id}/checkin/statsBFZDgithub.com/UnknowUser0/golan-event/gen/go/golan/checkin/v1;checkinv1b\x06proto3"
 
@@ -1088,55 +1333,62 @@ func file_golan_checkin_v1_checkin_proto_rawDescGZIP() []byte {
 }
 
 var file_golan_checkin_v1_checkin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_golan_checkin_v1_checkin_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_golan_checkin_v1_checkin_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_golan_checkin_v1_checkin_proto_goTypes = []any{
 	(ScanResult)(0),               // 0: golan.checkin.v1.ScanResult
 	(*Admission)(nil),             // 1: golan.checkin.v1.Admission
 	(*ScanRequest)(nil),           // 2: golan.checkin.v1.ScanRequest
 	(*ScanResponse)(nil),          // 3: golan.checkin.v1.ScanResponse
-	(*GetManifestRequest)(nil),    // 4: golan.checkin.v1.GetManifestRequest
-	(*ManifestTicket)(nil),        // 5: golan.checkin.v1.ManifestTicket
-	(*GetManifestResponse)(nil),   // 6: golan.checkin.v1.GetManifestResponse
-	(*OfflineScan)(nil),           // 7: golan.checkin.v1.OfflineScan
-	(*SyncScansRequest)(nil),      // 8: golan.checkin.v1.SyncScansRequest
-	(*SyncResult)(nil),            // 9: golan.checkin.v1.SyncResult
-	(*SyncScansResponse)(nil),     // 10: golan.checkin.v1.SyncScansResponse
-	(*GetStatsRequest)(nil),       // 11: golan.checkin.v1.GetStatsRequest
-	(*TierStats)(nil),             // 12: golan.checkin.v1.TierStats
-	(*RecentScan)(nil),            // 13: golan.checkin.v1.RecentScan
-	(*GetStatsResponse)(nil),      // 14: golan.checkin.v1.GetStatsResponse
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(*ListAttendeesRequest)(nil),  // 4: golan.checkin.v1.ListAttendeesRequest
+	(*Attendee)(nil),              // 5: golan.checkin.v1.Attendee
+	(*ListAttendeesResponse)(nil), // 6: golan.checkin.v1.ListAttendeesResponse
+	(*GetManifestRequest)(nil),    // 7: golan.checkin.v1.GetManifestRequest
+	(*ManifestTicket)(nil),        // 8: golan.checkin.v1.ManifestTicket
+	(*GetManifestResponse)(nil),   // 9: golan.checkin.v1.GetManifestResponse
+	(*OfflineScan)(nil),           // 10: golan.checkin.v1.OfflineScan
+	(*SyncScansRequest)(nil),      // 11: golan.checkin.v1.SyncScansRequest
+	(*SyncResult)(nil),            // 12: golan.checkin.v1.SyncResult
+	(*SyncScansResponse)(nil),     // 13: golan.checkin.v1.SyncScansResponse
+	(*GetStatsRequest)(nil),       // 14: golan.checkin.v1.GetStatsRequest
+	(*TierStats)(nil),             // 15: golan.checkin.v1.TierStats
+	(*RecentScan)(nil),            // 16: golan.checkin.v1.RecentScan
+	(*GetStatsResponse)(nil),      // 17: golan.checkin.v1.GetStatsResponse
+	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
 }
 var file_golan_checkin_v1_checkin_proto_depIdxs = []int32{
 	0,  // 0: golan.checkin.v1.ScanResponse.result:type_name -> golan.checkin.v1.ScanResult
 	1,  // 1: golan.checkin.v1.ScanResponse.ticket:type_name -> golan.checkin.v1.Admission
-	15, // 2: golan.checkin.v1.ScanResponse.first_checked_in_at:type_name -> google.protobuf.Timestamp
-	15, // 3: golan.checkin.v1.ManifestTicket.checked_in_at:type_name -> google.protobuf.Timestamp
-	5,  // 4: golan.checkin.v1.GetManifestResponse.tickets:type_name -> golan.checkin.v1.ManifestTicket
-	15, // 5: golan.checkin.v1.GetManifestResponse.server_time:type_name -> google.protobuf.Timestamp
-	15, // 6: golan.checkin.v1.OfflineScan.scanned_at:type_name -> google.protobuf.Timestamp
-	7,  // 7: golan.checkin.v1.SyncScansRequest.scans:type_name -> golan.checkin.v1.OfflineScan
-	0,  // 8: golan.checkin.v1.SyncResult.result:type_name -> golan.checkin.v1.ScanResult
-	15, // 9: golan.checkin.v1.SyncResult.first_checked_in_at:type_name -> google.protobuf.Timestamp
-	9,  // 10: golan.checkin.v1.SyncScansResponse.results:type_name -> golan.checkin.v1.SyncResult
-	0,  // 11: golan.checkin.v1.RecentScan.result:type_name -> golan.checkin.v1.ScanResult
-	15, // 12: golan.checkin.v1.RecentScan.at:type_name -> google.protobuf.Timestamp
-	12, // 13: golan.checkin.v1.GetStatsResponse.tiers:type_name -> golan.checkin.v1.TierStats
-	13, // 14: golan.checkin.v1.GetStatsResponse.recent:type_name -> golan.checkin.v1.RecentScan
-	15, // 15: golan.checkin.v1.GetStatsResponse.server_time:type_name -> google.protobuf.Timestamp
-	2,  // 16: golan.checkin.v1.CheckinService.Scan:input_type -> golan.checkin.v1.ScanRequest
-	4,  // 17: golan.checkin.v1.CheckinService.GetManifest:input_type -> golan.checkin.v1.GetManifestRequest
-	8,  // 18: golan.checkin.v1.CheckinService.SyncScans:input_type -> golan.checkin.v1.SyncScansRequest
-	11, // 19: golan.checkin.v1.CheckinService.GetStats:input_type -> golan.checkin.v1.GetStatsRequest
-	3,  // 20: golan.checkin.v1.CheckinService.Scan:output_type -> golan.checkin.v1.ScanResponse
-	6,  // 21: golan.checkin.v1.CheckinService.GetManifest:output_type -> golan.checkin.v1.GetManifestResponse
-	10, // 22: golan.checkin.v1.CheckinService.SyncScans:output_type -> golan.checkin.v1.SyncScansResponse
-	14, // 23: golan.checkin.v1.CheckinService.GetStats:output_type -> golan.checkin.v1.GetStatsResponse
-	20, // [20:24] is the sub-list for method output_type
-	16, // [16:20] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	18, // 2: golan.checkin.v1.ScanResponse.first_checked_in_at:type_name -> google.protobuf.Timestamp
+	18, // 3: golan.checkin.v1.Attendee.checked_in_at:type_name -> google.protobuf.Timestamp
+	5,  // 4: golan.checkin.v1.ListAttendeesResponse.attendees:type_name -> golan.checkin.v1.Attendee
+	18, // 5: golan.checkin.v1.ManifestTicket.checked_in_at:type_name -> google.protobuf.Timestamp
+	8,  // 6: golan.checkin.v1.GetManifestResponse.tickets:type_name -> golan.checkin.v1.ManifestTicket
+	18, // 7: golan.checkin.v1.GetManifestResponse.server_time:type_name -> google.protobuf.Timestamp
+	18, // 8: golan.checkin.v1.OfflineScan.scanned_at:type_name -> google.protobuf.Timestamp
+	10, // 9: golan.checkin.v1.SyncScansRequest.scans:type_name -> golan.checkin.v1.OfflineScan
+	0,  // 10: golan.checkin.v1.SyncResult.result:type_name -> golan.checkin.v1.ScanResult
+	18, // 11: golan.checkin.v1.SyncResult.first_checked_in_at:type_name -> google.protobuf.Timestamp
+	12, // 12: golan.checkin.v1.SyncScansResponse.results:type_name -> golan.checkin.v1.SyncResult
+	0,  // 13: golan.checkin.v1.RecentScan.result:type_name -> golan.checkin.v1.ScanResult
+	18, // 14: golan.checkin.v1.RecentScan.at:type_name -> google.protobuf.Timestamp
+	15, // 15: golan.checkin.v1.GetStatsResponse.tiers:type_name -> golan.checkin.v1.TierStats
+	16, // 16: golan.checkin.v1.GetStatsResponse.recent:type_name -> golan.checkin.v1.RecentScan
+	18, // 17: golan.checkin.v1.GetStatsResponse.server_time:type_name -> google.protobuf.Timestamp
+	2,  // 18: golan.checkin.v1.CheckinService.Scan:input_type -> golan.checkin.v1.ScanRequest
+	7,  // 19: golan.checkin.v1.CheckinService.GetManifest:input_type -> golan.checkin.v1.GetManifestRequest
+	4,  // 20: golan.checkin.v1.CheckinService.ListAttendees:input_type -> golan.checkin.v1.ListAttendeesRequest
+	11, // 21: golan.checkin.v1.CheckinService.SyncScans:input_type -> golan.checkin.v1.SyncScansRequest
+	14, // 22: golan.checkin.v1.CheckinService.GetStats:input_type -> golan.checkin.v1.GetStatsRequest
+	3,  // 23: golan.checkin.v1.CheckinService.Scan:output_type -> golan.checkin.v1.ScanResponse
+	9,  // 24: golan.checkin.v1.CheckinService.GetManifest:output_type -> golan.checkin.v1.GetManifestResponse
+	6,  // 25: golan.checkin.v1.CheckinService.ListAttendees:output_type -> golan.checkin.v1.ListAttendeesResponse
+	13, // 26: golan.checkin.v1.CheckinService.SyncScans:output_type -> golan.checkin.v1.SyncScansResponse
+	17, // 27: golan.checkin.v1.CheckinService.GetStats:output_type -> golan.checkin.v1.GetStatsResponse
+	23, // [23:28] is the sub-list for method output_type
+	18, // [18:23] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_golan_checkin_v1_checkin_proto_init() }
@@ -1150,7 +1402,7 @@ func file_golan_checkin_v1_checkin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_checkin_v1_checkin_proto_rawDesc), len(file_golan_checkin_v1_checkin_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   14,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

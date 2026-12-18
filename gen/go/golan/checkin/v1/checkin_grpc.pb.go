@@ -19,10 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CheckinService_Scan_FullMethodName        = "/golan.checkin.v1.CheckinService/Scan"
-	CheckinService_GetManifest_FullMethodName = "/golan.checkin.v1.CheckinService/GetManifest"
-	CheckinService_SyncScans_FullMethodName   = "/golan.checkin.v1.CheckinService/SyncScans"
-	CheckinService_GetStats_FullMethodName    = "/golan.checkin.v1.CheckinService/GetStats"
+	CheckinService_Scan_FullMethodName          = "/golan.checkin.v1.CheckinService/Scan"
+	CheckinService_GetManifest_FullMethodName   = "/golan.checkin.v1.CheckinService/GetManifest"
+	CheckinService_ListAttendees_FullMethodName = "/golan.checkin.v1.CheckinService/ListAttendees"
+	CheckinService_SyncScans_FullMethodName     = "/golan.checkin.v1.CheckinService/SyncScans"
+	CheckinService_GetStats_FullMethodName      = "/golan.checkin.v1.CheckinService/GetStats"
 )
 
 // CheckinServiceClient is the client API for CheckinService service.
@@ -37,6 +38,9 @@ type CheckinServiceClient interface {
 	// Everything a scanner needs to keep working without a network: each
 	// valid ticket with its QR key. Download before doors open.
 	GetManifest(ctx context.Context, in *GetManifestRequest, opts ...grpc.CallOption) (*GetManifestResponse, error)
+	// The attendee list for the organizer's screen: searchable, filterable and
+	// paged, so a big event never has to be downloaded whole (no QR keys here).
+	ListAttendees(ctx context.Context, in *ListAttendeesRequest, opts ...grpc.CallOption) (*ListAttendeesResponse, error)
 	// Uploads check-ins made offline. The earliest upload of a ticket wins;
 	// later ones come back as duplicates so staff can follow up.
 	SyncScans(ctx context.Context, in *SyncScansRequest, opts ...grpc.CallOption) (*SyncScansResponse, error)
@@ -67,6 +71,16 @@ func (c *checkinServiceClient) GetManifest(ctx context.Context, in *GetManifestR
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetManifestResponse)
 	err := c.cc.Invoke(ctx, CheckinService_GetManifest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *checkinServiceClient) ListAttendees(ctx context.Context, in *ListAttendeesRequest, opts ...grpc.CallOption) (*ListAttendeesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAttendeesResponse)
+	err := c.cc.Invoke(ctx, CheckinService_ListAttendees_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -105,6 +119,9 @@ type CheckinServiceServer interface {
 	// Everything a scanner needs to keep working without a network: each
 	// valid ticket with its QR key. Download before doors open.
 	GetManifest(context.Context, *GetManifestRequest) (*GetManifestResponse, error)
+	// The attendee list for the organizer's screen: searchable, filterable and
+	// paged, so a big event never has to be downloaded whole (no QR keys here).
+	ListAttendees(context.Context, *ListAttendeesRequest) (*ListAttendeesResponse, error)
 	// Uploads check-ins made offline. The earliest upload of a ticket wins;
 	// later ones come back as duplicates so staff can follow up.
 	SyncScans(context.Context, *SyncScansRequest) (*SyncScansResponse, error)
@@ -126,6 +143,9 @@ func (UnimplementedCheckinServiceServer) Scan(context.Context, *ScanRequest) (*S
 }
 func (UnimplementedCheckinServiceServer) GetManifest(context.Context, *GetManifestRequest) (*GetManifestResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetManifest not implemented")
+}
+func (UnimplementedCheckinServiceServer) ListAttendees(context.Context, *ListAttendeesRequest) (*ListAttendeesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAttendees not implemented")
 }
 func (UnimplementedCheckinServiceServer) SyncScans(context.Context, *SyncScansRequest) (*SyncScansResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncScans not implemented")
@@ -190,6 +210,24 @@ func _CheckinService_GetManifest_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CheckinService_ListAttendees_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAttendeesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CheckinServiceServer).ListAttendees(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CheckinService_ListAttendees_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CheckinServiceServer).ListAttendees(ctx, req.(*ListAttendeesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CheckinService_SyncScans_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SyncScansRequest)
 	if err := dec(in); err != nil {
@@ -240,6 +278,10 @@ var CheckinService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetManifest",
 			Handler:    _CheckinService_GetManifest_Handler,
+		},
+		{
+			MethodName: "ListAttendees",
+			Handler:    _CheckinService_ListAttendees_Handler,
 		},
 		{
 			MethodName: "SyncScans",

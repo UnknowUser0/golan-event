@@ -27,6 +27,7 @@ import (
 	"github.com/UnknowUser0/golan-event/pkg/auth"
 	"github.com/UnknowUser0/golan-event/pkg/kafka"
 	"github.com/UnknowUser0/golan-event/pkg/outbox"
+	"github.com/UnknowUser0/golan-event/pkg/paging"
 	"github.com/UnknowUser0/golan-event/pkg/realtime"
 	"github.com/UnknowUser0/golan-event/pkg/ticketqr"
 )
@@ -325,6 +326,61 @@ func (s *Server) GetManifest(ctx context.Context, r *checkinv1.GetManifestReques
 	// The manifest holds every QR key of the event: record who took one.
 	slog.Info("checkin: manifest downloaded", "event", ev, "user", c.Sub, "tickets", len(list))
 	return &checkinv1.GetManifestResponse{Tickets: list, ServerTime: timestamppb.New(s.Now())}, nil
+}
+
+func (s *Server) ListAttendees(ctx context.Context, r *checkinv1.ListAttendeesRequest) (*checkinv1.ListAttendeesResponse, error) {
+	_, ev, err := s.staff(ctx, r.GetEventId())
+	if err != nil {
+		return nil, err
+	}
+	day, err := s.dayOf(ctx, ev, s.Now())
+	if err != nil {
+		return nil, err
+	}
+	if f := r.GetCheckedIn(); f != "" && f != "in" && f != "out" {
+		return nil, status.Error(codes.InvalidArgument, `checked_in must be "in", "out" or empty`)
+	}
+	q := strings.TrimSpace(r.GetQuery())
+	if len(q) > 80 {
+		q = q[:80]
+	}
+	const from = `FROM gate_tickets g LEFT JOIN checkins c ON c.ticket_id = g.ticket_id AND c.day = $2
+		WHERE g.event_id = $1 AND g.status IN ('valid', 'used') AND g.tier_day IN (0, $2)`
+	resp := &checkinv1.ListAttendeesResponse{}
+	if err := s.DB.QueryRow(ctx, `SELECT count(*), count(c.checked_in_at) `+from, ev, day).Scan(&resp.Total, &resp.CheckedIn); err != nil {
+		return nil, err
+	}
+	limit, offset := paging.Parse(r.GetPageToken(), r.GetPageSize(), 25, 200)
+	// strpos, not ILIKE: a % or _ typed in the search box means itself.
+	rows, err := s.DB.Query(ctx, `SELECT g.ticket_id, g.holder_name, g.tier_name, g.code, c.checked_in_at `+from+`
+		AND ($3 = '' OR strpos(lower(g.holder_name), lower($3)) > 0 OR strpos(lower(g.code), lower($3)) > 0)
+		AND ($4 = '' OR ($4 = 'in' AND c.checked_in_at IS NOT NULL) OR ($4 = 'out' AND c.checked_in_at IS NULL))
+		ORDER BY g.holder_name, g.ticket_id LIMIT $5 OFFSET $6`, ev, day, q, r.GetCheckedIn(), limit+1, offset)
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (*checkinv1.Attendee, error) {
+		var a checkinv1.Attendee
+		var id uuid.UUID
+		var at *time.Time
+		if err := row.Scan(&id, &a.HolderName, &a.TierName, &a.Code, &at); err != nil {
+			return nil, err
+		}
+		a.TicketId = id.String()
+		if at != nil {
+			a.CheckedInAt = timestamppb.New(*at)
+		}
+		return &a, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	resp.NextPageToken = paging.Next(offset, limit, len(list))
+	if len(list) > limit {
+		list = list[:limit]
+	}
+	resp.Attendees = list
+	return resp, nil
 }
 
 func (s *Server) SyncScans(ctx context.Context, r *checkinv1.SyncScansRequest) (*checkinv1.SyncScansResponse, error) {

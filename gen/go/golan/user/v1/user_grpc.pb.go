@@ -34,6 +34,8 @@ const (
 	UserService_GetSetupStatus_FullMethodName           = "/golan.user.v1.UserService/GetSetupStatus"
 	UserService_ClaimSuperAdmin_FullMethodName          = "/golan.user.v1.UserService/ClaimSuperAdmin"
 	UserService_SetUserRoles_FullMethodName             = "/golan.user.v1.UserService/SetUserRoles"
+	UserService_DeleteMyAccount_FullMethodName          = "/golan.user.v1.UserService/DeleteMyAccount"
+	UserService_GetUserAdmin_FullMethodName             = "/golan.user.v1.UserService/GetUserAdmin"
 	UserService_ListUsers_FullMethodName                = "/golan.user.v1.UserService/ListUsers"
 	UserService_ListAuditLog_FullMethodName             = "/golan.user.v1.UserService/ListAuditLog"
 )
@@ -77,6 +79,12 @@ type UserServiceClient interface {
 	ClaimSuperAdmin(ctx context.Context, in *ClaimSuperAdminRequest, opts ...grpc.CallOption) (*ClaimSuperAdminResponse, error)
 	// Needs roles.manage: replace the roles a user holds.
 	SetUserRoles(ctx context.Context, in *SetUserRolesRequest, opts ...grpc.CallOption) (*SetUserRolesResponse, error)
+	// The caller erases their own account: profile data is wiped, roles are
+	// dropped and the Logto identity is deleted. Orders and tickets stay (the
+	// books must balance) but no longer point at a person.
+	DeleteMyAccount(ctx context.Context, in *DeleteMyAccountRequest, opts ...grpc.CallOption) (*DeleteMyAccountResponse, error)
+	// Needs users.read: one user's profile for the admin detail page.
+	GetUserAdmin(ctx context.Context, in *GetUserAdminRequest, opts ...grpc.CallOption) (*GetUserAdminResponse, error)
 	// Super admin only.
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error)
 	// Super admin only: the platform audit trail (every service's admin and
@@ -242,6 +250,26 @@ func (c *userServiceClient) SetUserRoles(ctx context.Context, in *SetUserRolesRe
 	return out, nil
 }
 
+func (c *userServiceClient) DeleteMyAccount(ctx context.Context, in *DeleteMyAccountRequest, opts ...grpc.CallOption) (*DeleteMyAccountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteMyAccountResponse)
+	err := c.cc.Invoke(ctx, UserService_DeleteMyAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetUserAdmin(ctx context.Context, in *GetUserAdminRequest, opts ...grpc.CallOption) (*GetUserAdminResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserAdminResponse)
+	err := c.cc.Invoke(ctx, UserService_GetUserAdmin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userServiceClient) ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListUsersResponse)
@@ -301,6 +329,12 @@ type UserServiceServer interface {
 	ClaimSuperAdmin(context.Context, *ClaimSuperAdminRequest) (*ClaimSuperAdminResponse, error)
 	// Needs roles.manage: replace the roles a user holds.
 	SetUserRoles(context.Context, *SetUserRolesRequest) (*SetUserRolesResponse, error)
+	// The caller erases their own account: profile data is wiped, roles are
+	// dropped and the Logto identity is deleted. Orders and tickets stay (the
+	// books must balance) but no longer point at a person.
+	DeleteMyAccount(context.Context, *DeleteMyAccountRequest) (*DeleteMyAccountResponse, error)
+	// Needs users.read: one user's profile for the admin detail page.
+	GetUserAdmin(context.Context, *GetUserAdminRequest) (*GetUserAdminResponse, error)
 	// Super admin only.
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)
 	// Super admin only: the platform audit trail (every service's admin and
@@ -360,6 +394,12 @@ func (UnimplementedUserServiceServer) ClaimSuperAdmin(context.Context, *ClaimSup
 }
 func (UnimplementedUserServiceServer) SetUserRoles(context.Context, *SetUserRolesRequest) (*SetUserRolesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetUserRoles not implemented")
+}
+func (UnimplementedUserServiceServer) DeleteMyAccount(context.Context, *DeleteMyAccountRequest) (*DeleteMyAccountResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteMyAccount not implemented")
+}
+func (UnimplementedUserServiceServer) GetUserAdmin(context.Context, *GetUserAdminRequest) (*GetUserAdminResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserAdmin not implemented")
 }
 func (UnimplementedUserServiceServer) ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListUsers not implemented")
@@ -658,6 +698,42 @@ func _UserService_SetUserRoles_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_DeleteMyAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteMyAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).DeleteMyAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_DeleteMyAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).DeleteMyAccount(ctx, req.(*DeleteMyAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetUserAdmin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserAdminRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetUserAdmin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetUserAdmin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetUserAdmin(ctx, req.(*GetUserAdminRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _UserService_ListUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListUsersRequest)
 	if err := dec(in); err != nil {
@@ -760,6 +836,14 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetUserRoles",
 			Handler:    _UserService_SetUserRoles_Handler,
+		},
+		{
+			MethodName: "DeleteMyAccount",
+			Handler:    _UserService_DeleteMyAccount_Handler,
+		},
+		{
+			MethodName: "GetUserAdmin",
+			Handler:    _UserService_GetUserAdmin_Handler,
 		},
 		{
 			MethodName: "ListUsers",

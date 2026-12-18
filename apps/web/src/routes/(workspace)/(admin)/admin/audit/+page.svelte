@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Select from '@golan/ui/Select.svelte';
+	import Pager from '@golan/ui/Pager.svelte';
 	let { data } = $props();
 	const when = (iso: string) =>
 		new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(iso));
@@ -38,9 +39,7 @@
 		</tbody>
 	</table>
 </div>
-{#if data.next}
-	<a class="btn ghost" href="?{new URLSearchParams({ service: data.service, target: data.target, page: data.next })}">Lebih lama</a>
-{/if}
+<Pager next={data.next} nextHref={(t) => `?${new URLSearchParams({ service: data.service, target: data.target, page: t })}`} firstHref={data.page ? `?${new URLSearchParams({ service: data.service, target: data.target })}` : undefined} label="Halaman log" />
 
 <style>
 	.filters { align-items: end; }

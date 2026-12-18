@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '@golan/ui/Icon.svelte';
+	import Pager from '@golan/ui/Pager.svelte';
 	import { formatRupiah, formatShort } from '@golan/ui/format';
 	let { data } = $props();
 	// Ledger kinds are internal names; show them readable and fall back to the raw name.
@@ -10,6 +11,7 @@
 
 <h1>Mutasi saldo</h1>
 <p class="muted">Setiap uang masuk dan keluar dari saldo {data.org.name}. Plus menambah saldo, minus mengurangi.</p>
+<a class="btn soft csv" href="mutasi/csv" download>Unduh CSV</a>
 
 {#if data.entries.length}
 	<div class="card tablewrap">
@@ -28,12 +30,13 @@
 			</tbody>
 		</table>
 	</div>
-	{#if data.next}<p><a class="btn soft" href="?halaman={encodeURIComponent(data.next)}">Lebih lama <Icon name="arrow-right" size={18} /></a></p>{/if}
+	<Pager next={data.next} nextHref={(t) => `?halaman=${encodeURIComponent(t)}`} firstHref={data.first ? '?' : undefined} label="Halaman mutasi" />
 {:else}
 	<div class="card empty"><Icon name="wallet" size={32} /><p>Belum ada mutasi. Penjualan pertama akan muncul di sini.</p></div>
 {/if}
 
 <style>
+	.csv { justify-self: start; }
 	.tablewrap { overflow-x: auto; padding: var(--space-2); }
 	.r { text-align: right; white-space: nowrap; }
 	.mono { font-family: ui-monospace, monospace; font-size: var(--text-xs); word-break: break-all; }

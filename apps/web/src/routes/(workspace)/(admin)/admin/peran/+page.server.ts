@@ -6,11 +6,12 @@ export type Role = { id: string; name: string; description: string; system: bool
 
 export const load: PageServerLoad = async (event) => {
 	const q = event.url.searchParams.get('q') ?? '';
+	const page = event.url.searchParams.get('page') ?? '';
 	const [roles, users] = await Promise.all([
 		api<{ roles?: Role[]; catalog?: { id: string; description: string }[] }>(event, '/api/v1/admin/roles'),
-		api<{ users?: User[] }>(event, `/api/v1/admin/users?${new URLSearchParams({ query: q, pageSize: '50' })}`)
+		api<{ users?: User[]; nextPageToken?: string }>(event, `/api/v1/admin/users?${new URLSearchParams({ query: q, pageSize: '20', ...(page ? { pageToken: page } : {}) })}`)
 	]);
-	return { roles: roles.roles ?? [], catalog: roles.catalog ?? [], users: users.users ?? [], q };
+	return { roles: roles.roles ?? [], catalog: roles.catalog ?? [], users: users.users ?? [], next: users.nextPageToken ?? '', page, q };
 };
 
 export const actions: Actions = {
