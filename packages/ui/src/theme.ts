@@ -1,6 +1,5 @@
 // Light/dark switch. The first paint is set by the inline script in app.html;
-// this module flips it: to night with fireworks, back to day with a circular reveal.
-import { fireworks } from './fireworks';
+// this module flips it behind a curtain of five paper strips in the brand colours.
 export type Theme = 'light' | 'dark';
 const KEY = 'golan-theme';
 const META: Record<Theme, string> = { light: '#F7F8FC', dark: '#0A0E26' };
@@ -13,45 +12,30 @@ export function applyTheme(t: Theme) {
 	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', META[t]);
 }
 
-/** The new theme grows as a circle from (x, y) over `ms`. */
-async function reveal(next: Theme, x: number, y: number, ms: number) {
-	const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-	document.documentElement.classList.add('theming');
-	const t = document.startViewTransition(() => applyTheme(next));
-	try {
-		await t.ready;
-		document.documentElement.animate(
-			{ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-			{ duration: ms, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
-		);
-		await t.finished;
-	} finally {
-		document.documentElement.classList.remove('theming');
-	}
-}
+const STRIPS = ['#FF2E7E', '#F5B700', '#FF5A1F', '#1538D6', '#0E1330'];
 
-export async function toggleTheme(from?: HTMLElement): Promise<Theme> {
+export async function toggleTheme(): Promise<Theme> {
 	const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
-	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	if (reduce) {
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		applyTheme(next);
 		return next;
 	}
-	const r = (from ?? document.body).getBoundingClientRect();
-	const x = r.left + r.width / 2;
-	const y = r.top + r.height / 2;
-	if (next === 'dark') {
-		// Night falls from the first burst. Without view transitions the show still plays.
-		let turned: Promise<void> | undefined;
-		const show = fireworks({ x, y }, (at) => {
-			turned = 'startViewTransition' in document ? reveal(next, at.x, at.y, 800) : Promise.resolve(applyTheme(next));
-		});
-		await Promise.race([show, new Promise((ok) => setTimeout(ok, 700))]); // burst is at ~520 ms
-		if (turned) await turned;
-		else applyTheme(next); // frames paused (hidden tab): never leave the switch undone
-		return next;
+	const strips = STRIPS.map((c, i) => {
+		const s = document.createElement('div');
+		s.setAttribute('aria-hidden', 'true');
+		s.style.cssText = `position:fixed;top:0;bottom:0;z-index:2147483000;pointer-events:none;background:${c};left:${i * 20}%;width:20.2%;transform:translateY(-101%)`;
+		document.body.append(s);
+		return s;
+	});
+	const run = (to: string[], ease: string) =>
+		Promise.all(strips.map((s, i) => s.animate({ transform: to }, { duration: 340, delay: i * 70, easing: ease, fill: 'forwards' }).finished.catch(() => {})));
+	try {
+		await run(['translateY(-101%)', 'translateY(0)'], 'cubic-bezier(.2,.8,.2,1)');
+		applyTheme(next);
+		await run(['translateY(0)', 'translateY(101%)'], 'cubic-bezier(.8,0,.8,.2)');
+	} finally {
+		strips.forEach((s) => s.remove());
+		if (currentTheme() !== next) applyTheme(next); // never leave the switch undone
 	}
-	if (!document.startViewTransition) applyTheme(next);
-	else await reveal(next, x, y, 650);
 	return next;
 }

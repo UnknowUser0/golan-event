@@ -21,6 +21,9 @@
 	let btn = $state<HTMLButtonElement>();
 	let vy = $state(now.getFullYear());
 	let vm = $state(now.getMonth());
+	// Tapping the month title jumps by month and year (a birth date is decades away).
+	let jump = $state(false);
+	const years = Array.from({ length: 111 }, (_, i) => now.getFullYear() + 10 - i);
 	const text = $derived.by(() => {
 		if (!value) return '';
 		const date = cur.y ? `${cur.d} ${MONTHS[cur.m - 1].slice(0, 3)} ${cur.y}` : '';
@@ -41,6 +44,7 @@
 	}
 	function show() {
 		if (cur.y) { vy = cur.y; vm = cur.m - 1; }
+		jump = false;
 		open = true;
 	}
 	function go(delta: number) {
@@ -68,9 +72,20 @@
 		{#if mode !== 'time'}
 			<div class="head">
 				<button type="button" aria-label="Bulan sebelumnya" onclick={() => go(-1)}><Icon name="prev" size={18} /></button>
-				<strong>{MONTHS[vm]} {vy}</strong>
+				<button type="button" class="ttl" aria-expanded={jump} aria-label="Pilih bulan dan tahun" onclick={() => (jump = !jump)}>{MONTHS[vm]} {vy}</button>
 				<button type="button" aria-label="Bulan berikutnya" onclick={() => go(1)}><Icon name="next" size={18} /></button>
 			</div>
+			{#if jump}
+				<div class="time jump" use:scrollSel>
+					<div class="col" role="listbox" aria-label="Bulan">
+						{#each MONTHS as mn, i}<button type="button" class:on={vm === i} onclick={() => (vm = i)}>{mn}</button>{/each}
+					</div>
+					<div class="col" role="listbox" aria-label="Tahun">
+						{#each years as y}<button type="button" class:on={vy === y} onclick={() => (vy = y)}>{y}</button>{/each}
+					</div>
+				</div>
+				<div class="foot"><span></span><button type="button" class="done" onclick={() => (jump = false)}>Pilih</button></div>
+			{:else}
 			<div class="grid" role="grid">
 				{#each DAYS as d}<span class="dow">{d}</span>{/each}
 				{#each cells as c}
@@ -79,6 +94,7 @@
 					{:else}<span></span>{/if}
 				{/each}
 			</div>
+			{/if}
 		{/if}
 		{#if mode !== 'date'}
 			<div class="time" use:scrollSel>
@@ -91,7 +107,7 @@
 				</div>
 			</div>
 		{/if}
-		<div class="foot">
+		<div class="foot" hidden={jump}>
 			{#if mode !== 'time'}<button type="button" class="lnk" onclick={today}>Hari ini</button>{:else}<span></span>{/if}
 			{#if !required && value}<button type="button" class="lnk" onclick={() => { value = ''; open = false; }}>Hapus</button>{/if}
 			<button type="button" class="done" onclick={() => { open = false; btn?.focus(); }}>Selesai</button>
@@ -108,6 +124,12 @@
 	@keyframes golan-pop-menu { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 	.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 	.head button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-on-primary-soft); cursor: pointer; }
+	.head .ttl { width: auto; height: 44px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-weight: var(--weight-extrabold); }
+	.head .ttl:hover { background: var(--color-primary-soft); }
+	.jump { border-top: 0; margin-top: 0; padding-top: 0; }
+	.jump .col { height: 220px; }
+	.jump .col button { min-width: 96px; }
+	.foot[hidden] { display: none; }
 	.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
 	.dow { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-bold); padding-block: 4px; }
 	.day { aspect-ratio: 1; min-height: 38px; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background var(--duration-fast), scale var(--duration-base) var(--ease-out); }

@@ -19,17 +19,23 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserService_GetMe_FullMethodName           = "/golan.user.v1.UserService/GetMe"
-	UserService_GetUser_FullMethodName         = "/golan.user.v1.UserService/GetUser"
-	UserService_FindUserByEmail_FullMethodName = "/golan.user.v1.UserService/FindUserByEmail"
-	UserService_IsSuperAdmin_FullMethodName    = "/golan.user.v1.UserService/IsSuperAdmin"
-	UserService_HasPermission_FullMethodName   = "/golan.user.v1.UserService/HasPermission"
-	UserService_ListRoles_FullMethodName       = "/golan.user.v1.UserService/ListRoles"
-	UserService_SaveRole_FullMethodName        = "/golan.user.v1.UserService/SaveRole"
-	UserService_DeleteRole_FullMethodName      = "/golan.user.v1.UserService/DeleteRole"
-	UserService_SetUserRoles_FullMethodName    = "/golan.user.v1.UserService/SetUserRoles"
-	UserService_ListUsers_FullMethodName       = "/golan.user.v1.UserService/ListUsers"
-	UserService_ListAuditLog_FullMethodName    = "/golan.user.v1.UserService/ListAuditLog"
+	UserService_GetMe_FullMethodName                    = "/golan.user.v1.UserService/GetMe"
+	UserService_GetUser_FullMethodName                  = "/golan.user.v1.UserService/GetUser"
+	UserService_FindUserByEmail_FullMethodName          = "/golan.user.v1.UserService/FindUserByEmail"
+	UserService_IsSuperAdmin_FullMethodName             = "/golan.user.v1.UserService/IsSuperAdmin"
+	UserService_HasPermission_FullMethodName            = "/golan.user.v1.UserService/HasPermission"
+	UserService_ListRoles_FullMethodName                = "/golan.user.v1.UserService/ListRoles"
+	UserService_SaveRole_FullMethodName                 = "/golan.user.v1.UserService/SaveRole"
+	UserService_DeleteRole_FullMethodName               = "/golan.user.v1.UserService/DeleteRole"
+	UserService_CompleteOnboarding_FullMethodName       = "/golan.user.v1.UserService/CompleteOnboarding"
+	UserService_UpdateProfile_FullMethodName            = "/golan.user.v1.UserService/UpdateProfile"
+	UserService_StartPhoneVerification_FullMethodName   = "/golan.user.v1.UserService/StartPhoneVerification"
+	UserService_ConfirmPhoneVerification_FullMethodName = "/golan.user.v1.UserService/ConfirmPhoneVerification"
+	UserService_GetSetupStatus_FullMethodName           = "/golan.user.v1.UserService/GetSetupStatus"
+	UserService_ClaimSuperAdmin_FullMethodName          = "/golan.user.v1.UserService/ClaimSuperAdmin"
+	UserService_SetUserRoles_FullMethodName             = "/golan.user.v1.UserService/SetUserRoles"
+	UserService_ListUsers_FullMethodName                = "/golan.user.v1.UserService/ListUsers"
+	UserService_ListAuditLog_FullMethodName             = "/golan.user.v1.UserService/ListAuditLog"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -57,6 +63,18 @@ type UserServiceClient interface {
 	SaveRole(ctx context.Context, in *SaveRoleRequest, opts ...grpc.CallOption) (*SaveRoleResponse, error)
 	// Needs roles.manage: delete a custom role that nobody holds.
 	DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...grpc.CallOption) (*DeleteRoleResponse, error)
+	// First sign-in setup: name, birth date, gender and where the person lives.
+	CompleteOnboarding(ctx context.Context, in *CompleteOnboardingRequest, opts ...grpc.CallOption) (*CompleteOnboardingResponse, error)
+	// Display name, photo and banner. Media ids come from media-svc uploads.
+	UpdateProfile(ctx context.Context, in *UpdateProfileRequest, opts ...grpc.CallOption) (*UpdateProfileResponse, error)
+	// Sends a 6-digit code to the number over WhatsApp (WAHA).
+	StartPhoneVerification(ctx context.Context, in *StartPhoneVerificationRequest, opts ...grpc.CallOption) (*StartPhoneVerificationResponse, error)
+	ConfirmPhoneVerification(ctx context.Context, in *ConfirmPhoneVerificationRequest, opts ...grpc.CallOption) (*ConfirmPhoneVerificationResponse, error)
+	// Public: does this installation still need its first super admin?
+	GetSetupStatus(ctx context.Context, in *GetSetupStatusRequest, opts ...grpc.CallOption) (*GetSetupStatusResponse, error)
+	// Signed in with a verified email plus the setup code from the server log:
+	// become the first super admin. Works only while there is none.
+	ClaimSuperAdmin(ctx context.Context, in *ClaimSuperAdminRequest, opts ...grpc.CallOption) (*ClaimSuperAdminResponse, error)
 	// Needs roles.manage: replace the roles a user holds.
 	SetUserRoles(ctx context.Context, in *SetUserRolesRequest, opts ...grpc.CallOption) (*SetUserRolesResponse, error)
 	// Super admin only.
@@ -154,6 +172,66 @@ func (c *userServiceClient) DeleteRole(ctx context.Context, in *DeleteRoleReques
 	return out, nil
 }
 
+func (c *userServiceClient) CompleteOnboarding(ctx context.Context, in *CompleteOnboardingRequest, opts ...grpc.CallOption) (*CompleteOnboardingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompleteOnboardingResponse)
+	err := c.cc.Invoke(ctx, UserService_CompleteOnboarding_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) UpdateProfile(ctx context.Context, in *UpdateProfileRequest, opts ...grpc.CallOption) (*UpdateProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateProfileResponse)
+	err := c.cc.Invoke(ctx, UserService_UpdateProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) StartPhoneVerification(ctx context.Context, in *StartPhoneVerificationRequest, opts ...grpc.CallOption) (*StartPhoneVerificationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartPhoneVerificationResponse)
+	err := c.cc.Invoke(ctx, UserService_StartPhoneVerification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ConfirmPhoneVerification(ctx context.Context, in *ConfirmPhoneVerificationRequest, opts ...grpc.CallOption) (*ConfirmPhoneVerificationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmPhoneVerificationResponse)
+	err := c.cc.Invoke(ctx, UserService_ConfirmPhoneVerification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetSetupStatus(ctx context.Context, in *GetSetupStatusRequest, opts ...grpc.CallOption) (*GetSetupStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSetupStatusResponse)
+	err := c.cc.Invoke(ctx, UserService_GetSetupStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ClaimSuperAdmin(ctx context.Context, in *ClaimSuperAdminRequest, opts ...grpc.CallOption) (*ClaimSuperAdminResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClaimSuperAdminResponse)
+	err := c.cc.Invoke(ctx, UserService_ClaimSuperAdmin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userServiceClient) SetUserRoles(ctx context.Context, in *SetUserRolesRequest, opts ...grpc.CallOption) (*SetUserRolesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetUserRolesResponse)
@@ -209,6 +287,18 @@ type UserServiceServer interface {
 	SaveRole(context.Context, *SaveRoleRequest) (*SaveRoleResponse, error)
 	// Needs roles.manage: delete a custom role that nobody holds.
 	DeleteRole(context.Context, *DeleteRoleRequest) (*DeleteRoleResponse, error)
+	// First sign-in setup: name, birth date, gender and where the person lives.
+	CompleteOnboarding(context.Context, *CompleteOnboardingRequest) (*CompleteOnboardingResponse, error)
+	// Display name, photo and banner. Media ids come from media-svc uploads.
+	UpdateProfile(context.Context, *UpdateProfileRequest) (*UpdateProfileResponse, error)
+	// Sends a 6-digit code to the number over WhatsApp (WAHA).
+	StartPhoneVerification(context.Context, *StartPhoneVerificationRequest) (*StartPhoneVerificationResponse, error)
+	ConfirmPhoneVerification(context.Context, *ConfirmPhoneVerificationRequest) (*ConfirmPhoneVerificationResponse, error)
+	// Public: does this installation still need its first super admin?
+	GetSetupStatus(context.Context, *GetSetupStatusRequest) (*GetSetupStatusResponse, error)
+	// Signed in with a verified email plus the setup code from the server log:
+	// become the first super admin. Works only while there is none.
+	ClaimSuperAdmin(context.Context, *ClaimSuperAdminRequest) (*ClaimSuperAdminResponse, error)
 	// Needs roles.manage: replace the roles a user holds.
 	SetUserRoles(context.Context, *SetUserRolesRequest) (*SetUserRolesResponse, error)
 	// Super admin only.
@@ -249,6 +339,24 @@ func (UnimplementedUserServiceServer) SaveRole(context.Context, *SaveRoleRequest
 }
 func (UnimplementedUserServiceServer) DeleteRole(context.Context, *DeleteRoleRequest) (*DeleteRoleResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteRole not implemented")
+}
+func (UnimplementedUserServiceServer) CompleteOnboarding(context.Context, *CompleteOnboardingRequest) (*CompleteOnboardingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompleteOnboarding not implemented")
+}
+func (UnimplementedUserServiceServer) UpdateProfile(context.Context, *UpdateProfileRequest) (*UpdateProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateProfile not implemented")
+}
+func (UnimplementedUserServiceServer) StartPhoneVerification(context.Context, *StartPhoneVerificationRequest) (*StartPhoneVerificationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartPhoneVerification not implemented")
+}
+func (UnimplementedUserServiceServer) ConfirmPhoneVerification(context.Context, *ConfirmPhoneVerificationRequest) (*ConfirmPhoneVerificationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmPhoneVerification not implemented")
+}
+func (UnimplementedUserServiceServer) GetSetupStatus(context.Context, *GetSetupStatusRequest) (*GetSetupStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSetupStatus not implemented")
+}
+func (UnimplementedUserServiceServer) ClaimSuperAdmin(context.Context, *ClaimSuperAdminRequest) (*ClaimSuperAdminResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClaimSuperAdmin not implemented")
 }
 func (UnimplementedUserServiceServer) SetUserRoles(context.Context, *SetUserRolesRequest) (*SetUserRolesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetUserRoles not implemented")
@@ -424,6 +532,114 @@ func _UserService_DeleteRole_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_CompleteOnboarding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompleteOnboardingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).CompleteOnboarding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_CompleteOnboarding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).CompleteOnboarding(ctx, req.(*CompleteOnboardingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_UpdateProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).UpdateProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_UpdateProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).UpdateProfile(ctx, req.(*UpdateProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_StartPhoneVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartPhoneVerificationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).StartPhoneVerification(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_StartPhoneVerification_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).StartPhoneVerification(ctx, req.(*StartPhoneVerificationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ConfirmPhoneVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmPhoneVerificationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ConfirmPhoneVerification(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ConfirmPhoneVerification_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ConfirmPhoneVerification(ctx, req.(*ConfirmPhoneVerificationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetSetupStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSetupStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetSetupStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetSetupStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetSetupStatus(ctx, req.(*GetSetupStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ClaimSuperAdmin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClaimSuperAdminRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ClaimSuperAdmin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ClaimSuperAdmin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ClaimSuperAdmin(ctx, req.(*ClaimSuperAdminRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _UserService_SetUserRoles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SetUserRolesRequest)
 	if err := dec(in); err != nil {
@@ -516,6 +732,30 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteRole",
 			Handler:    _UserService_DeleteRole_Handler,
+		},
+		{
+			MethodName: "CompleteOnboarding",
+			Handler:    _UserService_CompleteOnboarding_Handler,
+		},
+		{
+			MethodName: "UpdateProfile",
+			Handler:    _UserService_UpdateProfile_Handler,
+		},
+		{
+			MethodName: "StartPhoneVerification",
+			Handler:    _UserService_StartPhoneVerification_Handler,
+		},
+		{
+			MethodName: "ConfirmPhoneVerification",
+			Handler:    _UserService_ConfirmPhoneVerification_Handler,
+		},
+		{
+			MethodName: "GetSetupStatus",
+			Handler:    _UserService_GetSetupStatus_Handler,
+		},
+		{
+			MethodName: "ClaimSuperAdmin",
+			Handler:    _UserService_ClaimSuperAdmin_Handler,
 		},
 		{
 			MethodName: "SetUserRoles",

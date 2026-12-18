@@ -7,19 +7,20 @@
 	const owner = $derived(data.role === 'ROLE_OWNER');
 	const kyc: Record<string, [string, string]> = {
 		KYC_STATUS_NOT_SUBMITTED: ['Belum diajukan', 'urgent'],
-		KYC_STATUS_PENDING: ['Sedang ditinjau', ''],
+		KYC_STATUS_PENDING: ['Menunggu verifikasi admin', ''],
 		KYC_STATUS_APPROVED: ['Terverifikasi', 'good'],
 		KYC_STATUS_REJECTED: ['Ditolak, ajukan ulang', 'urgent']
 	};
 	const statusName: Record<string, string> = { EVENT_STATUS_DRAFT: 'Draf', EVENT_STATUS_PUBLISHED: 'Tayang', EVENT_STATUS_CANCELLED: 'Dibatalkan' };
 	const k = $derived(kyc[data.org.kycStatus] ?? ['', '']);
+	const approved = $derived(data.org.kycStatus === 'KYC_STATUS_APPROVED');
 </script>
 
 <svelte:head><title>{data.org.name} — Penyelenggara</title></svelte:head>
 
 <div class="row head">
 	<h1>{data.org.name}</h1>
-	<span class="badge {k[1]}">KYC: {k[0]}</span>
+	<span class="badge {k[1]}">{k[0]}</span>
 </div>
 {#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 {#if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
@@ -27,7 +28,7 @@
 <section class="card stack">
 	<div class="row spread">
 		<h2>Acara</h2>
-		{#if owner}<a class="btn" href="/penyelenggara/{data.org.id}/acara/baru">Buat acara</a>{/if}
+		{#if owner && approved}<a class="btn" href="/penyelenggara/{data.org.id}/acara/baru">Buat acara</a>{/if}
 	</div>
 	{#if data.events.length}
 		<table>
@@ -43,14 +44,19 @@
 			</tbody>
 		</table>
 	{:else}
-		<p class="muted">Belum ada acara.</p>
+		<p class="muted">{approved ? 'Belum ada acara.' : 'Acara bisa dibuat setelah organisasi diverifikasi admin.'}</p>
 	{/if}
 </section>
 
-{#if owner && data.org.kycStatus !== 'KYC_STATUS_APPROVED' && data.org.kycStatus !== 'KYC_STATUS_PENDING'}
+{#if data.org.kycStatus === 'KYC_STATUS_PENDING'}
 	<section class="card">
-		<h2>Verifikasi (KYC)</h2>
-		<p class="muted">Wajib sebelum menjual tiket berbayar. Acara gratis bisa tayang tanpa verifikasi.</p>
+		<h2>Menunggu verifikasi</h2>
+		<p class="muted">Admin sedang memeriksa data dan dokumen organisasi Anda. Setelah disetujui, Anda bisa membuat acara dan mengatur rekening pencairan.</p>
+	</section>
+{:else if owner && !approved}
+	<section class="card">
+		<h2>Ajukan verifikasi ulang</h2>
+		<p class="muted">Pengajuan sebelumnya ditolak atau belum ada. Unggah dokumen yang jelas dan terbaca, lalu ajukan lagi.</p>
 		<form method="POST" action="?/submitKyc" use:enhance>
 			<div class="field"><label for="legalName">Nama sesuai dokumen</label><input id="legalName" name="legalName" required /></div>
 			<Upload name="documentMediaId" label="KTP atau akta badan usaha" purpose="dokumen" />

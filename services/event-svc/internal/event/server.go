@@ -146,6 +146,9 @@ func (s *Server) CreateEvent(ctx context.Context, r *eventv1.CreateEventRequest)
 	if err != nil {
 		return nil, err
 	}
+	if err := s.requireKyc(ctx, r.GetOrganizationId()); err != nil {
+		return nil, err
+	}
 	e := r.GetEvent()
 	if err := validateEvent(e); err != nil {
 		return nil, err
@@ -528,17 +531,13 @@ func (s *Server) PublishEvent(ctx context.Context, r *eventv1.PublishEventReques
 	if len(e.Tiers) == 0 {
 		return nil, status.Error(codes.FailedPrecondition, "add at least one ticket tier")
 	}
-	paid := false
 	for _, t := range e.Tiers {
 		if t.SaleEndsAt.AsTime().After(e.EndsAt.AsTime()) {
 			return nil, status.Errorf(codes.FailedPrecondition, "tier %q sells past the end of the event", t.Name)
 		}
-		paid = paid || t.Price.GetIdr() > 0
 	}
-	if paid {
-		if err := s.requireKyc(ctx, org); err != nil {
-			return nil, err
-		}
+	if err := s.requireKyc(ctx, org); err != nil {
+		return nil, err
 	}
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `UPDATE events SET status = 'published', published_at = now(), updated_at = now() WHERE id = $1 AND status = 'draft'`, r.GetId())
@@ -557,14 +556,14 @@ func (s *Server) PublishEvent(ctx context.Context, r *eventv1.PublishEventReques
 	return &eventv1.PublishEventResponse{Event: e}, err
 }
 
-// requireKyc: paid sales lead to payouts, and payouts need a verified organizer.
+// requireKyc: only organizations an admin has verified may create or publish events.
 func (s *Server) requireKyc(ctx context.Context, org string) error {
 	o, err := s.Orgs.GetOrganization(ctx, &orgv1.GetOrganizationRequest{Id: org})
 	if err != nil {
 		return err
 	}
 	if o.Organization.KycStatus != orgv1.KycStatus_KYC_STATUS_APPROVED {
-		return status.Error(codes.FailedPrecondition, "paid tickets need an approved organization KYC")
+		return status.Error(codes.FailedPrecondition, "the organization must be verified by an admin first")
 	}
 	return nil
 }

@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"dev:mock": "node scripts/dev-mock.mjs",
+		"geo:update": "node ../../scripts/update-geo.mjs",
 		"build": "vite build",
 		"preview": "vite preview",
 		"start": "node build",

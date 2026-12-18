@@ -20,6 +20,12 @@ Centrifugo, backup scripts, alert rules, Postgres init) live in
 
 ## First super admin
 
+Easiest: open `/siapkan` on the site while no super admin exists. Sign in with Google (verified email), then enter the
+setup code. The code is `SETUP_CODE` if you set it in Backend, Environment; otherwise user-svc prints a random one once at
+start (`FIRST SETUP ... setup_code=...` in the user-svc log). Ten wrong tries lock the page for 15 minutes.
+
+Or by email:
+
 1. In Dokploy, Backend, Environment, set `BOOTSTRAP_SUPERADMIN_EMAIL=<your Google email>` and redeploy.
 2. Open the site and sign in with that Google account. The email must be verified by Google.
 3. The first `GetMe` call after sign-in grants `super_admin` (audited as `bootstrap`). A **Workspace** switcher with **Admin** now shows in the left menu.
@@ -27,6 +33,11 @@ Centrifugo, backup scripts, alert rules, Postgres init) live in
 This only works while nobody is a super admin; afterwards the variable is ignored with a warning in the user-svc log.
 Add more with `docker compose exec user-svc /app grant-superadmin --email <addr>` (Dokploy: the Backend's user-svc terminal).
 You can empty the variable once the first one exists.
+
+## WhatsApp verification (WAHA)
+
+Phone numbers are verified with a 6-digit code sent through your WAHA server. In Backend, Environment set `WAHA_URL`
+(e.g. `http://waha:3000`), `WAHA_API_KEY` and, if it is not `default`, `WAHA_SESSION`. Leave `WAHA_URL` empty to switch the feature off.
 
 ## Dokploy
 

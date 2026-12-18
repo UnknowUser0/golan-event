@@ -304,8 +304,6 @@
 		border: 3px solid var(--color-surface); box-shadow: 0 8px 14px -8px rgb(14 19 48 / 0.5); color: var(--tinta);
 		animation: golan-pop-in 0.6s var(--ease-out) both, golan-bob 5s ease-in-out 1.4s infinite alternate; animation-delay: 700ms, 1.4s;
 	}
-	/* stickers also follow the pointer a little (--mx/--my come from <Backdrop>) */
-	.float { translate: calc(var(--mx, 0) * -26px) calc(var(--my, 0) * -20px); transition: translate 0.5s var(--ease-out); }
 	.s1 { width: 124px; height: 124px; border-radius: 50%; background: var(--merah-muda); right: 0; bottom: 64px; rotate: 10deg; padding: 12px; font-size: 1.05rem; }
 	.s2 { padding: 10px 18px; border-radius: var(--radius-pill); background: var(--kuning); left: 0; bottom: 118px; rotate: -8deg; }
 	.s3 { width: 80px; height: 80px; border-radius: 50%; background: #fff; right: 150px; top: -22px; rotate: -12deg; }

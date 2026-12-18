@@ -35,6 +35,12 @@ type User struct {
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Everything the roles allow, so a UI can show only what works.
 	Permissions   []string `protobuf:"bytes,8,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	AvatarMediaId string   `protobuf:"bytes,10,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	BannerMediaId string   `protobuf:"bytes,11,opt,name=banner_media_id,json=bannerMediaId,proto3" json:"banner_media_id,omitempty"`
+	// Masked, e.g. +62 812-****-789; only set once verified.
+	Phone         string `protobuf:"bytes,12,opt,name=phone,proto3" json:"phone,omitempty"`
+	PhoneVerified bool   `protobuf:"varint,13,opt,name=phone_verified,json=phoneVerified,proto3" json:"phone_verified,omitempty"`
+	Onboarded     bool   `protobuf:"varint,14,opt,name=onboarded,proto3" json:"onboarded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,6 +129,41 @@ func (x *User) GetPermissions() []string {
 		return x.Permissions
 	}
 	return nil
+}
+
+func (x *User) GetAvatarMediaId() string {
+	if x != nil {
+		return x.AvatarMediaId
+	}
+	return ""
+}
+
+func (x *User) GetBannerMediaId() string {
+	if x != nil {
+		return x.BannerMediaId
+	}
+	return ""
+}
+
+func (x *User) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *User) GetPhoneVerified() bool {
+	if x != nil {
+		return x.PhoneVerified
+	}
+	return false
+}
+
+func (x *User) GetOnboarded() bool {
+	if x != nil {
+		return x.Onboarded
+	}
+	return false
 }
 
 type GetMeRequest struct {
@@ -1423,11 +1464,583 @@ func (x *SetUserRolesResponse) GetUser() *User {
 	return nil
 }
 
+type CompleteOnboardingRequest struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	DisplayName string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// YYYY-MM-DD, at least 13 years ago.
+	BirthDate string `protobuf:"bytes,2,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	// "male", "female" or "undisclosed".
+	Gender        string `protobuf:"bytes,3,opt,name=gender,proto3" json:"gender,omitempty"`
+	Country       string `protobuf:"bytes,4,opt,name=country,proto3" json:"country,omitempty"`
+	City          string `protobuf:"bytes,5,opt,name=city,proto3" json:"city,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompleteOnboardingRequest) Reset() {
+	*x = CompleteOnboardingRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompleteOnboardingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompleteOnboardingRequest) ProtoMessage() {}
+
+func (x *CompleteOnboardingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompleteOnboardingRequest.ProtoReflect.Descriptor instead.
+func (*CompleteOnboardingRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *CompleteOnboardingRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *CompleteOnboardingRequest) GetBirthDate() string {
+	if x != nil {
+		return x.BirthDate
+	}
+	return ""
+}
+
+func (x *CompleteOnboardingRequest) GetGender() string {
+	if x != nil {
+		return x.Gender
+	}
+	return ""
+}
+
+func (x *CompleteOnboardingRequest) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *CompleteOnboardingRequest) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
+type UpdateProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DisplayName   string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	AvatarMediaId string                 `protobuf:"bytes,2,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	BannerMediaId string                 `protobuf:"bytes,3,opt,name=banner_media_id,json=bannerMediaId,proto3" json:"banner_media_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProfileRequest) Reset() {
+	*x = UpdateProfileRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProfileRequest) ProtoMessage() {}
+
+func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
+func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UpdateProfileRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *UpdateProfileRequest) GetAvatarMediaId() string {
+	if x != nil {
+		return x.AvatarMediaId
+	}
+	return ""
+}
+
+func (x *UpdateProfileRequest) GetBannerMediaId() string {
+	if x != nil {
+		return x.BannerMediaId
+	}
+	return ""
+}
+
+type StartPhoneVerificationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 08xx, 62xx or +62xx.
+	Phone         string `protobuf:"bytes,1,opt,name=phone,proto3" json:"phone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPhoneVerificationRequest) Reset() {
+	*x = StartPhoneVerificationRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPhoneVerificationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPhoneVerificationRequest) ProtoMessage() {}
+
+func (x *StartPhoneVerificationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPhoneVerificationRequest.ProtoReflect.Descriptor instead.
+func (*StartPhoneVerificationRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *StartPhoneVerificationRequest) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+type StartPhoneVerificationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Seconds until another code may be requested.
+	RetryAfterSeconds int32 `protobuf:"varint,1,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3" json:"retry_after_seconds,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *StartPhoneVerificationResponse) Reset() {
+	*x = StartPhoneVerificationResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPhoneVerificationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPhoneVerificationResponse) ProtoMessage() {}
+
+func (x *StartPhoneVerificationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPhoneVerificationResponse.ProtoReflect.Descriptor instead.
+func (*StartPhoneVerificationResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *StartPhoneVerificationResponse) GetRetryAfterSeconds() int32 {
+	if x != nil {
+		return x.RetryAfterSeconds
+	}
+	return 0
+}
+
+type ConfirmPhoneVerificationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmPhoneVerificationRequest) Reset() {
+	*x = ConfirmPhoneVerificationRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmPhoneVerificationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmPhoneVerificationRequest) ProtoMessage() {}
+
+func (x *ConfirmPhoneVerificationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmPhoneVerificationRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmPhoneVerificationRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ConfirmPhoneVerificationRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type GetSetupStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSetupStatusRequest) Reset() {
+	*x = GetSetupStatusRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSetupStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSetupStatusRequest) ProtoMessage() {}
+
+func (x *GetSetupStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSetupStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetSetupStatusRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{31}
+}
+
+type GetSetupStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Needed        bool                   `protobuf:"varint,1,opt,name=needed,proto3" json:"needed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSetupStatusResponse) Reset() {
+	*x = GetSetupStatusResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSetupStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSetupStatusResponse) ProtoMessage() {}
+
+func (x *GetSetupStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSetupStatusResponse.ProtoReflect.Descriptor instead.
+func (*GetSetupStatusResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *GetSetupStatusResponse) GetNeeded() bool {
+	if x != nil {
+		return x.Needed
+	}
+	return false
+}
+
+type ClaimSuperAdminRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SetupCode     string                 `protobuf:"bytes,1,opt,name=setup_code,json=setupCode,proto3" json:"setup_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimSuperAdminRequest) Reset() {
+	*x = ClaimSuperAdminRequest{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimSuperAdminRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimSuperAdminRequest) ProtoMessage() {}
+
+func (x *ClaimSuperAdminRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimSuperAdminRequest.ProtoReflect.Descriptor instead.
+func (*ClaimSuperAdminRequest) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ClaimSuperAdminRequest) GetSetupCode() string {
+	if x != nil {
+		return x.SetupCode
+	}
+	return ""
+}
+
+type CompleteOnboardingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompleteOnboardingResponse) Reset() {
+	*x = CompleteOnboardingResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompleteOnboardingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompleteOnboardingResponse) ProtoMessage() {}
+
+func (x *CompleteOnboardingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompleteOnboardingResponse.ProtoReflect.Descriptor instead.
+func (*CompleteOnboardingResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *CompleteOnboardingResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type UpdateProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProfileResponse) Reset() {
+	*x = UpdateProfileResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProfileResponse) ProtoMessage() {}
+
+func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProfileResponse.ProtoReflect.Descriptor instead.
+func (*UpdateProfileResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *UpdateProfileResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type ConfirmPhoneVerificationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmPhoneVerificationResponse) Reset() {
+	*x = ConfirmPhoneVerificationResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmPhoneVerificationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmPhoneVerificationResponse) ProtoMessage() {}
+
+func (x *ConfirmPhoneVerificationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmPhoneVerificationResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmPhoneVerificationResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ConfirmPhoneVerificationResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type ClaimSuperAdminResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimSuperAdminResponse) Reset() {
+	*x = ClaimSuperAdminResponse{}
+	mi := &file_golan_user_v1_user_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimSuperAdminResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimSuperAdminResponse) ProtoMessage() {}
+
+func (x *ClaimSuperAdminResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_user_v1_user_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimSuperAdminResponse.ProtoReflect.Descriptor instead.
+func (*ClaimSuperAdminResponse) Descriptor() ([]byte, []int) {
+	return file_golan_user_v1_user_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ClaimSuperAdminResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 var File_golan_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18golan/user/v1/user.proto\x12\rgolan.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x01\n" +
+	"\x18golan/user/v1/user.proto\x12\rgolan.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x03\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12%\n" +
@@ -1437,7 +2050,14 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\x05roles\x18\x06 \x03(\tR\x05roles\x129\n" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12 \n" +
-	"\vpermissions\x18\b \x03(\tR\vpermissions\"\x0e\n" +
+	"\vpermissions\x18\b \x03(\tR\vpermissions\x12&\n" +
+	"\x0favatar_media_id\x18\n" +
+	" \x01(\tR\ravatarMediaId\x12&\n" +
+	"\x0fbanner_media_id\x18\v \x01(\tR\rbannerMediaId\x12\x14\n" +
+	"\x05phone\x18\f \x01(\tR\x05phone\x12%\n" +
+	"\x0ephone_verified\x18\r \x01(\bR\rphoneVerified\x12\x1c\n" +
+	"\tonboarded\x18\x0e \x01(\bR\tonboardedJ\x04\b\t\x10\n" +
+	"\"\x0e\n" +
 	"\fGetMeRequest\"8\n" +
 	"\rGetMeResponse\x12'\n" +
 	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\" \n" +
@@ -1520,7 +2140,38 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05roles\x18\x02 \x03(\tR\x05roles\"?\n" +
 	"\x14SetUserRolesResponse\x12'\n" +
-	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user2\x8b\t\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"\xa3\x01\n" +
+	"\x19CompleteOnboardingRequest\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12\x1d\n" +
+	"\n" +
+	"birth_date\x18\x02 \x01(\tR\tbirthDate\x12\x16\n" +
+	"\x06gender\x18\x03 \x01(\tR\x06gender\x12\x18\n" +
+	"\acountry\x18\x04 \x01(\tR\acountry\x12\x12\n" +
+	"\x04city\x18\x05 \x01(\tR\x04city\"\x89\x01\n" +
+	"\x14UpdateProfileRequest\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12&\n" +
+	"\x0favatar_media_id\x18\x02 \x01(\tR\ravatarMediaId\x12&\n" +
+	"\x0fbanner_media_id\x18\x03 \x01(\tR\rbannerMediaId\"5\n" +
+	"\x1dStartPhoneVerificationRequest\x12\x14\n" +
+	"\x05phone\x18\x01 \x01(\tR\x05phone\"P\n" +
+	"\x1eStartPhoneVerificationResponse\x12.\n" +
+	"\x13retry_after_seconds\x18\x01 \x01(\x05R\x11retryAfterSeconds\"5\n" +
+	"\x1fConfirmPhoneVerificationRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"\x17\n" +
+	"\x15GetSetupStatusRequest\"0\n" +
+	"\x16GetSetupStatusResponse\x12\x16\n" +
+	"\x06needed\x18\x01 \x01(\bR\x06needed\"7\n" +
+	"\x16ClaimSuperAdminRequest\x12\x1d\n" +
+	"\n" +
+	"setup_code\x18\x01 \x01(\tR\tsetupCode\"E\n" +
+	"\x1aCompleteOnboardingResponse\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"@\n" +
+	"\x15UpdateProfileResponse\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"K\n" +
+	" ConfirmPhoneVerificationResponse\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user\"B\n" +
+	"\x17ClaimSuperAdminResponse\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.golan.user.v1.UserR\x04user2\xd1\x0f\n" +
 	"\vUserService\x12V\n" +
 	"\x05GetMe\x12\x1b.golan.user.v1.GetMeRequest\x1a\x1c.golan.user.v1.GetMeResponse\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/api/v1/me\x12H\n" +
@@ -1531,7 +2182,13 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\tListRoles\x12\x1f.golan.user.v1.ListRolesRequest\x1a .golan.user.v1.ListRolesResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/roles\x12p\n" +
 	"\bSaveRole\x12\x1e.golan.user.v1.SaveRoleRequest\x1a\x1f.golan.user.v1.SaveRoleResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/api/v1/admin/roles/{id}\x12s\n" +
 	"\n" +
-	"DeleteRole\x12 .golan.user.v1.DeleteRoleRequest\x1a!.golan.user.v1.DeleteRoleResponse\" \x82\xd3\xe4\x93\x02\x1a*\x18/api/v1/admin/roles/{id}\x12\x87\x01\n" +
+	"DeleteRole\x12 .golan.user.v1.DeleteRoleRequest\x1a!.golan.user.v1.DeleteRoleResponse\" \x82\xd3\xe4\x93\x02\x1a*\x18/api/v1/admin/roles/{id}\x12\x8b\x01\n" +
+	"\x12CompleteOnboarding\x12(.golan.user.v1.CompleteOnboardingRequest\x1a).golan.user.v1.CompleteOnboardingResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/me/onboarding\x12y\n" +
+	"\rUpdateProfile\x12#.golan.user.v1.UpdateProfileRequest\x1a$.golan.user.v1.UpdateProfileResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*2\x12/api/v1/me/profile\x12\x97\x01\n" +
+	"\x16StartPhoneVerification\x12,.golan.user.v1.StartPhoneVerificationRequest\x1a-.golan.user.v1.StartPhoneVerificationResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/me/phone:send\x12\xa0\x01\n" +
+	"\x18ConfirmPhoneVerification\x12..golan.user.v1.ConfirmPhoneVerificationRequest\x1a/.golan.user.v1.ConfirmPhoneVerificationResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/me/phone:confirm\x12{\n" +
+	"\x0eGetSetupStatus\x12$.golan.user.v1.GetSetupStatusRequest\x1a%.golan.user.v1.GetSetupStatusResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/public/v1/setup\x12\x80\x01\n" +
+	"\x0fClaimSuperAdmin\x12%.golan.user.v1.ClaimSuperAdminRequest\x1a&.golan.user.v1.ClaimSuperAdminResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/setup/claim\x12\x87\x01\n" +
 	"\fSetUserRoles\x12\".golan.user.v1.SetUserRolesRequest\x1a#.golan.user.v1.SetUserRolesResponse\".\x82\xd3\xe4\x93\x02(:\x01*\x1a#/api/v1/admin/users/{user_id}/roles\x12k\n" +
 	"\tListUsers\x12\x1f.golan.user.v1.ListUsersRequest\x1a .golan.user.v1.ListUsersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/users\x12x\n" +
 	"\fListAuditLog\x12\".golan.user.v1.ListAuditLogRequest\x1a#.golan.user.v1.ListAuditLogResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/admin/audit-logB@Z>github.com/UnknowUser0/golan-event/gen/go/golan/user/v1;userv1b\x06proto3"
@@ -1548,75 +2205,103 @@ func file_golan_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_golan_user_v1_user_proto_rawDescData
 }
 
-var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_golan_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_golan_user_v1_user_proto_goTypes = []any{
-	(*User)(nil),                    // 0: golan.user.v1.User
-	(*GetMeRequest)(nil),            // 1: golan.user.v1.GetMeRequest
-	(*GetMeResponse)(nil),           // 2: golan.user.v1.GetMeResponse
-	(*GetUserRequest)(nil),          // 3: golan.user.v1.GetUserRequest
-	(*GetUserResponse)(nil),         // 4: golan.user.v1.GetUserResponse
-	(*FindUserByEmailRequest)(nil),  // 5: golan.user.v1.FindUserByEmailRequest
-	(*FindUserByEmailResponse)(nil), // 6: golan.user.v1.FindUserByEmailResponse
-	(*IsSuperAdminRequest)(nil),     // 7: golan.user.v1.IsSuperAdminRequest
-	(*IsSuperAdminResponse)(nil),    // 8: golan.user.v1.IsSuperAdminResponse
-	(*ListUsersRequest)(nil),        // 9: golan.user.v1.ListUsersRequest
-	(*ListUsersResponse)(nil),       // 10: golan.user.v1.ListUsersResponse
-	(*AuditEntry)(nil),              // 11: golan.user.v1.AuditEntry
-	(*ListAuditLogRequest)(nil),     // 12: golan.user.v1.ListAuditLogRequest
-	(*ListAuditLogResponse)(nil),    // 13: golan.user.v1.ListAuditLogResponse
-	(*HasPermissionRequest)(nil),    // 14: golan.user.v1.HasPermissionRequest
-	(*HasPermissionResponse)(nil),   // 15: golan.user.v1.HasPermissionResponse
-	(*Role)(nil),                    // 16: golan.user.v1.Role
-	(*PermissionInfo)(nil),          // 17: golan.user.v1.PermissionInfo
-	(*ListRolesRequest)(nil),        // 18: golan.user.v1.ListRolesRequest
-	(*ListRolesResponse)(nil),       // 19: golan.user.v1.ListRolesResponse
-	(*SaveRoleRequest)(nil),         // 20: golan.user.v1.SaveRoleRequest
-	(*SaveRoleResponse)(nil),        // 21: golan.user.v1.SaveRoleResponse
-	(*DeleteRoleRequest)(nil),       // 22: golan.user.v1.DeleteRoleRequest
-	(*DeleteRoleResponse)(nil),      // 23: golan.user.v1.DeleteRoleResponse
-	(*SetUserRolesRequest)(nil),     // 24: golan.user.v1.SetUserRolesRequest
-	(*SetUserRolesResponse)(nil),    // 25: golan.user.v1.SetUserRolesResponse
-	(*timestamppb.Timestamp)(nil),   // 26: google.protobuf.Timestamp
+	(*User)(nil),                             // 0: golan.user.v1.User
+	(*GetMeRequest)(nil),                     // 1: golan.user.v1.GetMeRequest
+	(*GetMeResponse)(nil),                    // 2: golan.user.v1.GetMeResponse
+	(*GetUserRequest)(nil),                   // 3: golan.user.v1.GetUserRequest
+	(*GetUserResponse)(nil),                  // 4: golan.user.v1.GetUserResponse
+	(*FindUserByEmailRequest)(nil),           // 5: golan.user.v1.FindUserByEmailRequest
+	(*FindUserByEmailResponse)(nil),          // 6: golan.user.v1.FindUserByEmailResponse
+	(*IsSuperAdminRequest)(nil),              // 7: golan.user.v1.IsSuperAdminRequest
+	(*IsSuperAdminResponse)(nil),             // 8: golan.user.v1.IsSuperAdminResponse
+	(*ListUsersRequest)(nil),                 // 9: golan.user.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),                // 10: golan.user.v1.ListUsersResponse
+	(*AuditEntry)(nil),                       // 11: golan.user.v1.AuditEntry
+	(*ListAuditLogRequest)(nil),              // 12: golan.user.v1.ListAuditLogRequest
+	(*ListAuditLogResponse)(nil),             // 13: golan.user.v1.ListAuditLogResponse
+	(*HasPermissionRequest)(nil),             // 14: golan.user.v1.HasPermissionRequest
+	(*HasPermissionResponse)(nil),            // 15: golan.user.v1.HasPermissionResponse
+	(*Role)(nil),                             // 16: golan.user.v1.Role
+	(*PermissionInfo)(nil),                   // 17: golan.user.v1.PermissionInfo
+	(*ListRolesRequest)(nil),                 // 18: golan.user.v1.ListRolesRequest
+	(*ListRolesResponse)(nil),                // 19: golan.user.v1.ListRolesResponse
+	(*SaveRoleRequest)(nil),                  // 20: golan.user.v1.SaveRoleRequest
+	(*SaveRoleResponse)(nil),                 // 21: golan.user.v1.SaveRoleResponse
+	(*DeleteRoleRequest)(nil),                // 22: golan.user.v1.DeleteRoleRequest
+	(*DeleteRoleResponse)(nil),               // 23: golan.user.v1.DeleteRoleResponse
+	(*SetUserRolesRequest)(nil),              // 24: golan.user.v1.SetUserRolesRequest
+	(*SetUserRolesResponse)(nil),             // 25: golan.user.v1.SetUserRolesResponse
+	(*CompleteOnboardingRequest)(nil),        // 26: golan.user.v1.CompleteOnboardingRequest
+	(*UpdateProfileRequest)(nil),             // 27: golan.user.v1.UpdateProfileRequest
+	(*StartPhoneVerificationRequest)(nil),    // 28: golan.user.v1.StartPhoneVerificationRequest
+	(*StartPhoneVerificationResponse)(nil),   // 29: golan.user.v1.StartPhoneVerificationResponse
+	(*ConfirmPhoneVerificationRequest)(nil),  // 30: golan.user.v1.ConfirmPhoneVerificationRequest
+	(*GetSetupStatusRequest)(nil),            // 31: golan.user.v1.GetSetupStatusRequest
+	(*GetSetupStatusResponse)(nil),           // 32: golan.user.v1.GetSetupStatusResponse
+	(*ClaimSuperAdminRequest)(nil),           // 33: golan.user.v1.ClaimSuperAdminRequest
+	(*CompleteOnboardingResponse)(nil),       // 34: golan.user.v1.CompleteOnboardingResponse
+	(*UpdateProfileResponse)(nil),            // 35: golan.user.v1.UpdateProfileResponse
+	(*ConfirmPhoneVerificationResponse)(nil), // 36: golan.user.v1.ConfirmPhoneVerificationResponse
+	(*ClaimSuperAdminResponse)(nil),          // 37: golan.user.v1.ClaimSuperAdminResponse
+	(*timestamppb.Timestamp)(nil),            // 38: google.protobuf.Timestamp
 }
 var file_golan_user_v1_user_proto_depIdxs = []int32{
-	26, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	38, // 0: golan.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: golan.user.v1.GetMeResponse.user:type_name -> golan.user.v1.User
 	0,  // 2: golan.user.v1.GetUserResponse.user:type_name -> golan.user.v1.User
 	0,  // 3: golan.user.v1.FindUserByEmailResponse.user:type_name -> golan.user.v1.User
 	0,  // 4: golan.user.v1.ListUsersResponse.users:type_name -> golan.user.v1.User
-	26, // 5: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
+	38, // 5: golan.user.v1.AuditEntry.at:type_name -> google.protobuf.Timestamp
 	11, // 6: golan.user.v1.ListAuditLogResponse.entries:type_name -> golan.user.v1.AuditEntry
 	16, // 7: golan.user.v1.ListRolesResponse.roles:type_name -> golan.user.v1.Role
 	17, // 8: golan.user.v1.ListRolesResponse.catalog:type_name -> golan.user.v1.PermissionInfo
 	16, // 9: golan.user.v1.SaveRoleResponse.role:type_name -> golan.user.v1.Role
 	0,  // 10: golan.user.v1.SetUserRolesResponse.user:type_name -> golan.user.v1.User
-	1,  // 11: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
-	3,  // 12: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
-	5,  // 13: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
-	7,  // 14: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
-	14, // 15: golan.user.v1.UserService.HasPermission:input_type -> golan.user.v1.HasPermissionRequest
-	18, // 16: golan.user.v1.UserService.ListRoles:input_type -> golan.user.v1.ListRolesRequest
-	20, // 17: golan.user.v1.UserService.SaveRole:input_type -> golan.user.v1.SaveRoleRequest
-	22, // 18: golan.user.v1.UserService.DeleteRole:input_type -> golan.user.v1.DeleteRoleRequest
-	24, // 19: golan.user.v1.UserService.SetUserRoles:input_type -> golan.user.v1.SetUserRolesRequest
-	9,  // 20: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
-	12, // 21: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
-	2,  // 22: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
-	4,  // 23: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
-	6,  // 24: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
-	8,  // 25: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
-	15, // 26: golan.user.v1.UserService.HasPermission:output_type -> golan.user.v1.HasPermissionResponse
-	19, // 27: golan.user.v1.UserService.ListRoles:output_type -> golan.user.v1.ListRolesResponse
-	21, // 28: golan.user.v1.UserService.SaveRole:output_type -> golan.user.v1.SaveRoleResponse
-	23, // 29: golan.user.v1.UserService.DeleteRole:output_type -> golan.user.v1.DeleteRoleResponse
-	25, // 30: golan.user.v1.UserService.SetUserRoles:output_type -> golan.user.v1.SetUserRolesResponse
-	10, // 31: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
-	13, // 32: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
-	22, // [22:33] is the sub-list for method output_type
-	11, // [11:22] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	0,  // 11: golan.user.v1.CompleteOnboardingResponse.user:type_name -> golan.user.v1.User
+	0,  // 12: golan.user.v1.UpdateProfileResponse.user:type_name -> golan.user.v1.User
+	0,  // 13: golan.user.v1.ConfirmPhoneVerificationResponse.user:type_name -> golan.user.v1.User
+	0,  // 14: golan.user.v1.ClaimSuperAdminResponse.user:type_name -> golan.user.v1.User
+	1,  // 15: golan.user.v1.UserService.GetMe:input_type -> golan.user.v1.GetMeRequest
+	3,  // 16: golan.user.v1.UserService.GetUser:input_type -> golan.user.v1.GetUserRequest
+	5,  // 17: golan.user.v1.UserService.FindUserByEmail:input_type -> golan.user.v1.FindUserByEmailRequest
+	7,  // 18: golan.user.v1.UserService.IsSuperAdmin:input_type -> golan.user.v1.IsSuperAdminRequest
+	14, // 19: golan.user.v1.UserService.HasPermission:input_type -> golan.user.v1.HasPermissionRequest
+	18, // 20: golan.user.v1.UserService.ListRoles:input_type -> golan.user.v1.ListRolesRequest
+	20, // 21: golan.user.v1.UserService.SaveRole:input_type -> golan.user.v1.SaveRoleRequest
+	22, // 22: golan.user.v1.UserService.DeleteRole:input_type -> golan.user.v1.DeleteRoleRequest
+	26, // 23: golan.user.v1.UserService.CompleteOnboarding:input_type -> golan.user.v1.CompleteOnboardingRequest
+	27, // 24: golan.user.v1.UserService.UpdateProfile:input_type -> golan.user.v1.UpdateProfileRequest
+	28, // 25: golan.user.v1.UserService.StartPhoneVerification:input_type -> golan.user.v1.StartPhoneVerificationRequest
+	30, // 26: golan.user.v1.UserService.ConfirmPhoneVerification:input_type -> golan.user.v1.ConfirmPhoneVerificationRequest
+	31, // 27: golan.user.v1.UserService.GetSetupStatus:input_type -> golan.user.v1.GetSetupStatusRequest
+	33, // 28: golan.user.v1.UserService.ClaimSuperAdmin:input_type -> golan.user.v1.ClaimSuperAdminRequest
+	24, // 29: golan.user.v1.UserService.SetUserRoles:input_type -> golan.user.v1.SetUserRolesRequest
+	9,  // 30: golan.user.v1.UserService.ListUsers:input_type -> golan.user.v1.ListUsersRequest
+	12, // 31: golan.user.v1.UserService.ListAuditLog:input_type -> golan.user.v1.ListAuditLogRequest
+	2,  // 32: golan.user.v1.UserService.GetMe:output_type -> golan.user.v1.GetMeResponse
+	4,  // 33: golan.user.v1.UserService.GetUser:output_type -> golan.user.v1.GetUserResponse
+	6,  // 34: golan.user.v1.UserService.FindUserByEmail:output_type -> golan.user.v1.FindUserByEmailResponse
+	8,  // 35: golan.user.v1.UserService.IsSuperAdmin:output_type -> golan.user.v1.IsSuperAdminResponse
+	15, // 36: golan.user.v1.UserService.HasPermission:output_type -> golan.user.v1.HasPermissionResponse
+	19, // 37: golan.user.v1.UserService.ListRoles:output_type -> golan.user.v1.ListRolesResponse
+	21, // 38: golan.user.v1.UserService.SaveRole:output_type -> golan.user.v1.SaveRoleResponse
+	23, // 39: golan.user.v1.UserService.DeleteRole:output_type -> golan.user.v1.DeleteRoleResponse
+	34, // 40: golan.user.v1.UserService.CompleteOnboarding:output_type -> golan.user.v1.CompleteOnboardingResponse
+	35, // 41: golan.user.v1.UserService.UpdateProfile:output_type -> golan.user.v1.UpdateProfileResponse
+	29, // 42: golan.user.v1.UserService.StartPhoneVerification:output_type -> golan.user.v1.StartPhoneVerificationResponse
+	36, // 43: golan.user.v1.UserService.ConfirmPhoneVerification:output_type -> golan.user.v1.ConfirmPhoneVerificationResponse
+	32, // 44: golan.user.v1.UserService.GetSetupStatus:output_type -> golan.user.v1.GetSetupStatusResponse
+	37, // 45: golan.user.v1.UserService.ClaimSuperAdmin:output_type -> golan.user.v1.ClaimSuperAdminResponse
+	25, // 46: golan.user.v1.UserService.SetUserRoles:output_type -> golan.user.v1.SetUserRolesResponse
+	10, // 47: golan.user.v1.UserService.ListUsers:output_type -> golan.user.v1.ListUsersResponse
+	13, // 48: golan.user.v1.UserService.ListAuditLog:output_type -> golan.user.v1.ListAuditLogResponse
+	32, // [32:49] is the sub-list for method output_type
+	15, // [15:32] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_golan_user_v1_user_proto_init() }
@@ -1630,7 +2315,7 @@ func file_golan_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_user_v1_user_proto_rawDesc), len(file_golan_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

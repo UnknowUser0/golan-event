@@ -7,6 +7,7 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = async (event) => {
 	const { me } = await event.parent();
 	if (!me) redirect(303, `/masuk?kembali=${encodeURIComponent(event.url.pathname)}`);
+	if (!me.onboarded) redirect(303, '/mulai');
 	const ws = workspaceAt(event.url.pathname);
 	if (ws && !ws.allow(me)) error(404, 'Halaman tidak ditemukan');
 };

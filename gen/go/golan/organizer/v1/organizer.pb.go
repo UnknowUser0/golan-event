@@ -131,14 +131,24 @@ func (KycStatus) EnumDescriptor() ([]byte, []int) {
 }
 
 type Organization struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Slug          string                 `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	LogoMediaId   string                 `protobuf:"bytes,5,opt,name=logo_media_id,json=logoMediaId,proto3" json:"logo_media_id,omitempty"`
-	KycStatus     KycStatus              `protobuf:"varint,6,opt,name=kyc_status,json=kycStatus,proto3,enum=golan.organizer.v1.KycStatus" json:"kyc_status,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Slug        string                 `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
+	Name        string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Description string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	LogoMediaId string                 `protobuf:"bytes,5,opt,name=logo_media_id,json=logoMediaId,proto3" json:"logo_media_id,omitempty"`
+	KycStatus   KycStatus              `protobuf:"varint,6,opt,name=kyc_status,json=kycStatus,proto3,enum=golan.organizer.v1.KycStatus" json:"kyc_status,omitempty"`
+	CreatedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// "individual", "community", "foundation", "cv", "pt" or "other".
+	OrgType      string `protobuf:"bytes,8,opt,name=org_type,json=orgType,proto3" json:"org_type,omitempty"`
+	Country      string `protobuf:"bytes,9,opt,name=country,proto3" json:"country,omitempty"`
+	City         string `protobuf:"bytes,10,opt,name=city,proto3" json:"city,omitempty"`
+	Address      string `protobuf:"bytes,11,opt,name=address,proto3" json:"address,omitempty"`
+	PostalCode   string `protobuf:"bytes,12,opt,name=postal_code,json=postalCode,proto3" json:"postal_code,omitempty"`
+	ContactEmail string `protobuf:"bytes,13,opt,name=contact_email,json=contactEmail,proto3" json:"contact_email,omitempty"`
+	ContactPhone string `protobuf:"bytes,14,opt,name=contact_phone,json=contactPhone,proto3" json:"contact_phone,omitempty"`
+	// The person in charge.
+	PicName       string `protobuf:"bytes,15,opt,name=pic_name,json=picName,proto3" json:"pic_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -222,6 +232,62 @@ func (x *Organization) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Organization) GetOrgType() string {
+	if x != nil {
+		return x.OrgType
+	}
+	return ""
+}
+
+func (x *Organization) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *Organization) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
+func (x *Organization) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *Organization) GetPostalCode() string {
+	if x != nil {
+		return x.PostalCode
+	}
+	return ""
+}
+
+func (x *Organization) GetContactEmail() string {
+	if x != nil {
+		return x.ContactEmail
+	}
+	return ""
+}
+
+func (x *Organization) GetContactPhone() string {
+	if x != nil {
+		return x.ContactPhone
+	}
+	return ""
+}
+
+func (x *Organization) GetPicName() string {
+	if x != nil {
+		return x.PicName
+	}
+	return ""
+}
+
 type Member struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -294,10 +360,22 @@ type CreateOrganizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// a-z, 0-9 and dashes, 3-40 chars.
-	Slug          string `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
-	Description   string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Slug         string `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
+	Description  string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	OrgType      string `protobuf:"bytes,4,opt,name=org_type,json=orgType,proto3" json:"org_type,omitempty"`
+	Country      string `protobuf:"bytes,5,opt,name=country,proto3" json:"country,omitempty"`
+	City         string `protobuf:"bytes,6,opt,name=city,proto3" json:"city,omitempty"`
+	Address      string `protobuf:"bytes,7,opt,name=address,proto3" json:"address,omitempty"`
+	PostalCode   string `protobuf:"bytes,8,opt,name=postal_code,json=postalCode,proto3" json:"postal_code,omitempty"`
+	ContactEmail string `protobuf:"bytes,9,opt,name=contact_email,json=contactEmail,proto3" json:"contact_email,omitempty"`
+	ContactPhone string `protobuf:"bytes,10,opt,name=contact_phone,json=contactPhone,proto3" json:"contact_phone,omitempty"`
+	PicName      string `protobuf:"bytes,11,opt,name=pic_name,json=picName,proto3" json:"pic_name,omitempty"`
+	// Verification, submitted together with the organization: the name on the
+	// legal document, and the private document itself (media-svc, PRIVATE_DOCUMENT).
+	LegalName       string `protobuf:"bytes,12,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
+	DocumentMediaId string `protobuf:"bytes,13,opt,name=document_media_id,json=documentMediaId,proto3" json:"document_media_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CreateOrganizationRequest) Reset() {
@@ -347,6 +425,76 @@ func (x *CreateOrganizationRequest) GetSlug() string {
 func (x *CreateOrganizationRequest) GetDescription() string {
 	if x != nil {
 		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetOrgType() string {
+	if x != nil {
+		return x.OrgType
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetPostalCode() string {
+	if x != nil {
+		return x.PostalCode
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetContactEmail() string {
+	if x != nil {
+		return x.ContactEmail
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetContactPhone() string {
+	if x != nil {
+		return x.ContactPhone
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetPicName() string {
+	if x != nil {
+		return x.PicName
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetLegalName() string {
+	if x != nil {
+		return x.LegalName
+	}
+	return ""
+}
+
+func (x *CreateOrganizationRequest) GetDocumentMediaId() string {
+	if x != nil {
+		return x.DocumentMediaId
 	}
 	return ""
 }
@@ -1182,6 +1330,7 @@ type KycSubmission struct {
 	Status           KycStatus              `protobuf:"varint,5,opt,name=status,proto3,enum=golan.organizer.v1.KycStatus" json:"status,omitempty"`
 	Note             string                 `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
 	SubmittedAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=submitted_at,json=submittedAt,proto3" json:"submitted_at,omitempty"`
+	Organization     *Organization          `protobuf:"bytes,8,opt,name=organization,proto3" json:"organization,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1261,6 +1410,13 @@ func (x *KycSubmission) GetNote() string {
 func (x *KycSubmission) GetSubmittedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.SubmittedAt
+	}
+	return nil
+}
+
+func (x *KycSubmission) GetOrganization() *Organization {
+	if x != nil {
+		return x.Organization
 	}
 	return nil
 }
@@ -1850,7 +2006,7 @@ var File_golan_organizer_v1_organizer_proto protoreflect.FileDescriptor
 
 const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\n" +
-	"\"golan/organizer/v1/organizer.proto\x12\x12golan.organizer.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\x02\n" +
+	"\"golan/organizer/v1/organizer.proto\x12\x12golan.organizer.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xee\x03\n" +
 	"\fOrganization\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\x12\n" +
@@ -1860,16 +2016,39 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\n" +
 	"kyc_status\x18\x06 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\tkycStatus\x129\n" +
 	"\n" +
-	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"y\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x19\n" +
+	"\borg_type\x18\b \x01(\tR\aorgType\x12\x18\n" +
+	"\acountry\x18\t \x01(\tR\acountry\x12\x12\n" +
+	"\x04city\x18\n" +
+	" \x01(\tR\x04city\x12\x18\n" +
+	"\aaddress\x18\v \x01(\tR\aaddress\x12\x1f\n" +
+	"\vpostal_code\x18\f \x01(\tR\n" +
+	"postalCode\x12#\n" +
+	"\rcontact_email\x18\r \x01(\tR\fcontactEmail\x12#\n" +
+	"\rcontact_phone\x18\x0e \x01(\tR\fcontactPhone\x12\x19\n" +
+	"\bpic_name\x18\x0f \x01(\tR\apicName\"y\n" +
 	"\x06Member\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12,\n" +
-	"\x04role\x18\x04 \x01(\x0e2\x18.golan.organizer.v1.RoleR\x04role\"e\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x18.golan.organizer.v1.RoleR\x04role\"\x99\x03\n" +
 	"\x19CreateOrganizationRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\"b\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
+	"\borg_type\x18\x04 \x01(\tR\aorgType\x12\x18\n" +
+	"\acountry\x18\x05 \x01(\tR\acountry\x12\x12\n" +
+	"\x04city\x18\x06 \x01(\tR\x04city\x12\x18\n" +
+	"\aaddress\x18\a \x01(\tR\aaddress\x12\x1f\n" +
+	"\vpostal_code\x18\b \x01(\tR\n" +
+	"postalCode\x12#\n" +
+	"\rcontact_email\x18\t \x01(\tR\fcontactEmail\x12#\n" +
+	"\rcontact_phone\x18\n" +
+	" \x01(\tR\fcontactPhone\x12\x19\n" +
+	"\bpic_name\x18\v \x01(\tR\apicName\x12\x1d\n" +
+	"\n" +
+	"legal_name\x18\f \x01(\tR\tlegalName\x12*\n" +
+	"\x11document_media_id\x18\r \x01(\tR\x0fdocumentMediaId\"b\n" +
 	"\x1aCreateOrganizationResponse\x12D\n" +
 	"\forganization\x18\x01 \x01(\v2 .golan.organizer.v1.OrganizationR\forganization\"(\n" +
 	"\x16GetOrganizationRequest\x12\x0e\n" +
@@ -1913,7 +2092,7 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\aapprove\x18\x02 \x01(\bR\aapprove\x12\x12\n" +
 	"\x04note\x18\x03 \x01(\tR\x04note\"J\n" +
 	"\x11ReviewKycResponse\x125\n" +
-	"\x06status\x18\x01 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\x06status\"\xba\x02\n" +
+	"\x06status\x18\x01 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\x06status\"\x80\x03\n" +
 	"\rKycSubmission\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12+\n" +
 	"\x11organization_name\x18\x02 \x01(\tR\x10organizationName\x12\x1d\n" +
@@ -1922,7 +2101,8 @@ const file_golan_organizer_v1_organizer_proto_rawDesc = "" +
 	"\x11document_media_id\x18\x04 \x01(\tR\x0fdocumentMediaId\x125\n" +
 	"\x06status\x18\x05 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\x06status\x12\x12\n" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x12=\n" +
-	"\fsubmitted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\"R\n" +
+	"\fsubmitted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x12D\n" +
+	"\forganization\x18\b \x01(\v2 .golan.organizer.v1.OrganizationR\forganization\"R\n" +
 	"\x19ListKycSubmissionsRequest\x125\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1d.golan.organizer.v1.KycStatusR\x06status\"a\n" +
 	"\x1aListKycSubmissionsResponse\x12C\n" +
@@ -2053,46 +2233,47 @@ var file_golan_organizer_v1_organizer_proto_depIdxs = []int32{
 	1,  // 12: golan.organizer.v1.ReviewKycResponse.status:type_name -> golan.organizer.v1.KycStatus
 	1,  // 13: golan.organizer.v1.KycSubmission.status:type_name -> golan.organizer.v1.KycStatus
 	34, // 14: golan.organizer.v1.KycSubmission.submitted_at:type_name -> google.protobuf.Timestamp
-	1,  // 15: golan.organizer.v1.ListKycSubmissionsRequest.status:type_name -> golan.organizer.v1.KycStatus
-	22, // 16: golan.organizer.v1.ListKycSubmissionsResponse.submissions:type_name -> golan.organizer.v1.KycSubmission
-	34, // 17: golan.organizer.v1.PayoutAccount.updated_at:type_name -> google.protobuf.Timestamp
-	25, // 18: golan.organizer.v1.SetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
-	25, // 19: golan.organizer.v1.GetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
-	0,  // 20: golan.organizer.v1.CheckMembershipRequest.roles:type_name -> golan.organizer.v1.Role
-	0,  // 21: golan.organizer.v1.CheckMembershipResponse.role:type_name -> golan.organizer.v1.Role
-	4,  // 22: golan.organizer.v1.OrganizerService.CreateOrganization:input_type -> golan.organizer.v1.CreateOrganizationRequest
-	6,  // 23: golan.organizer.v1.OrganizerService.GetOrganization:input_type -> golan.organizer.v1.GetOrganizationRequest
-	8,  // 24: golan.organizer.v1.OrganizerService.ListMyOrganizations:input_type -> golan.organizer.v1.ListMyOrganizationsRequest
-	10, // 25: golan.organizer.v1.OrganizerService.UpdateOrganization:input_type -> golan.organizer.v1.UpdateOrganizationRequest
-	12, // 26: golan.organizer.v1.OrganizerService.ListMembers:input_type -> golan.organizer.v1.ListMembersRequest
-	14, // 27: golan.organizer.v1.OrganizerService.AddMember:input_type -> golan.organizer.v1.AddMemberRequest
-	16, // 28: golan.organizer.v1.OrganizerService.RemoveMember:input_type -> golan.organizer.v1.RemoveMemberRequest
-	18, // 29: golan.organizer.v1.OrganizerService.SubmitKyc:input_type -> golan.organizer.v1.SubmitKycRequest
-	20, // 30: golan.organizer.v1.OrganizerService.ReviewKyc:input_type -> golan.organizer.v1.ReviewKycRequest
-	23, // 31: golan.organizer.v1.OrganizerService.ListKycSubmissions:input_type -> golan.organizer.v1.ListKycSubmissionsRequest
-	26, // 32: golan.organizer.v1.OrganizerService.SetPayoutAccount:input_type -> golan.organizer.v1.SetPayoutAccountRequest
-	28, // 33: golan.organizer.v1.OrganizerService.GetPayoutAccount:input_type -> golan.organizer.v1.GetPayoutAccountRequest
-	30, // 34: golan.organizer.v1.OrganizerService.CheckMembership:input_type -> golan.organizer.v1.CheckMembershipRequest
-	32, // 35: golan.organizer.v1.OrganizerService.RevealPayoutAccount:input_type -> golan.organizer.v1.RevealPayoutAccountRequest
-	5,  // 36: golan.organizer.v1.OrganizerService.CreateOrganization:output_type -> golan.organizer.v1.CreateOrganizationResponse
-	7,  // 37: golan.organizer.v1.OrganizerService.GetOrganization:output_type -> golan.organizer.v1.GetOrganizationResponse
-	9,  // 38: golan.organizer.v1.OrganizerService.ListMyOrganizations:output_type -> golan.organizer.v1.ListMyOrganizationsResponse
-	11, // 39: golan.organizer.v1.OrganizerService.UpdateOrganization:output_type -> golan.organizer.v1.UpdateOrganizationResponse
-	13, // 40: golan.organizer.v1.OrganizerService.ListMembers:output_type -> golan.organizer.v1.ListMembersResponse
-	15, // 41: golan.organizer.v1.OrganizerService.AddMember:output_type -> golan.organizer.v1.AddMemberResponse
-	17, // 42: golan.organizer.v1.OrganizerService.RemoveMember:output_type -> golan.organizer.v1.RemoveMemberResponse
-	19, // 43: golan.organizer.v1.OrganizerService.SubmitKyc:output_type -> golan.organizer.v1.SubmitKycResponse
-	21, // 44: golan.organizer.v1.OrganizerService.ReviewKyc:output_type -> golan.organizer.v1.ReviewKycResponse
-	24, // 45: golan.organizer.v1.OrganizerService.ListKycSubmissions:output_type -> golan.organizer.v1.ListKycSubmissionsResponse
-	27, // 46: golan.organizer.v1.OrganizerService.SetPayoutAccount:output_type -> golan.organizer.v1.SetPayoutAccountResponse
-	29, // 47: golan.organizer.v1.OrganizerService.GetPayoutAccount:output_type -> golan.organizer.v1.GetPayoutAccountResponse
-	31, // 48: golan.organizer.v1.OrganizerService.CheckMembership:output_type -> golan.organizer.v1.CheckMembershipResponse
-	33, // 49: golan.organizer.v1.OrganizerService.RevealPayoutAccount:output_type -> golan.organizer.v1.RevealPayoutAccountResponse
-	36, // [36:50] is the sub-list for method output_type
-	22, // [22:36] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	2,  // 15: golan.organizer.v1.KycSubmission.organization:type_name -> golan.organizer.v1.Organization
+	1,  // 16: golan.organizer.v1.ListKycSubmissionsRequest.status:type_name -> golan.organizer.v1.KycStatus
+	22, // 17: golan.organizer.v1.ListKycSubmissionsResponse.submissions:type_name -> golan.organizer.v1.KycSubmission
+	34, // 18: golan.organizer.v1.PayoutAccount.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 19: golan.organizer.v1.SetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
+	25, // 20: golan.organizer.v1.GetPayoutAccountResponse.account:type_name -> golan.organizer.v1.PayoutAccount
+	0,  // 21: golan.organizer.v1.CheckMembershipRequest.roles:type_name -> golan.organizer.v1.Role
+	0,  // 22: golan.organizer.v1.CheckMembershipResponse.role:type_name -> golan.organizer.v1.Role
+	4,  // 23: golan.organizer.v1.OrganizerService.CreateOrganization:input_type -> golan.organizer.v1.CreateOrganizationRequest
+	6,  // 24: golan.organizer.v1.OrganizerService.GetOrganization:input_type -> golan.organizer.v1.GetOrganizationRequest
+	8,  // 25: golan.organizer.v1.OrganizerService.ListMyOrganizations:input_type -> golan.organizer.v1.ListMyOrganizationsRequest
+	10, // 26: golan.organizer.v1.OrganizerService.UpdateOrganization:input_type -> golan.organizer.v1.UpdateOrganizationRequest
+	12, // 27: golan.organizer.v1.OrganizerService.ListMembers:input_type -> golan.organizer.v1.ListMembersRequest
+	14, // 28: golan.organizer.v1.OrganizerService.AddMember:input_type -> golan.organizer.v1.AddMemberRequest
+	16, // 29: golan.organizer.v1.OrganizerService.RemoveMember:input_type -> golan.organizer.v1.RemoveMemberRequest
+	18, // 30: golan.organizer.v1.OrganizerService.SubmitKyc:input_type -> golan.organizer.v1.SubmitKycRequest
+	20, // 31: golan.organizer.v1.OrganizerService.ReviewKyc:input_type -> golan.organizer.v1.ReviewKycRequest
+	23, // 32: golan.organizer.v1.OrganizerService.ListKycSubmissions:input_type -> golan.organizer.v1.ListKycSubmissionsRequest
+	26, // 33: golan.organizer.v1.OrganizerService.SetPayoutAccount:input_type -> golan.organizer.v1.SetPayoutAccountRequest
+	28, // 34: golan.organizer.v1.OrganizerService.GetPayoutAccount:input_type -> golan.organizer.v1.GetPayoutAccountRequest
+	30, // 35: golan.organizer.v1.OrganizerService.CheckMembership:input_type -> golan.organizer.v1.CheckMembershipRequest
+	32, // 36: golan.organizer.v1.OrganizerService.RevealPayoutAccount:input_type -> golan.organizer.v1.RevealPayoutAccountRequest
+	5,  // 37: golan.organizer.v1.OrganizerService.CreateOrganization:output_type -> golan.organizer.v1.CreateOrganizationResponse
+	7,  // 38: golan.organizer.v1.OrganizerService.GetOrganization:output_type -> golan.organizer.v1.GetOrganizationResponse
+	9,  // 39: golan.organizer.v1.OrganizerService.ListMyOrganizations:output_type -> golan.organizer.v1.ListMyOrganizationsResponse
+	11, // 40: golan.organizer.v1.OrganizerService.UpdateOrganization:output_type -> golan.organizer.v1.UpdateOrganizationResponse
+	13, // 41: golan.organizer.v1.OrganizerService.ListMembers:output_type -> golan.organizer.v1.ListMembersResponse
+	15, // 42: golan.organizer.v1.OrganizerService.AddMember:output_type -> golan.organizer.v1.AddMemberResponse
+	17, // 43: golan.organizer.v1.OrganizerService.RemoveMember:output_type -> golan.organizer.v1.RemoveMemberResponse
+	19, // 44: golan.organizer.v1.OrganizerService.SubmitKyc:output_type -> golan.organizer.v1.SubmitKycResponse
+	21, // 45: golan.organizer.v1.OrganizerService.ReviewKyc:output_type -> golan.organizer.v1.ReviewKycResponse
+	24, // 46: golan.organizer.v1.OrganizerService.ListKycSubmissions:output_type -> golan.organizer.v1.ListKycSubmissionsResponse
+	27, // 47: golan.organizer.v1.OrganizerService.SetPayoutAccount:output_type -> golan.organizer.v1.SetPayoutAccountResponse
+	29, // 48: golan.organizer.v1.OrganizerService.GetPayoutAccount:output_type -> golan.organizer.v1.GetPayoutAccountResponse
+	31, // 49: golan.organizer.v1.OrganizerService.CheckMembership:output_type -> golan.organizer.v1.CheckMembershipResponse
+	33, // 50: golan.organizer.v1.OrganizerService.RevealPayoutAccount:output_type -> golan.organizer.v1.RevealPayoutAccountResponse
+	37, // [37:51] is the sub-list for method output_type
+	23, // [23:37] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_golan_organizer_v1_organizer_proto_init() }

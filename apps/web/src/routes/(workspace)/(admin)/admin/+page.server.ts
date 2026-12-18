@@ -1,35 +1,16 @@
-import { fail } from '@sveltejs/kit';
-import { ApiError, api, friendly } from '#lib/server/api.ts';
-import { mediaUrls } from '#lib/server/media.ts';
-import type { User } from '@golan/ui/types';
-import type { Actions, PageServerLoad } from './$types';
-
-type Kyc = { organizationId: string; organizationName: string; legalName: string; documentMediaId: string; submittedAt: string };
+import { api } from '#lib/server/api.ts';
+import { tolerant } from '#lib/server/tolerant.ts';
+import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
-	const q = event.url.searchParams.get('q') ?? '';
-	// A role may hold one of these without the other: a 403 only empties that part.
-	const part = <T>(p: Promise<T>, empty: T) => p.catch((e) => (e instanceof ApiError && e.status === 403 ? empty : Promise.reject(e)));
-	const [kyc, users] = await Promise.all([
-		part(api<{ submissions?: Kyc[] }>(event, '/api/v1/admin/kyc?status=KYC_STATUS_PENDING'), {}).then((r) => r.submissions ?? []),
-		part(api<{ users?: User[]; nextPageToken?: string }>(event, `/api/v1/admin/users?${new URLSearchParams({ query: q, pageSize: '50' })}`), {})
+	const [kyc, hidden, batches] = await Promise.all([
+		tolerant(api<{ submissions?: unknown[] }>(event, '/api/v1/admin/kyc?status=KYC_STATUS_PENDING'), {}),
+		tolerant(api<{ events?: unknown[] }>(event, '/api/v1/admin/events/hidden'), {}),
+		tolerant(api<{ batches?: { status: string }[] }>(event, '/api/v1/admin/payout-batches?status=BATCH_STATUS_AWAITING_APPROVAL'), {})
 	]);
-	// Private documents: short-lived presigned download links.
-	const docs = await mediaUrls(event, kyc.map((k) => k.documentMediaId));
-	return { kyc, docs, users: users.users ?? [], q };
-};
-
-export const actions: Actions = {
-	review: async (event) => {
-		const f = await event.request.formData();
-		try {
-			await api(event, `/api/v1/admin/organizations/${encodeURIComponent(String(f.get('org')))}/kyc:review`, {
-				method: 'POST',
-				body: { approve: f.get('approve') === 'true', note: String(f.get('note') ?? '') }
-			});
-			return { ok: true };
-		} catch (e) {
-			return fail(400, { error: friendly(e) });
-		}
-	}
+	return {
+		kyc: kyc.submissions?.length ?? 0,
+		hidden: hidden.events?.length ?? 0,
+		waiting: (batches.batches ?? []).filter((b) => b.status === 'BATCH_STATUS_AWAITING_APPROVAL' || b.status === 'BATCH_STATUS_PENDING_SUBMIT').length
+	};
 };

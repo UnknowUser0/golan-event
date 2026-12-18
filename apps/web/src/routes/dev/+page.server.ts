@@ -13,7 +13,7 @@ export const actions: Actions = {
 	role: async (event) => {
 		if (!DEV_MOCK) error(404, 'Halaman tidak ditemukan');
 		const r = String((await event.request.formData()).get('role'));
-		event.cookies.set(DEV_COOKIE, ['tamu', 'admin'].includes(r) ? r : 'pengguna', { path: '/', httpOnly: true, sameSite: 'lax', secure: false });
+		event.cookies.set(DEV_COOKIE, ['tamu', 'baru', 'penyelenggara', 'admin'].includes(r) ? r : 'pengguna', { path: '/', httpOnly: true, sameSite: 'lax', secure: false });
 		redirect(303, '/dev');
 	}
 };

@@ -3,7 +3,9 @@
 	let { data } = $props();
 	const roles = [
 		{ id: 'tamu', label: 'Tamu', hint: 'belum masuk' },
-		{ id: 'pengguna', label: 'Pembeli dan penyelenggara', hint: 'Dewi Lestari' },
+		{ id: 'pengguna', label: 'Pengguna', hint: 'Dewi Lestari' },
+		{ id: 'penyelenggara', label: 'Penyelenggara', hint: 'Raka Mahendra' },
+		{ id: 'baru', label: 'Akun baru', hint: 'belum onboarding' },
 		{ id: 'admin', label: 'Super admin', hint: 'Admin Golan' }
 	];
 	const groups = $derived([...new Set(data.pages.map((p) => p.group))]);
@@ -30,7 +32,7 @@
 				<li>
 					<a href={p.href}><span>{p.label}</span><code>{p.href}</code></a>
 					{#if p.needs && p.needs !== data.role && !(p.needs === 'pengguna' && data.role === 'admin')}
-						<small class="warn"><Icon name="lock" size={14} />butuh peran {p.needs === 'admin' ? 'super admin' : 'pengguna'}</small>
+						<small class="warn"><Icon name="lock" size={14} />butuh peran {p.needs}</small>
 					{/if}
 				</li>
 			{/each}

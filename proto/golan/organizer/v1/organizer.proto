@@ -96,6 +96,16 @@ message Organization {
   string logo_media_id = 5;
   KycStatus kyc_status = 6;
   google.protobuf.Timestamp created_at = 7;
+  // "individual", "community", "foundation", "cv", "pt" or "other".
+  string org_type = 8;
+  string country = 9;
+  string city = 10;
+  string address = 11;
+  string postal_code = 12;
+  string contact_email = 13;
+  string contact_phone = 14;
+  // The person in charge.
+  string pic_name = 15;
 }
 
 message Member {
@@ -110,6 +120,18 @@ message CreateOrganizationRequest {
   // a-z, 0-9 and dashes, 3-40 chars.
   string slug = 2;
   string description = 3;
+  string org_type = 4;
+  string country = 5;
+  string city = 6;
+  string address = 7;
+  string postal_code = 8;
+  string contact_email = 9;
+  string contact_phone = 10;
+  string pic_name = 11;
+  // Verification, submitted together with the organization: the name on the
+  // legal document, and the private document itself (media-svc, PRIVATE_DOCUMENT).
+  string legal_name = 12;
+  string document_media_id = 13;
 }
 
 message CreateOrganizationResponse {
@@ -197,6 +219,7 @@ message KycSubmission {
   KycStatus status = 5;
   string note = 6;
   google.protobuf.Timestamp submitted_at = 7;
+  Organization organization = 8;
 }
 
 message ListKycSubmissionsRequest {

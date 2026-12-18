@@ -36,6 +36,30 @@ service UserService {
   rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse) {
     option (google.api.http) = {delete: "/api/v1/admin/roles/{id}"};
   }
+  // First sign-in setup: name, birth date, gender and where the person lives.
+  rpc CompleteOnboarding(CompleteOnboardingRequest) returns (CompleteOnboardingResponse) {
+    option (google.api.http) = {post: "/api/v1/me/onboarding" body: "*"};
+  }
+  // Display name, photo and banner. Media ids come from media-svc uploads.
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse) {
+    option (google.api.http) = {patch: "/api/v1/me/profile" body: "*"};
+  }
+  // Sends a 6-digit code to the number over WhatsApp (WAHA).
+  rpc StartPhoneVerification(StartPhoneVerificationRequest) returns (StartPhoneVerificationResponse) {
+    option (google.api.http) = {post: "/api/v1/me/phone:send" body: "*"};
+  }
+  rpc ConfirmPhoneVerification(ConfirmPhoneVerificationRequest) returns (ConfirmPhoneVerificationResponse) {
+    option (google.api.http) = {post: "/api/v1/me/phone:confirm" body: "*"};
+  }
+  // Public: does this installation still need its first super admin?
+  rpc GetSetupStatus(GetSetupStatusRequest) returns (GetSetupStatusResponse) {
+    option (google.api.http) = {get: "/api/public/v1/setup"};
+  }
+  // Signed in with a verified email plus the setup code from the server log:
+  // become the first super admin. Works only while there is none.
+  rpc ClaimSuperAdmin(ClaimSuperAdminRequest) returns (ClaimSuperAdminResponse) {
+    option (google.api.http) = {post: "/api/v1/setup/claim" body: "*"};
+  }
   // Needs roles.manage: replace the roles a user holds.
   rpc SetUserRoles(SetUserRolesRequest) returns (SetUserRolesResponse) {
     option (google.api.http) = {put: "/api/v1/admin/users/{user_id}/roles" body: "*"};
@@ -62,6 +86,13 @@ message User {
   google.protobuf.Timestamp created_at = 7;
   // Everything the roles allow, so a UI can show only what works.
   repeated string permissions = 8;
+  reserved 9;
+  string avatar_media_id = 10;
+  string banner_media_id = 11;
+  // Masked, e.g. +62 812-****-789; only set once verified.
+  string phone = 12;
+  bool phone_verified = 13;
+  bool onboarded = 14;
 }
 
 message GetMeRequest {}
@@ -188,5 +219,61 @@ message SetUserRolesRequest {
 }
 
 message SetUserRolesResponse {
+  User user = 1;
+}
+
+message CompleteOnboardingRequest {
+  string display_name = 1;
+  // YYYY-MM-DD, at least 13 years ago.
+  string birth_date = 2;
+  // "male", "female" or "undisclosed".
+  string gender = 3;
+  string country = 4;
+  string city = 5;
+}
+
+message UpdateProfileRequest {
+  string display_name = 1;
+  string avatar_media_id = 2;
+  string banner_media_id = 3;
+}
+
+message StartPhoneVerificationRequest {
+  // 08xx, 62xx or +62xx.
+  string phone = 1;
+}
+
+message StartPhoneVerificationResponse {
+  // Seconds until another code may be requested.
+  int32 retry_after_seconds = 1;
+}
+
+message ConfirmPhoneVerificationRequest {
+  string code = 1;
+}
+
+message GetSetupStatusRequest {}
+
+message GetSetupStatusResponse {
+  bool needed = 1;
+}
+
+message ClaimSuperAdminRequest {
+  string setup_code = 1;
+}
+
+message CompleteOnboardingResponse {
+  User user = 1;
+}
+
+message UpdateProfileResponse {
+  User user = 1;
+}
+
+message ConfirmPhoneVerificationResponse {
+  User user = 1;
+}
+
+message ClaimSuperAdminResponse {
   User user = 1;
 }

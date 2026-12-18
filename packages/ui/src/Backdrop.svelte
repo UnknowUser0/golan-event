@@ -1,29 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	// The page behind everything: colour washes, a dotted-paper tile and a few
 	// scrapbook shapes. It sits in one fixed layer (never repaints on scroll);
-	// the shapes move with the pointer and, slower, with the scroll. Both are
+	// the shapes drift on their own and, slower, with the scroll. Both are
 	// transform-only, and both stop for prefers-reduced-motion.
-	onMount(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
-		const root = document.documentElement;
-		let raf = 0;
-		let x = 0;
-		let y = 0;
-		const apply = () => {
-			raf = 0;
-			root.style.setProperty('--mx', String(x));
-			root.style.setProperty('--my', String(y));
-		};
-		const move = (e: PointerEvent) => {
-			x = e.clientX / innerWidth - 0.5;
-			y = e.clientY / innerHeight - 0.5;
-			raf ||= requestAnimationFrame(apply);
-		};
-		addEventListener('pointermove', move, { passive: true });
-		return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
-	});
-	// k: pointer travel in px, s: scroll travel in px, t: seconds per float loop
+	// k: drift travel in px, s: scroll travel in px, t: seconds per float loop
 	const shapes = [
 		{ id: 'ring', x: '6%', y: '14%', k: 46, s: -120, t: 14, w: 96 },
 		{ id: 'sun', x: '90%', y: '10%', k: -34, s: 180, t: 11, w: 64 },
@@ -37,7 +17,7 @@
 
 <div class="back" aria-hidden="true">
 	{#each shapes as s (s.id)}
-		<div class="p" style="left:{s.x};top:{s.y};--k:{s.k};--s:{s.s}px;--t:{s.t}s;width:{s.w}px">
+		<div class="p" style="left:{s.x};top:{s.y};--k:{s.k};--s:{s.s}px;--t:{s.t}s;--dr:{s.t * 2.6}s;--dd:{-s.t}s;width:{s.w}px">
 			<div class="s"><div class="f {s.id}">
 				{#if s.id === 'ring'}<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--merah-muda)" stroke-width="14" /></svg>
 				{:else if s.id === 'sun'}<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="var(--kuning)" /></svg>
@@ -65,7 +45,15 @@
 			radial-gradient(var(--color-dot) 1.2px, transparent 1.3px) 0 0 / 24px 24px,
 			var(--color-bg);
 	}
-	.p { position: absolute; translate: calc(var(--mx, 0) * var(--k) * 1px) calc(var(--my, 0) * var(--k) * 1px); transition: translate 0.6s var(--ease-out); }
+	/* a slow wander, each shape on its own period so they never move in step */
+	.p { position: absolute; animation: golan-drift var(--dr) ease-in-out var(--dd) infinite alternate; }
+	@media (prefers-reduced-motion: reduce) { .p { animation: none; } }
+	@keyframes golan-drift {
+		0% { translate: 0 0; }
+		33% { translate: calc(var(--k) * 1.6px) calc(var(--k) * -1px); }
+		66% { translate: calc(var(--k) * -1.2px) calc(var(--k) * 1.4px); }
+		100% { translate: calc(var(--k) * 0.8px) calc(var(--k) * 1.8px); }
+	}
 	.s, .f { width: 100%; }
 	.f svg { display: block; width: 100%; height: auto; opacity: 0.34; }
 	.f { animation: golan-float var(--t) ease-in-out infinite alternate; }

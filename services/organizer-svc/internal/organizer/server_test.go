@@ -66,9 +66,16 @@ func code(t *testing.T, err error, want codes.Code) {
 	}
 }
 
+// orgReq is a complete, valid application; tests break one field at a time.
+func orgReq(name, slug string) *orgv1.CreateOrganizationRequest {
+	return &orgv1.CreateOrganizationRequest{Name: name, Slug: slug, OrgType: "pt", Country: "Indonesia", City: "Jakarta",
+		Address: "Jl. Merdeka No. 1", ContactEmail: "halo@example.com", ContactPhone: "081234567890", PicName: "Alice",
+		LegalName: "PT Golan", DocumentMediaId: "doc"}
+}
+
 func createOrg(t *testing.T, s *Server, owner, slug string) string {
 	t.Helper()
-	r, err := s.CreateOrganization(as(owner), &orgv1.CreateOrganizationRequest{Name: "Org " + slug, Slug: slug})
+	r, err := s.CreateOrganization(as(owner), orgReq("Org "+slug, slug))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,10 +86,18 @@ func TestOrganizationAndMembers(t *testing.T) {
 	s := newServer(t)
 	id := createOrg(t, s, "alice", "konser-jkt")
 
-	_, err := s.CreateOrganization(as("bob"), &orgv1.CreateOrganizationRequest{Name: "Dup", Slug: "konser-jkt"})
+	_, err := s.CreateOrganization(as("bob"), orgReq("Dup", "konser-jkt"))
 	code(t, err, codes.AlreadyExists)
-	_, err = s.CreateOrganization(as("bob"), &orgv1.CreateOrganizationRequest{Name: "Bad", Slug: "Bad Slug"})
+	_, err = s.CreateOrganization(as("bob"), orgReq("Bad", "Bad Slug"))
 	code(t, err, codes.InvalidArgument)
+	noType := orgReq("No type", "no-type")
+	noType.OrgType = "kerajaan"
+	_, err = s.CreateOrganization(as("bob"), noType)
+	code(t, err, codes.InvalidArgument)
+	pic := orgReq("Image doc", "image-doc")
+	pic.DocumentMediaId = "image"
+	_, err = s.CreateOrganization(as("bob"), pic)
+	code(t, err, codes.FailedPrecondition) // a public image is not a verification document
 
 	// Only owners add members; non-members can't even see the org's members.
 	_, err = s.AddMember(as("bob"), &orgv1.AddMemberRequest{OrganizationId: id, Email: "carol@example.com", Role: orgv1.Role_ROLE_FINANCE})
@@ -132,15 +147,23 @@ func TestKycAndPayoutAccount(t *testing.T) {
 	id := createOrg(t, s, "alice", "kyc-org")
 	acct := &orgv1.SetPayoutAccountRequest{OrganizationId: id, BankCode: "bca", AccountNumber: "1234567890", AccountHolder: "PT Golan"}
 
+	// Creating the organization already submitted the verification.
+	o, _ := s.GetOrganization(context.Background(), &orgv1.GetOrganizationRequest{Id: id})
+	if o.Organization.KycStatus != orgv1.KycStatus_KYC_STATUS_PENDING || o.Organization.City != "Jakarta" {
+		t.Fatalf("org = %v", o.Organization)
+	}
 	_, err := s.SetPayoutAccount(as("alice"), acct)
-	code(t, err, codes.FailedPrecondition) // no KYC yet
-	_, err = s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "image"})
-	code(t, err, codes.FailedPrecondition) // a public image is not a KYC document
+	code(t, err, codes.FailedPrecondition) // not approved yet
+	_, err = s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "doc"})
+	code(t, err, codes.FailedPrecondition) // already pending
+
+	// A rejection lets the owner apply again.
+	if _, err := s.ReviewKyc(as("admin"), &orgv1.ReviewKycRequest{OrganizationId: id, Note: "dokumen buram"}); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "doc"}); err != nil {
 		t.Fatal(err)
 	}
-	_, err = s.SubmitKyc(as("alice"), &orgv1.SubmitKycRequest{OrganizationId: id, LegalName: "PT Golan", DocumentMediaId: "doc"})
-	code(t, err, codes.FailedPrecondition) // already pending
 
 	_, err = s.ReviewKyc(as("alice"), &orgv1.ReviewKycRequest{OrganizationId: id, Approve: true})
 	code(t, err, codes.PermissionDenied)

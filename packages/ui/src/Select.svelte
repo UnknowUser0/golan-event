@@ -42,7 +42,9 @@
 		else if (e.key.length === 1) {
 			typed = Date.now() - typedAt > 700 ? e.key.toLowerCase() : typed + e.key.toLowerCase();
 			typedAt = Date.now();
+			// start of the label first, then anywhere in it ("Kota Bandung" for "bandung")
 			const i = opts.findIndex((o) => o.label.toLowerCase().startsWith(typed));
+			if (i < 0) active = Math.max(0, opts.findIndex((o) => o.label.toLowerCase().includes(typed)));
 			if (i >= 0) active = i;
 		}
 	}

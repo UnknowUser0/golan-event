@@ -42,6 +42,8 @@ func run(ctx context.Context, args []string) error {
 	var env config.Env
 	dbURL := env.Secret("DATABASE_URL")
 	bootstrapEmail := env.Optional("BOOTSTRAP_SUPERADMIN_EMAIL", "")
+	setupCode := env.Optional("SETUP_CODE", "")
+	wahaURL, wahaKey, wahaSession := env.Optional("WAHA_URL", ""), env.Optional("WAHA_API_KEY", ""), env.Optional("WAHA_SESSION", "default")
 	kc := kafka.Config{Brokers: env.Optional("KAFKA_BROKERS", ""), Username: env.Optional("KAFKA_SASL_USERNAME", ""), Password: env.Optional("KAFKA_SASL_PASSWORD", "")}
 	if err := env.Err(); err != nil {
 		return err
@@ -86,6 +88,12 @@ func run(ctx context.Context, args []string) error {
 		return fmt.Errorf("KAFKA_BROKERS is required to serve")
 	}
 	srv := &user.Server{DB: db, BootstrapEmail: bootstrapEmail}
+	if wahaURL != "" {
+		srv.WhatsApp = &user.WAHA{URL: wahaURL, Key: wahaKey, Session: wahaSession}
+	}
+	if err := srv.EnsureSetupCode(ctx, setupCode); err != nil {
+		return err
+	}
 	if err := srv.WarnIfBootstrapIgnored(ctx); err != nil {
 		return err
 	}

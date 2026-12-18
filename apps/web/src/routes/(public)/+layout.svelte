@@ -18,7 +18,7 @@
 		<nav class="row" id="menu" class:open={menu} aria-label="Utama">
 			<a href="/cari" aria-current={here('/cari') || here('/acara') ? 'page' : undefined}><Icon name="search" size={16} /><span>Cari acara</span></a>
 			{#if data.me}
-				<a href="/tiket" aria-current={spaces.some((w) => here(w.home)) ? 'page' : undefined}><Icon name="layout" size={16} /><span>Workspace</span></a>
+				<a href={spaces[0]?.home ?? '/mulai'} aria-current={spaces.some((w) => here(w.home)) ? 'page' : undefined}><Icon name="layout" size={16} /><span>Workspace</span></a>
 			{/if}
 		</nav>
 		<div class="row end">

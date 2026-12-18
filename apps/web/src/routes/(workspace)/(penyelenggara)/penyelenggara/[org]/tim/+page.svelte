@@ -61,7 +61,6 @@
 	.av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--kuning); color: var(--tinta); flex: none; }
 	.who { display: grid; gap: 2px; flex: 1; min-width: 12rem; }
 	.person form { margin: 0; }
-	.add { max-width: 720px; }
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: 2fr 1fr auto; align-items: end; }
 	.cols .field { margin: 0; }
 	.roles { margin: var(--space-4) 0 0; padding-left: var(--space-4); color: var(--color-text-muted); font-size: var(--text-xs); }

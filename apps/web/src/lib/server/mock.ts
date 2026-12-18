@@ -11,11 +11,11 @@ import type {
 } from '@golan/ui/types';
 import { ApiError } from './api.ts';
 
-export type DevRole = 'tamu' | 'pengguna' | 'admin';
+export type DevRole = 'tamu' | 'baru' | 'pengguna' | 'penyelenggara' | 'admin';
 export const DEV_COOKIE = 'golan-dev';
 export const devRole = (e: Pick<RequestEvent, 'cookies'>): DevRole => {
 	const v = e.cookies.get(DEV_COOKIE);
-	return v === 'tamu' || v === 'admin' ? v : 'pengguna';
+	return v === 'tamu' || v === 'admin' || v === 'baru' || v === 'penyelenggara' ? v : 'pengguna';
 };
 
 const DAY = 86_400_000;
@@ -33,7 +33,11 @@ const CATALOG = [
 	['moderation.manage', 'Menyembunyikan dan menayangkan kembali acara'], ['payout.manage', 'Mengatur dan menyetujui pencairan dana'],
 	['fee.manage', 'Mengubah biaya platform'], ['media.review', 'Melihat dokumen pribadi untuk verifikasi'], ['roles.manage', 'Mengatur peran dan pemegangnya']
 ].map(([id, description]) => ({ id, description }));
-const ME: User = { id: uuid(1), email: 'dewi@example.com', name: 'Dewi Lestari', picture: '', roles: ['user'], permissions: [] };
+const ME: User = { id: uuid(1), email: 'dewi@example.com', name: 'Dewi Lestari', picture: '', roles: ['user'], permissions: [], onboarded: true, phoneVerified: false };
+const NEWBIE: User = { ...ME, id: uuid(5), onboarded: false };
+const ORGANIZER: User = { ...ME, id: uuid(6), name: 'Raka Mahendra', email: 'raka@example.com', roles: ['user'] };
+let setupNeeded = true;
+const meOf = (r: DevRole) => (r === 'admin' ? ADMIN : r === 'baru' ? NEWBIE : r === 'penyelenggara' ? ORGANIZER : ME);
 const ADMIN: User = { ...ME, id: uuid(2), email: 'admin@example.com', name: 'Admin Golan', roles: ['user', 'super_admin'], permissions: CATALOG.map((c) => c.id) };
 type MockRole = { id: string; name: string; description: string; system: boolean; permissions: string[] };
 const ROLES: MockRole[] = [
@@ -48,9 +52,9 @@ const USERS = () => [ME, ADMIN, { ...ME, id: uuid(3), name: 'Bagas Pratama', ema
 const roleView = (r: MockRole) => ({ ...r, members: [...HELD.values()].filter((v) => v.includes(r.id)).length });
 
 const ORGS: Organization[] = [
-	{ id: 'org-1', slug: 'senandika', name: 'Senandika Musik', description: 'Kolektif penyelenggara konser dan pertunjukan kecil di Jakarta dan Bandung.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED' },
-	{ id: 'org-2', slug: 'kopi-nusantara', name: 'Kopi Nusantara Collective', description: 'Lokakarya dan pasar kopi keliling.', logoMediaId: '', kycStatus: 'KYC_STATUS_PENDING' },
-	{ id: 'org-3', slug: 'dev-nusantara', name: 'Komunitas Dev Nusantara', description: 'Konferensi dan meetup pengembang.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED' }
+	{ id: 'org-1', slug: 'senandika', name: 'Senandika Musik', description: 'Kolektif penyelenggara konser dan pertunjukan kecil di Jakarta dan Bandung.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED', orgType: 'cv', country: 'Indonesia', city: 'Jakarta Selatan', address: 'Jl. Kemang Raya No. 12', postalCode: '12730', contactEmail: 'halo@org-1.example.com', contactPhone: '081234567890', picName: 'Raka Mahendra' },
+	{ id: 'org-2', slug: 'kopi-nusantara', name: 'Kopi Nusantara Collective', description: 'Lokakarya dan pasar kopi keliling.', logoMediaId: '', kycStatus: 'KYC_STATUS_PENDING', orgType: 'community', country: 'Indonesia', city: 'Bandung', address: 'Jl. Braga No. 30', postalCode: '12730', contactEmail: 'halo@org-2.example.com', contactPhone: '081234567890', picName: 'Sinta Wulandari' },
+	{ id: 'org-3', slug: 'dev-nusantara', name: 'Komunitas Dev Nusantara', description: 'Konferensi dan meetup pengembang.', logoMediaId: '', kycStatus: 'KYC_STATUS_APPROVED', orgType: 'pt', country: 'Indonesia', city: 'Jakarta Pusat', address: 'Jl. Thamrin No. 8', postalCode: '12730', contactEmail: 'halo@org-3.example.com', contactPhone: '081234567890', picName: 'Bagas Pratama' }
 ];
 const MY_ROLES: Role[] = ['ROLE_OWNER', 'ROLE_FINANCE'];
 const MEMBERS: Member[] = [
@@ -145,12 +149,13 @@ const ORDERS = new Map<string, Order>([
 	['ord-2', orderOf(2, EVENTS[2], 'Masuk bebas', 1, 0, 'ORDER_STATUS_ISSUED', 2500)],
 	['ord-3', orderOf(3, EVENTS[3], 'Tiket masuk', 1, 50_000, 'ORDER_STATUS_ISSUED', 2000)],
 	['ord-4', orderOf(4, EVENTS[4], 'Umum', 1, 250_000, 'ORDER_STATUS_REFUND_PENDING', 1500)],
-	['ord-5', orderOf(5, EVENTS[1], 'Peserta', 1, 150_000, 'ORDER_STATUS_EXPIRED', 900)]
+	['ord-5', orderOf(5, EVENTS[1], 'Peserta', 1, 150_000, 'ORDER_STATUS_EXPIRED', 900)],
+	['ord-6', { ...orderOf(6, EVENTS[0], 'VIP', 1, 750_000, 'ORDER_STATUS_PENDING_PAYMENT', 2), expiresAt: new Date(Date.now() + 40 * 60_000).toISOString() }]
 ]);
 let orderSeq = 100;
 const QR_STRING = '00020101021226610016ID.CO.QRIS.WWW0118936009153000000000215030000000000001520454995303360540810000000005802ID5906GOLAN6007Jakarta62070703A0163040000';
 function withCharge(o: Order): Order {
-	if (o.status !== 'ORDER_STATUS_PENDING_PAYMENT') return o;
+	if (o.status !== 'ORDER_STATUS_PENDING_PAYMENT' || o.id === 'ord-6') return o; // ord-6 stays in the cart
 	// A pending order "gets paid" 20 seconds after it was made, so the flow can be walked.
 	if (Date.now() - Date.parse(o.createdAt) > 20_000) return { ...o, status: 'ORDER_STATUS_ISSUED', paidAt: new Date().toISOString() };
 	return { ...o, charge: { orderId: o.id, status: 'PENDING', amount: o.total, qrString: QR_STRING, qrUrl: '', expiresAt: o.expiresAt } };
@@ -225,7 +230,13 @@ const routes: [string, RegExp, H][] = [
 		};
 	}],
 	// signed in
-	['GET', /^\/api\/v1\/me$/, (_, __, c) => ({ user: c.role === 'admin' ? ADMIN : ME })],
+	['GET', /^\/api\/v1\/me$/, (_, __, c) => ({ user: meOf(c.role) })],
+	['POST', /^\/api\/v1\/me\/onboarding$/, (_, __, c) => { Object.assign(NEWBIE, { name: c.body.displayName, onboarded: true }); return { user: NEWBIE }; }],
+	['PATCH', /^\/api\/v1\/me\/profile$/, (_, __, c) => { const u = meOf(c.role); Object.assign(u, { name: c.body.displayName || u.name, avatarMediaId: c.body.avatarMediaId, bannerMediaId: c.body.bannerMediaId }); return { user: u }; }],
+	['POST', /^\/api\/v1\/me\/phone:send$/, () => ({ retryAfterSeconds: 60 })],
+	['POST', /^\/api\/v1\/me\/phone:confirm$/, (_, __, c) => { if (c.body.code !== '123456') throw new ApiError(400, 3, 'Kode itu belum benar'); Object.assign(ME, { phone: '+6281****890', phoneVerified: true }); return { user: ME }; }],
+	['GET', /^\/api\/public\/v1\/setup$/, () => ({ needed: setupNeeded })],
+	['POST', /^\/api\/v1\/setup\/claim$/, (_, __, c) => { if (c.body.setupCode !== 'SETUP123') throw new ApiError(400, 3, 'Kode penyiapan itu belum benar'); setupNeeded = false; return { user: ADMIN }; }],
 	['GET', /^\/api\/v1\/me\/tickets$/, () => ({ tickets: TICKETS.filter((t) => t.status !== 'TICKET_STATUS_TRANSFER_PENDING') })],
 	['GET', /^\/api\/v1\/me\/transfers$/, () => ({ tickets: [{ ...tk(5, EVENTS[0], 'Reguler', 'TICKET_STATUS_TRANSFER_PENDING'), holderName: 'Rafi Ahmad' }] })],
 	['GET', /^\/api\/v1\/me\/orders$/, () => ({ orders: [...ORDERS.values()].map(withCharge).reverse() })],
@@ -250,7 +261,7 @@ const routes: [string, RegExp, H][] = [
 	['POST', /^\/api\/v1\/media\/uploads$/, () => ({ media: { id: 'media-new', status: 'MEDIA_STATUS_PENDING', purpose: 'cover' }, uploadUrl: 'http://localhost/none' })],
 	['POST', /^\/api\/v1\/media\/[^/]+:complete$/, () => ({})],
 	// organizer
-	['POST', /^\/api\/v1\/organizations$/, () => ({ organization: ORGS[0] })],
+	['POST', /^\/api\/v1\/organizations$/, () => ({ organization: ORGS[1] })],
 	['GET', /^\/api\/v1\/organizations\/([^/]+)\/members$/, () => ({ members: MEMBERS })],
 	['POST', /^\/api\/v1\/organizations\/[^/]+\/members$/, () => ({})],
 	['DELETE', /^\/api\/v1\/organizations\/[^/]+\/members\/[^/]+$/, () => ({})],
@@ -288,7 +299,7 @@ const routes: [string, RegExp, H][] = [
 	['DELETE', /^\/api\/v1\/events\/[^/]+\/tiers\/[^/]+$/, () => ({})],
 	['PATCH', /^\/api\/v1\/events\/[^/]+$/, () => ({})],
 	// admin
-	['GET', /^\/api\/v1\/admin\/kyc$/, () => ({ submissions: [{ organizationId: 'org-2', organizationName: ORGS[1].name, legalName: 'CV Kopi Nusantara Kolektif', documentMediaId: 'doc-1', submittedAt: at(-1) }] })],
+	['GET', /^\/api\/v1\/admin\/kyc$/, () => ({ submissions: [{ organizationId: 'org-2', organizationName: ORGS[1].name, legalName: 'CV Kopi Nusantara Kolektif', documentMediaId: 'doc-1', submittedAt: at(-1), organization: ORGS[1] }] })],
 	['GET', /^\/api\/v1\/admin\/users$/, () => ({ users: USERS() })],
 	['GET', /^\/api\/v1\/admin\/roles$/, () => ({ roles: ROLES.map(roleView), catalog: CATALOG })],
 	['PUT', /^\/api\/v1\/admin\/roles\/([^/]+)$/, ([id], _, c) => {
@@ -358,6 +369,11 @@ export const devPages = (): { group: string; label: string; href: string; needs?
 	{ group: 'Publik', label: 'Detail acara (sold out)', href: '/acara/konferensi-pengembang' },
 	{ group: 'Publik', label: 'Detail acara (penjualan belum dibuka)', href: '/acara/pesta-rakyat' },
 	{ group: 'Publik', label: 'Profil penyelenggara', href: '/o/org-1' },
+	{ group: 'Publik', label: 'Penyiapan super admin (kode SETUP123)', href: '/siapkan' },
+	{ group: 'Pembeli', label: 'Keranjang', href: '/keranjang', needs: 'pengguna' },
+	{ group: 'Pembeli', label: 'Onboarding (masuk sebagai Akun baru)', href: '/mulai', needs: 'baru' },
+	{ group: 'Pembeli', label: 'Dasbor', href: '/dasbor', needs: 'pengguna' },
+	{ group: 'Pembeli', label: 'Profil (kode WA 123456)', href: '/profil', needs: 'pengguna' },
 	{ group: 'Publik', label: 'Tentang', href: '/tentang' },
 	{ group: 'Publik', label: 'Bantuan', href: '/bantuan' },
 	{ group: 'Publik', label: 'Syarat layanan', href: '/syarat' },
@@ -369,16 +385,17 @@ export const devPages = (): { group: string; label: string; href: string; needs?
 	{ group: 'Pembeli', label: 'Pesanan saya', href: '/pesanan', needs: 'pengguna' },
 	{ group: 'Pembeli', label: 'Pesanan lunas', href: '/pesanan/ord-1', needs: 'pengguna' },
 	{ group: 'Pembeli', label: 'Pesanan menunggu pembayaran', href: '/pesanan/ord-5', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Daftar organisasi', href: '/penyelenggara', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Ringkasan organisasi', href: '/penyelenggara/org-1', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Keuangan', href: '/penyelenggara/org-1/keuangan', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Mutasi', href: '/penyelenggara/org-1/mutasi', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Tim', href: '/penyelenggara/org-1/tim', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Acara baru', href: '/penyelenggara/org-1/acara/baru', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Kelola acara', href: '/penyelenggara/org-1/acara/ev-1', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Daftar peserta', href: '/penyelenggara/org-1/acara/ev-1/peserta', needs: 'pengguna' },
-	{ group: 'Penyelenggara', label: 'Check-in', href: '/penyelenggara/org-1/acara/ev-1/checkin', needs: 'pengguna' },
-	{ group: 'Admin', label: 'Verifikasi dan pengguna', href: '/admin', needs: 'admin' },
+	{ group: 'Penyelenggara', label: 'Daftar organisasi', href: '/penyelenggara', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Ringkasan organisasi', href: '/penyelenggara/org-1', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Keuangan', href: '/penyelenggara/org-1/keuangan', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Mutasi', href: '/penyelenggara/org-1/mutasi', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Tim', href: '/penyelenggara/org-1/tim', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Acara baru', href: '/penyelenggara/org-1/acara/baru', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Kelola acara', href: '/penyelenggara/org-1/acara/ev-1', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Daftar peserta', href: '/penyelenggara/org-1/acara/ev-1/peserta', needs: 'penyelenggara' },
+	{ group: 'Penyelenggara', label: 'Check-in', href: '/penyelenggara/org-1/acara/ev-1/checkin', needs: 'penyelenggara' },
+	{ group: 'Admin', label: 'Dasbor admin', href: '/admin', needs: 'admin' },
+	{ group: 'Admin', label: 'Verifikasi dan pengguna', href: '/admin/verifikasi', needs: 'admin' },
 	{ group: 'Admin', label: 'Moderasi', href: '/admin/moderasi', needs: 'admin' },
 	{ group: 'Admin', label: 'Pencairan', href: '/admin/payout', needs: 'admin' },
 	{ group: 'Admin', label: 'Biaya platform', href: '/admin/biaya-platform', needs: 'admin' },

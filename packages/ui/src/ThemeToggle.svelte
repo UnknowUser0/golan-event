@@ -9,7 +9,7 @@
 <button
 	type="button" class="theme" aria-pressed={dark}
 	aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-	onclick={async (e) => (dark = (await toggleTheme(e.currentTarget)) === 'dark')}
+	onclick={async () => (dark = (await toggleTheme()) === 'dark')}
 >
 	<span class="i sun" class:off={dark}><Icon name="sun" size={20} /></span>
 	<span class="i moon" class:off={!dark}><Icon name="moon" size={20} /></span>

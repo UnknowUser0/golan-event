@@ -59,6 +59,14 @@ export type Organization = {
 	description: string;
 	logoMediaId: string;
 	kycStatus: KycStatus;
+	orgType?: string;
+	country?: string;
+	city?: string;
+	address?: string;
+	postalCode?: string;
+	contactEmail?: string;
+	contactPhone?: string;
+	picName?: string;
 };
 
 export type Member = { userId: string; email: string; name: string; role: Role };
@@ -78,6 +86,13 @@ export type User = {
 	roles: string[];
 	/** What the roles allow on the platform, e.g. "payout.manage". */
 	permissions?: string[];
+	/** "" until onboarding is done, then "user" or "organizer". */
+	onboarded?: boolean;
+	avatarMediaId?: string;
+	bannerMediaId?: string;
+	/** Masked; only set once verified. */
+	phone?: string;
+	phoneVerified?: boolean;
 };
 
 export type OrderStatus =

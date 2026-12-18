@@ -31,6 +31,8 @@ type Server struct {
 	DB *pgxpool.Pool
 	// BootstrapEmail is BOOTSTRAP_SUPERADMIN_EMAIL (may be empty).
 	BootstrapEmail string
+	// WhatsApp sends verification codes; nil means the feature is not set up.
+	WhatsApp WhatsApp
 }
 
 // WarnIfBootstrapIgnored logs once at start when the bootstrap email can no
@@ -147,11 +149,14 @@ func (s *Server) get(ctx context.Context, id string) (*userv1.User, error) {
 	u := &userv1.User{}
 	var created time.Time
 	err := s.DB.QueryRow(ctx, `
-		SELECT u.id, u.email, u.email_verified, u.name, u.picture, u.created_at,
-		       coalesce(array_agg(r.role) FILTER (WHERE r.role IS NOT NULL), '{}')
+		SELECT u.id, u.email, u.email_verified, coalesce(nullif(u.display_name, ''), u.name), u.picture, u.created_at,
+		       coalesce(array_agg(r.role) FILTER (WHERE r.role IS NOT NULL), '{}'),
+		       u.avatar_media_id, u.banner_media_id, CASE WHEN u.phone_verified_at IS NULL THEN '' ELSE u.phone END,
+		       u.phone_verified_at IS NOT NULL, u.onboarded_at IS NOT NULL
 		FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
 		WHERE u.id = $1 GROUP BY u.id`, id).
-		Scan(&u.Id, &u.Email, &u.EmailVerified, &u.Name, &u.Picture, &created, &u.Roles)
+		Scan(&u.Id, &u.Email, &u.EmailVerified, &u.Name, &u.Picture, &created, &u.Roles,
+			&u.AvatarMediaId, &u.BannerMediaId, &u.Phone, &u.PhoneVerified, &u.Onboarded)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Error(codes.NotFound, "user not found")
 	}
@@ -159,6 +164,7 @@ func (s *Server) get(ctx context.Context, id string) (*userv1.User, error) {
 		return nil, err
 	}
 	u.CreatedAt = timestamppb.New(created)
+	u.Phone = maskPhone(u.Phone)
 	if u.Permissions, err = s.permissionsOf(ctx, s.DB, id); err != nil {
 		return nil, err
 	}

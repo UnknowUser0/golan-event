@@ -39,6 +39,7 @@ var (
 	slugRe    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$`)
 	bankRe    = regexp.MustCompile(`^[a-z0-9_]{2,30}$`) // Midtrans Payouts bank codes, e.g. "bca"
 	accountRe = regexp.MustCompile(`^[0-9]{5,20}$`)
+	phoneRe   = regexp.MustCompile(`^\+?[0-9]{8,15}$`)
 )
 
 var roleNames = map[orgv1.Role]string{
@@ -119,14 +120,18 @@ func record(ctx context.Context, tx pgx.Tx, orgID, actor, action string, detail 
 	return audit.Record(ctx, tx, Name, actor, "organizer."+action, "organization", orgID, detail)
 }
 
-const orgCols = `o.id, o.slug, o.name, o.description, o.logo_media_id, coalesce(k.status, ''), o.created_at`
+const orgCols = `o.id, o.slug, o.name, o.description, o.logo_media_id, coalesce(k.status, ''), o.created_at,
+	o.org_type, o.country, o.city, o.address, o.postal_code, o.contact_email, o.contact_phone, o.pic_name`
 
-func scanOrg(row pgx.Row) (*orgv1.Organization, error) {
+// scanOrg reads orgCols, then any extra columns the query appended.
+func scanOrg(row pgx.Row, extra ...any) (*orgv1.Organization, error) {
 	o := &orgv1.Organization{}
 	var id uuid.UUID
 	var kyc string
 	var created time.Time
-	if err := row.Scan(&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created); err != nil {
+	dest := append([]any{&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created,
+		&o.OrgType, &o.Country, &o.City, &o.Address, &o.PostalCode, &o.ContactEmail, &o.ContactPhone, &o.PicName}, extra...)
+	if err := row.Scan(dest...); err != nil {
 		return nil, err
 	}
 	o.Id, o.KycStatus, o.CreatedAt = id.String(), kycStatuses[kyc], timestamppb.New(created)
@@ -144,30 +149,55 @@ func (s *Server) getOrg(ctx context.Context, id string) (*orgv1.Organization, er
 	return o, err
 }
 
+var orgTypes = []string{"individual", "community", "foundation", "cv", "pt", "other"}
+
+// between reports whether v has lo..hi characters.
+func between(v string, lo, hi int) bool { n := len([]rune(v)); return n >= lo && n <= hi }
+
 func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganizationRequest) (*orgv1.CreateOrganizationResponse, error) {
 	c, err := auth.Require(ctx)
 	if err != nil {
 		return nil, err
 	}
-	name := strings.TrimSpace(r.GetName())
-	if l := len([]rune(name)); l < 2 || l > 100 {
+	t := func(v string) string { return strings.TrimSpace(v) }
+	name, legal, email := t(r.GetName()), t(r.GetLegalName()), strings.ToLower(t(r.GetContactEmail()))
+	switch {
+	case !between(name, 2, 100):
 		return nil, status.Error(codes.InvalidArgument, "name must be 2-100 characters")
-	}
-	if !slugRe.MatchString(r.GetSlug()) {
+	case !slugRe.MatchString(r.GetSlug()):
 		return nil, status.Error(codes.InvalidArgument, "slug must be 3-40 of a-z, 0-9 and dashes")
+	case !slices.Contains(orgTypes, r.GetOrgType()):
+		return nil, status.Errorf(codes.InvalidArgument, "org_type must be one of %v", orgTypes)
+	case !between(legal, 2, 150):
+		return nil, status.Error(codes.InvalidArgument, "legal name must be 2-150 characters")
+	case !between(t(r.GetCountry()), 2, 80) || !between(t(r.GetCity()), 2, 80):
+		return nil, status.Error(codes.InvalidArgument, "country and city: 2-80 characters")
+	case !between(t(r.GetAddress()), 8, 300):
+		return nil, status.Error(codes.InvalidArgument, "address must be 8-300 characters")
+	case len(t(r.GetPostalCode())) > 12 || !between(t(r.GetPicName()), 2, 80):
+		return nil, status.Error(codes.InvalidArgument, "postal code up to 12 characters; person in charge 2-80 characters")
+	case len(email) > 120 || !strings.Contains(email, "@") || !phoneRe.MatchString(t(r.GetContactPhone())):
+		return nil, status.Error(codes.InvalidArgument, "contact email and phone (digits, 8-15) are required")
 	}
 	if c.Email == "" {
 		return nil, status.Error(codes.FailedPrecondition, "account has no email")
 	}
+	if err := s.checkDocument(ctx, r.GetDocumentMediaId()); err != nil {
+		return nil, err
+	}
 	id := uuid.Must(uuid.NewV7())
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by) VALUES ($1, $2, $3, $4, $5)`,
-			id, r.GetSlug(), name, strings.TrimSpace(r.GetDescription()), c.Sub)
+		_, err := tx.Exec(ctx, `INSERT INTO organizations (id, slug, name, description, created_by, org_type, country, city, address, postal_code, contact_email, contact_phone, pic_name)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+			id, r.GetSlug(), name, t(r.GetDescription()), c.Sub, r.GetOrgType(), t(r.GetCountry()), t(r.GetCity()), t(r.GetAddress()),
+			t(r.GetPostalCode()), email, t(r.GetContactPhone()), t(r.GetPicName()))
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO members (organization_id, user_id, role, email, name) VALUES ($1, $2, 'owner', $3, $4)`, id, c.Sub, c.Email, c.Name)
-		if err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO members (organization_id, user_id, role, email, name) VALUES ($1, $2, 'owner', $3, $4)`, id, c.Sub, c.Email, c.Name); err != nil {
+			return err
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO kyc (organization_id, legal_name, document_media_id, status) VALUES ($1, $2, $3, 'pending')`, id, legal, r.GetDocumentMediaId()); err != nil {
 			return err
 		}
 		return record(ctx, tx, id.String(), c.Sub, "create_organization", nil)
@@ -180,6 +210,19 @@ func (s *Server) CreateOrganization(ctx context.Context, r *orgv1.CreateOrganiza
 	}
 	o, err := s.getOrg(ctx, id.String())
 	return &orgv1.CreateOrganizationResponse{Organization: o}, err
+}
+
+// checkDocument: media-svc only returns a private document to its uploader, so
+// reading it also proves the caller uploaded it.
+func (s *Server) checkDocument(ctx context.Context, mediaID string) error {
+	m, err := s.Media.GetMedia(ctx, &mediav1.GetMediaRequest{Id: mediaID})
+	if err != nil {
+		return err
+	}
+	if m.Media.Purpose != mediav1.Purpose_PURPOSE_PRIVATE_DOCUMENT || m.Media.Status != mediav1.Status_STATUS_READY {
+		return status.Error(codes.FailedPrecondition, "document must be a scanned private document")
+	}
+	return nil
 }
 
 func isUnique(err error) bool {
@@ -210,14 +253,10 @@ func (s *Server) ListMyOrganizations(ctx context.Context, _ *orgv1.ListMyOrganiz
 	resp := &orgv1.ListMyOrganizationsResponse{}
 	for rows.Next() {
 		var role string
-		o := &orgv1.Organization{}
-		var id uuid.UUID
-		var kyc string
-		var created time.Time
-		if err := rows.Scan(&id, &o.Slug, &o.Name, &o.Description, &o.LogoMediaId, &kyc, &created, &role); err != nil {
+		o, err := scanOrg(rows, &role)
+		if err != nil {
 			return nil, err
 		}
-		o.Id, o.KycStatus, o.CreatedAt = id.String(), kycStatuses[kyc], timestamppb.New(created)
 		resp.Organizations = append(resp.Organizations, o)
 		resp.Roles = append(resp.Roles, roleOf(role))
 	}
@@ -340,14 +379,8 @@ func (s *Server) SubmitKyc(ctx context.Context, r *orgv1.SubmitKycRequest) (*org
 	if l := len([]rune(legal)); l < 2 || l > 150 {
 		return nil, status.Error(codes.InvalidArgument, "legal name must be 2-150 characters")
 	}
-	// media-svc only returns a private document to its uploader, so this also
-	// proves the caller uploaded it.
-	m, err := s.Media.GetMedia(ctx, &mediav1.GetMediaRequest{Id: r.GetDocumentMediaId()})
-	if err != nil {
+	if err := s.checkDocument(ctx, r.GetDocumentMediaId()); err != nil {
 		return nil, err
-	}
-	if m.Media.Purpose != mediav1.Purpose_PURPOSE_PRIVATE_DOCUMENT || m.Media.Status != mediav1.Status_STATUS_READY {
-		return nil, status.Error(codes.FailedPrecondition, "document must be a scanned private document")
 	}
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
@@ -407,7 +440,7 @@ func (s *Server) ListKycSubmissions(ctx context.Context, r *orgv1.ListKycSubmiss
 			want = k
 		}
 	}
-	rows, err := s.DB.Query(ctx, `SELECT k.organization_id, o.name, k.legal_name, k.document_media_id, k.status, k.note, k.submitted_at
+	rows, err := s.DB.Query(ctx, `SELECT `+orgCols+`, k.legal_name, k.document_media_id, k.note, k.submitted_at
 		FROM kyc k JOIN organizations o ON o.id = k.organization_id
 		WHERE $1 = '' OR k.status = $1 ORDER BY k.submitted_at LIMIT 200`, want)
 	if err != nil {
@@ -417,13 +450,12 @@ func (s *Server) ListKycSubmissions(ctx context.Context, r *orgv1.ListKycSubmiss
 	resp := &orgv1.ListKycSubmissionsResponse{}
 	for rows.Next() {
 		k := &orgv1.KycSubmission{}
-		var id uuid.UUID
-		var st string
 		var at time.Time
-		if err := rows.Scan(&id, &k.OrganizationName, &k.LegalName, &k.DocumentMediaId, &st, &k.Note, &at); err != nil {
+		o, err := scanOrg(rows, &k.LegalName, &k.DocumentMediaId, &k.Note, &at)
+		if err != nil {
 			return nil, err
 		}
-		k.OrganizationId, k.Status, k.SubmittedAt = id.String(), kycStatuses[st], timestamppb.New(at)
+		k.Organization, k.OrganizationId, k.OrganizationName, k.Status, k.SubmittedAt = o, o.Id, o.Name, o.KycStatus, timestamppb.New(at)
 		resp.Submissions = append(resp.Submissions, k)
 	}
 	return resp, rows.Err()
