@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golan Event — arah desain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Two candidate directions, same layouts. Switch with the buttons. */
+:root{--r:16px;--s:4px}
+[data-t="panggung"]{
+  --bg:#0E0F14;--surface:#171922;--raised:#1F222D;--line:#2B2F3C;--ink:#F4F1EA;--mute:#A4A8B6;
+  --accent:#FFB547;--on-accent:#1A1203;--ok:#5FD6A0;--hot:#FF6B57;--glow:rgba(255,181,71,.22);
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--dw:800;--page:#07080b;
+}
+[data-t="ruang"]{
+  --bg:#FBF8F3;--surface:#FFFFFF;--raised:#F3EEE6;--line:#E4DCCF;--ink:#1D2230;--mute:#626878;
+  --accent:#12606E;--on-accent:#FFFFFF;--ok:#1B7F57;--hot:#C8472F;--glow:rgba(18,96,110,.12);
+  --display:"Fraunces",Georgia,serif;--dw:700;--page:#EFE9DF;
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--page);color:var(--ink);padding:24px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.bar b{font:700 14px "Plus Jakarta Sans";margin-right:8px;color:var(--ink)}
+.bar button{font:500 14px inherit;padding:10px 16px;border-radius:99px;border:1px solid #888;background:transparent;color:inherit;cursor:pointer;min-height:44px}
+.bar button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.note{font-size:13px;color:var(--mute);max-width:70ch;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;align-items:start}
+.frame{background:var(--bg);border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px -20px #0007}
+.cap{font:700 12px "Plus Jakarta Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+h1,h2,h3{font-family:var(--display);font-weight:var(--dw);line-height:1.05;letter-spacing:-.02em}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.logo{font:var(--dw) 20px var(--display);color:var(--accent)}
+.hero{position:relative;height:210px;background:
+ radial-gradient(120% 90% at 70% 0%,var(--glow),transparent 60%),
+ linear-gradient(160deg,#3a2a52,#7a3b4c 55%,#d9823f);display:flex;align-items:flex-end;padding:20px}
+[data-t=ruang] .hero{background:linear-gradient(160deg,#1c4d5a,#2f7f86 55%,#e2b66b)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
+.hero h1{position:relative;z-index:1;font-size:34px;color:var(--ink)}
+.pad{padding:20px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:4px 0 16px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--raised);color:var(--ink)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chip.hot{background:color-mix(in srgb,var(--hot) 18%,transparent);color:var(--hot)}
+.tier{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:10px}
+.tier small{color:var(--mute);display:block}
+.tier.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.price{font:700 18px var(--display)}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:var(--r);background:var(--accent);color:var(--on-accent);font-weight:700;min-height:48px;border:0;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.big{font:var(--dw) 96px/1 var(--display);color:var(--accent);letter-spacing:-.04em;text-align:center}
+.center{text-align:center}
+.bar2{height:10px;border-radius:99px;background:var(--raised);overflow:hidden;margin:18px 0 8px}
+.bar2 i{display:block;height:100%;width:64%;background:var(--accent);border-radius:99px}
+.row{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--ok);font-weight:700}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.ticket{margin:20px;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.ticket .top{padding:18px 20px;background:linear-gradient(160deg,var(--glow),transparent)}
+.ticket .perf{border-top:2px dashed var(--line);position:relative;margin:0 14px}
+.qrw{position:relative;width:210px;height:210px;margin:20px auto;display:grid;place-items:center}
+.qrw svg.q{width:170px;height:170px;background:#fff;padding:8px;border-radius:12px}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .t{stroke:var(--line)}.ring .v{stroke:var(--accent);stroke-dasharray:628;animation:tick 30s linear infinite}
+@keyframes tick{from{stroke-dashoffset:0}to{stroke-dashoffset:628}}
+.sheen{position:absolute;inset:8px;border-radius:12px;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:250% 100%;animation:sh 3s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes sh{from{background-position:120% 0}to{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.spec{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.spec div{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.sw{display:flex;gap:6px;margin:8px 0}.sw i{width:34px;height:34px;border-radius:10px;border:1px solid var(--line)}
+</style>
+</head>
+<body data-t="panggung">
+<div class="bar" role="group" aria-label="Arah desain">
+  <b>Arah desain:</b>
+  <button data-set="panggung" aria-pressed="true">A · Panggung (Backstage Pass)</button>
+  <button data-set="ruang" aria-pressed="false">B · Ruang Tamu v2 (terang, editorial)</button>
+</div>
+<p class="note" id="note"></p>
+
+<div class="grid">
+  <div><p class="cap">1 · Detail event</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">Golan</span><span>Jelajah · Tiket · Masuk</span></div>
+      <div class="hero"><h1>Senandika Malam<br>Live in Jakarta</h1></div>
+      <div class="pad">
+        <div class="meta"><span>Sab, 14 Feb · 19.00 WIB</span><span>Istora Senayan</span><span class="chip hot">Sisa 142</span></div>
+        <div class="tier sel"><div><b>Festival</b><small>Berdiri · maks. 4 tiket</small></div><span class="price">Rp350.000</span></div>
+        <div class="tier"><div><b>VIP</b><small>Tempat duduk · akses lounge</small></div><span class="price">Rp850.000</span></div>
+        <div class="tier"><div><b>Pelajar</b><small>Perlu kartu pelajar saat masuk</small></div><span class="chip ok">Gratis</span></div>
+        <div style="height:6px"></div>
+        <button class="btn">Masuk ruang antrean</button>
+        <p class="note" style="margin:10px 0 0">Penjualan dibuka 12 Jan, 10.00 WIB · waktu server</p>
+      </div>
+    </div></div>
+
+  <div><p class="cap">2 · Ruang antrean (war)</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">Golan</span><span class="live">Live</span></div>
+      <div class="pad center" style="padding-top:36px">
+        <span class="chip">Senandika Malam · Festival</span>
+        <p class="note" style="margin:18px auto 0;text-align:center">Posisimu sekarang</p>
+        <div class="big">1.284</div>
+        <div class="bar2"><i></i></div>
+        <div class="row"><span>Di depanmu 1.283 orang</span><span>≈ 4 menit</span></div>
+        <div class="tier" style="margin-top:26px;text-align:left"><div><b>Tetap di halaman ini</b><small>Tidak perlu refresh. Kami menjaga urutanmu.</small></div></div>
+        <button class="btn ghost" style="margin-top:6px">Keluar dari antrean</button>
+      </div>
+    </div></div>
+
+  <div><p class="cap">3 · Tiket digital</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">Golan</span><span>Tiket saya</span></div>
+      <div class="ticket">
+        <div class="top"><span class="chip ok">Aktif</span><h2 style="font-size:26px;margin-top:10px">Senandika Malam</h2><p class="note" style="margin:4px 0 0">Festival · Sab, 14 Feb · Istora Senayan</p></div>
+        <div class="perf"></div>
+        <div class="qrw">
+          <svg class="ring" viewBox="0 0 220 220"><circle class="t" cx="110" cy="110" r="100"/><circle class="v" cx="110" cy="110" r="100"/></svg>
+          <svg class="q" id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg><span class="sheen"></span>
+        </div>
+        <p class="center note" style="margin:0 auto 18px;text-align:center">Kode berganti tiap 30 detik. Screenshot tidak berlaku.</p>
+      </div>
+    </div></div>
+</div>
+
+<div class="spec">
+  <div><p class="cap">Warna</p><div class="sw" id="sw"></div><small id="swt" style="color:var(--mute)"></small></div>
+  <div><p class="cap">Tipografi</p><h2 style="font-size:32px">Judul tampilan</h2><p>Isi teks memakai Plus Jakarta Sans 400/500/700. Skala 13 · 16 · 20 · 28 · 40 · 96.</p></div>
+  <div><p class="cap">Aturan</p><p style="font-size:14px">Radius 16 · target sentuh ≥ 48 px · kontras ≥ 4,5:1 · animasi mati saat reduced-motion · dashboard organizer selalu terang di kedua arah.</p></div>
+</div>
+
+<script>
+const notes={
+ panggung:"A. Halaman publik gelap seperti panggung: foto event jadi bintang, satu aksen lampu sorot hangat. Dashboard organizer/admin terang. Ini arah yang diusulkan plan. Catatan: ADR 0007 mencatat arah gelap pernah ditolak karena kurang ramah saat war; layar antrean di sini sengaja dibuat sangat tenang.",
+ ruang:"B. Tetap terang dan menenangkan (melanjutkan ADR 0007) tetapi lebih editorial: kertas hangat, judul serif, teal tua. Lebih hangat dari versi sekarang, tidak terlihat seperti template."
+};
+const sw={panggung:["#0E0F14","#171922","#F4F1EA","#FFB547","#5FD6A0","#FF6B57"],ruang:["#FBF8F3","#FFFFFF","#1D2230","#12606E","#1B7F57","#C8472F"]};
+const names=["latar","kartu","teks","aksen","sukses","mendesak"];
+function set(t){document.body.dataset.t=t;document.getElementById('note').textContent=notes[t];
+ document.getElementById('sw').innerHTML=sw[t].map(c=>`<i style="background:${c}" title="${c}"></i>`).join('');
+ document.getElementById('swt').textContent=sw[t].map((c,i)=>names[i]+" "+c).join(" · ");
+ document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===t));}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>set(b.dataset.set));
+set('panggung');
+// decorative pseudo-QR (not a real code)
+let s="",x=7;const r=()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff;
+const fin=(a,b)=>a<7&&b<7||a>17&&b<7||a<7&&b>17;
+for(let a=0;a<25;a++)for(let b=0;b<25;b++){let on=r()>.52;
+ if(fin(a,b)){const m=a>17?a-18:a,n=b>17?b-18:b;on=m==0||m==6||n==0||n==6||(m>1&&m<5&&n>1&&n<5)}
+ if(on)s+=`<rect x="${a}" y="${b}" width="1" height="1" fill="#111"/>`}
+document.getElementById('qr').innerHTML=s;
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golan Event — arah desain v3 (sesuai logo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Brand tokens from "Logo Golan Event - Logo final.pdf" */
+:root{--blue:#1538D6;--orange:#FF5A1F;--pink:#FF2E7E;--yellow:#F5B700;--ink:#0E1330;--paper:#F7F8FC;--line:#E4E7F2}
+*{box-sizing:border-box;margin:0}
+body{font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:#e8e9f0;color:var(--ink);padding:20px}
+.top{max-width:1180px;margin:0 auto}
+h1{font:800 28px Syne;letter-spacing:-.01em}
+.lead{color:#4a5070;max-width:78ch;margin:6px 0 14px}
+.pal{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.pal i{font:700 11px "Plus Jakarta Sans";font-style:normal;padding:8px 12px;border-radius:99px;color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;position:sticky;top:0;background:#e8e9f0;padding:8px 0;z-index:5}
+.tabs button{font:700 14px "Plus Jakarta Sans";padding:10px 16px;min-height:44px;border-radius:99px;border:1px solid #9aa0bb;background:#fff;cursor:pointer;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+section.dir{display:none}section.dir.on{display:block}
+.why{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+.why>b:first-child{display:block;margin-bottom:2px;font-size:15px}.why a{color:var(--blue)}
+.rec{display:inline-block;background:var(--yellow);color:var(--ink);font:800 11px "Plus Jakarta Sans";padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+.cap{font:800 11px "Plus Jakarta Sans";letter-spacing:.1em;text-transform:uppercase;color:#5b6283;margin-bottom:6px}
+.ph{border-radius:26px;overflow:hidden;min-height:660px;border:1px solid #0002;box-shadow:0 18px 40px -22px #000a;position:relative}
+.sources{background:#fff;border-radius:14px;padding:16px;margin-top:28px;font-size:14px}
+.sources li{margin:6px 0 6px 18px}.sources a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.qr{width:150px;height:150px;background:#fff;padding:7px;border-radius:10px}
+@keyframes pulse{50%{opacity:.35}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;animation:pulse 1.6s infinite}
+.wm{font:800 19px/.9 Syne;letter-spacing:-.01em}.wm em{font-style:normal;color:var(--orange)}
+.brand{display:flex;align-items:center;gap:8px}
+svg.mk{display:block;flex:none}
+
+/* ===== 1 GALERI (Luma) : ink canvas, poster-led ===== */
+.d1 .ph{background:var(--ink);color:#f4f5fb}
+.d1 .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:13px;color:#a9afcf}
+.d1 .wm{color:#fff}
+.d1 .poster{margin:6px 18px 0;aspect-ratio:1/1;border-radius:22px;background:radial-gradient(90% 90% at 25% 15%,var(--pink),var(--blue) 60%,#0a1a6b);position:relative;overflow:hidden}
+.d1 .poster svg{position:absolute;right:-60px;top:-40px;opacity:.9}
+.d1 .poster b{position:absolute;left:18px;bottom:16px;font:800 38px/.95 Syne;color:#fff;letter-spacing:-.02em}
+.d1 h2{font:800 24px/1.1 Syne;padding:18px 18px 4px}
+.d1 .row{display:flex;gap:12px;align-items:center;padding:8px 18px;color:#c6cae3;font-size:14px}
+.d1 .ic{width:38px;height:38px;border-radius:10px;background:#1a2150;display:grid;place-items:center;flex:none}
+.d1 .card{margin:14px 18px;padding:16px;border-radius:18px;background:#151b45;border:1px solid #263075}
+.d1 .sel{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #263075;font-size:14px}.d1 .sel:last-of-type{border:0}
+.d1 .btn{display:block;text-align:center;padding:14px;border-radius:99px;background:var(--yellow);color:var(--ink);font-weight:800;min-height:48px;margin-top:12px}
+.d1 .c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:660px;text-align:center;padding:24px}
+.d1 .n{font:800 84px/1 Syne;margin:10px 0;color:#fff}
+.d1 .tk{margin:22px;border-radius:24px;background:linear-gradient(160deg,var(--blue),var(--pink));padding:2px}
+.d1 .tk>div{background:#10163d;border-radius:22px;padding:22px;text-align:center}
+
+/* ===== 2 POSTER KERAS (DICE) : white + ink, huge Syne ===== */
+.d2 .ph{background:#fff}
+.d2 .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font:800 12px "Plus Jakarta Sans";text-transform:uppercase;letter-spacing:.04em}
+.d2 h2{font:800 52px/.92 Syne;text-transform:uppercase;padding:6px 18px 12px;letter-spacing:-.02em}
+.d2 .img{height:190px;margin:0 18px;background:var(--blue);position:relative;overflow:hidden}
+.d2 .img svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.35)}
+.d2 .img b{position:absolute;right:10px;top:10px;background:var(--yellow);font:800 12px "Plus Jakarta Sans";padding:4px 8px}
+.d2 .l{padding:14px 18px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;font:800 14px "Plus Jakarta Sans";text-transform:uppercase}
+.d2 .l span:last-child{font-weight:500;text-transform:none}
+.d2 .bot{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.d2 .bot a{background:var(--yellow);color:var(--ink);font:800 14px "Plus Jakarta Sans";padding:14px 22px;text-transform:uppercase;min-height:48px;display:grid;place-items:center}
+.d2 .dark{background:var(--pink);color:#fff;min-height:660px;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.d2 .n{font:800 120px/.85 Syne;letter-spacing:-.05em;color:var(--ink)}
+.d2 .tkt{background:var(--yellow);margin:18px;padding:18px;min-height:620px;display:flex;flex-direction:column;justify-content:space-between}
+.d2 .tkt h3{font:800 44px/.92 Syne;text-transform:uppercase;letter-spacing:-.02em}
+
+/* ===== 3 PASAR (Loket) : familiar, dense, blue ===== */
+.d3 .ph{background:var(--paper)}
+.d3 .nav{background:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.d3 .search{flex:1;background:#eef0f8;border-radius:10px;padding:10px 12px;color:#6b7290;font-size:13px}
+.d3 .banner{height:150px;margin:12px 14px;border-radius:14px;background:var(--blue);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:#fff;font:800 22px/1.05 Syne}
+.d3 .banner svg{position:absolute;right:-30px;top:-20px;opacity:.95}
+.d3 h4{font:800 16px "Plus Jakarta Sans";padding:6px 16px}
+.d3 .rail{display:flex;gap:10px;padding:0 14px 10px;overflow:hidden}
+.d3 .cd{flex:0 0 150px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.d3 .cd i{display:block;height:84px;background:linear-gradient(135deg,var(--orange),var(--pink))}
+.d3 .cd:nth-child(2) i{background:linear-gradient(135deg,var(--yellow),var(--orange))}
+.d3 .cd:nth-child(3) i{background:linear-gradient(135deg,var(--blue),var(--pink))}
+.d3 .cd div{padding:8px 10px;font-size:12px;color:#6b7290}
+.d3 .cd b{display:block;color:var(--ink);font-size:13px;line-height:1.25;margin:2px 0}
+.d3 .cd em{font-style:normal;font-weight:800;color:var(--ink);display:block;margin-top:4px}
+.d3 .tag{display:inline-block;font:800 10px "Plus Jakarta Sans";padding:2px 7px;border-radius:6px;background:#FFE8DD;color:#B23A0C;margin-bottom:4px}
+.d3 .box{background:#fff;margin:10px 14px;border-radius:14px;padding:14px;border:1px solid var(--line)}
+.d3 .tier{display:flex;justify-content:space-between;padding:12px;border:1px solid #d3d8ec;border-radius:10px;margin-top:8px;font-size:14px}
+.d3 .tier.on{border-color:var(--blue);background:#eef1ff}
+.d3 .btn{display:block;text-align:center;background:var(--blue);color:#fff;font-weight:800;padding:14px;border-radius:10px;min-height:48px}
+.d3 .steps{display:flex;justify-content:space-between;font-size:11px;color:#6b7290;margin:10px 14px}.d3 .steps b{color:var(--blue)}
+.d3 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}.d3 .bar i{display:block;height:100%;width:62%;background:var(--blue)}
+.d3 .tip{font-size:13px;display:flex;gap:8px;margin:8px 0}
+.d3 .bc{height:48px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 5px,#111 5px 6px,#fff 6px 10px);margin:8px 0}
+
+/* ===== 4 MAJALAH (RA) : editorial, hairlines, pink ===== */
+.d4 .ph{background:#fbfaf8}
+.d4 .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ink);font:800 12px "Plus Jakarta Sans";text-transform:uppercase;letter-spacing:.06em}
+.d4 .day{font:700 12px "JetBrains Mono";text-transform:uppercase;padding:16px 18px 6px;color:var(--pink)}
+.d4 h2{font:800 30px/1 Syne;padding:6px 18px 4px;letter-spacing:-.02em}
+.d4 .meta{font:400 12px "JetBrains Mono";color:#555a73;padding:0 18px 12px;text-transform:uppercase}
+.d4 .sec{font:700 11px "JetBrains Mono";text-transform:uppercase;letter-spacing:.08em;padding:12px 18px 6px;border-top:1px solid var(--ink);margin-top:10px}
+.d4 .line{display:flex;justify-content:space-between;padding:8px 18px;font-size:14px;border-bottom:1px dotted #b9bdd0}
+.d4 .line span:first-child{font:400 12px "JetBrains Mono";color:#555a73}
+.d4 .btn{margin:16px 18px;background:var(--ink);color:#fff;text-align:center;padding:14px;font:800 14px "Plus Jakarta Sans";text-transform:uppercase;letter-spacing:.06em;min-height:48px}
+.d4 .slip{margin:22px;background:#fff;border:1px solid var(--ink);padding:20px;font:400 13px "JetBrains Mono"}
+.d4 .slip .big{font:800 72px/1 Syne;letter-spacing:-.04em;margin:6px 0;color:var(--ink)}
+.d4 .slip hr{border:0;border-top:1px dashed var(--ink);margin:14px 0}.d4 .dim{color:#555a73}
+
+/* ===== 5 LEDAKAN (brand-native) : the burst IS the interface ===== */
+.d5 .ph{background:var(--paper)}
+.d5 .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:13px;color:#4a5070}
+.d5 .hero{margin:4px 14px 0;border-radius:28px;background:var(--ink);color:#fff;padding:18px;position:relative;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end}
+.d5 .hero svg{position:absolute;right:-70px;top:-60px}
+.d5 .hero h2{font:800 32px/.98 Syne;letter-spacing:-.02em;position:relative}
+.d5 .hero p{color:#b6bcdc;font-size:13px;margin-top:6px;position:relative}
+.d5 .pill{display:flex;justify-content:space-between;align-items:center;border-radius:99px;padding:14px 20px;margin:10px 14px 0;font-weight:700;color:#fff;min-height:52px}
+.d5 .pill small{font-weight:500;opacity:.9;display:block;font-size:12px}
+.d5 .pill b{font:800 17px Syne}
+.d5 .go{display:flex;justify-content:space-between;align-items:center;margin:14px;background:var(--ink);color:#fff;border-radius:99px;padding:8px 8px 8px 22px;font-weight:800;min-height:56px}
+.d5 .go i{width:40px;height:40px;border-radius:50%;background:var(--pink);display:block}
+.d5 .c{display:flex;flex-direction:column;align-items:center;padding:16px 20px;text-align:center}
+.d5 .ringw{position:relative;width:290px;height:290px;margin:6px 0}
+.d5 .ringw svg{position:absolute;inset:0}
+.d5 .ringw .in{position:absolute;inset:0;display:grid;place-content:center}
+.d5 .n{font:800 52px/1 Syne;letter-spacing:-.03em}
+.d5 .chipx{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px}
+.d5 .card{margin:14px;padding:16px;background:#fff;border-radius:20px;border:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>Golan Event — arah desain v3 (sesuai logo)</h1>
+<p class="lead">Semua arah sekarang memakai identitas dari logo final: lima warna merek, huruf <b>Syne ExtraBold</b> untuk nama dan judul, <b>Plus Jakarta Sans</b> untuk teks. Lambang "Ledakan Perayaan" saya gambar ulang sebagai SVG. Arah 5 baru dan lahir dari logo itu sendiri.</p>
+<div class="pal"><i style="background:#1538D6">Biru Malam Acara #1538D6</i><i style="background:#FF5A1F">Oranye Api #FF5A1F</i><i style="background:#FF2E7E">Merah Muda Pesta #FF2E7E</i><i style="background:#F5B700;color:#0E1330">Kuning Konfeti #F5B700</i><i style="background:#0E1330">Tinta #0E1330</i></div>
+<div class="tabs" role="group" aria-label="Pilih arah">
+  <button data-d="d5" aria-pressed="true">5 · Ledakan (baru)</button>
+  <button data-d="d1" aria-pressed="false">1 · Galeri</button>
+  <button data-d="d2" aria-pressed="false">2 · Poster Keras</button>
+  <button data-d="d3" aria-pressed="false">3 · Pasar</button>
+  <button data-d="d4" aria-pressed="false">4 · Majalah</button>
+</div>
+
+<!-- ========== 5 ========== -->
+<section class="dir d5 on">
+<div class="why"><b>5 · Ledakan — lambang burst menjadi antarmuka <span class="rec">rekomendasi</span></b>
+Bukan tiruan situs lain: bentuk batang bulat berwarna dari logo dipakai sebagai bahasa visual. Tombol dan pilihan tiket berbentuk pil (sama dengan batang logo), <b>antrean ditampilkan sebagai cincin batang yang menyala satu per satu</b>, dan <b>hitung mundur QR tiket menghabiskan batang</b> mengelilingi kode. Satu motif, tiga momen istimewa yang diminta plan. Pendukung: pola waiting room di <a href="https://www.nngroup.com/articles/virtual-queue-best-practices/">NN/g</a> (progres terlihat, tidak ada tombol refresh). Risiko: warna sangat ramai, jadi latar tetap tenang (putih/tinta) dan warna hanya dipakai pada batang dan tier.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span class="brand"><svg class="mk" data-s="30"></svg><span class="wm">Golan</span></span><span>Jelajah · Masuk</span></div>
+  <div class="hero"><svg class="mk" data-s="300" data-fade="1"></svg><h2>Senandika Malam<br>Live in Jakarta</h2><p>Sab, 14 Feb · 19.00 WIB · Istora Senayan</p></div>
+  <div class="pill" style="background:var(--blue)"><span><b>Festival</b><small>Berdiri · maks. 4 tiket</small></span><b>Rp350.000</b></div>
+  <div class="pill" style="background:var(--pink)"><span><b>VIP</b><small>Duduk · akses lounge</small></span><b>Rp850.000</b></div>
+  <div class="pill" style="background:var(--yellow);color:var(--ink)"><span><b>Pelajar</b><small>Kartu pelajar saat masuk</small></span><b>Gratis</b></div>
+  <div class="go"><span>Masuk ruang antrean</span><i></i></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean — cincin menyala</p><div class="ph"><div class="nav"><span class="brand"><svg class="mk" data-s="30"></svg><span class="wm">Golan</span></span><span><span class="dot" style="background:var(--pink)"></span>Live</span></div>
+  <div class="c"><span class="chipx">Senandika Malam · Festival</span>
+   <div class="ringw"><svg class="burst" data-lit="9" viewBox="0 0 1100 1100"></svg><div class="in"><span style="font-size:13px;color:#4a5070">Posisimu</span><span class="n">1.284</span><span style="font-size:13px;color:#4a5070">±4 menit</span></div></div>
+   <p style="font-size:14px;color:#4a5070;max-width:30ch">Tidak perlu refresh. Halaman akan maju sendiri saat giliranmu tiba.</p>
+   <div class="card" style="width:100%"><b>Selama menunggu</b><p style="font-size:13px;color:#4a5070">Siapkan e-wallet untuk scan QRIS. Maksimal 4 tiket per akun.</p></div>
+  </div></div></div>
+ <div><p class="cap">Tiket digital — batang habis tiap 30 detik</p><div class="ph"><div class="nav"><span class="brand"><svg class="mk" data-s="30"></svg><span class="wm">Golan</span></span><span>Tiket saya</span></div>
+  <div class="c"><span class="chipx" style="background:var(--ink);color:#fff;border-color:var(--ink)">Aktif · Festival</span>
+   <h3 style="font:800 24px Syne;margin:10px 0 0">Senandika Malam</h3><p style="font-size:13px;color:#4a5070">Sab 14 Feb · Istora Senayan</p>
+   <div class="ringw"><svg class="burst" data-lit="6" viewBox="0 0 1100 1100" style="transform:scale(1)"></svg><div class="in"><svg class="qr q5" viewBox="0 0 25 25" style="margin:auto;width:130px;height:130px"></svg></div></div>
+   <p style="font-size:13px;color:#4a5070">Kode berganti sebentar lagi · screenshot tidak berlaku</p>
+   <p style="margin-top:6px;font-weight:700">Atas nama: Budi S.</p>
+  </div></div></div>
+</div></section>
+
+<!-- ========== 1 ========== -->
+<section class="dir d1">
+<div class="why"><b>1 · Galeri — poster adalah bintangnya, antarmuka menghilang</b>
+Terinspirasi <a href="https://luma.com/discover">Luma</a>: UI sunyi, kartu rapi, poster besar. Kanvas memakai Tinta merek, aksen kuning untuk aksi. Risiko: paling "netral", logo yang ramai bisa kurang terasa.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span class="brand"><svg class="mk" data-s="28"></svg><span class="wm">Golan</span></span><span>Jelajah · Masuk</span></div>
+  <div class="poster"><svg class="mk" data-s="300"></svg><b>SENANDIKA<br>MALAM</b></div>
+  <h2>Senandika Malam — Live in Jakarta</h2>
+  <div class="row"><span class="ic">📅</span>Sabtu, 14 Feb · 19.00 WIB</div>
+  <div class="row"><span class="ic">📍</span>Istora Senayan, Jakarta</div>
+  <div class="card"><div class="sel"><span>Festival</span><b>Rp350.000</b></div><div class="sel"><span>VIP</span><b>Rp850.000</b></div><div class="sel"><span>Pelajar</span><b>Gratis</b></div><a class="btn">Masuk antrean</a></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph"><div class="c">
+  <span style="color:#a9afcf;font-size:14px"><span class="dot" style="background:var(--yellow)"></span>Kamu di antrean</span>
+  <div class="n">1.284</div><p style="color:#a9afcf">Sekitar 4 menit lagi. Kamu bisa buka tab lain, kami menjaga tempatmu.</p>
+  <p style="margin-top:24px;font-size:13px;color:#7f86ad">Senandika Malam · Festival</p></div></div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph"><div class="nav"><span class="brand"><svg class="mk" data-s="28"></svg><span class="wm">Golan</span></span><span>Tiket saya</span></div>
+  <div class="tk"><div><p style="color:var(--yellow);font-size:12px;font-weight:800">FESTIVAL · AKTIF</p><h3 style="font:800 22px Syne;margin:6px 0 14px">Senandika Malam</h3><svg class="qr q1" viewBox="0 0 25 25"></svg><p style="font-size:12px;color:#8e95bd;margin-top:12px">Kode berganti tiap 30 detik</p></div></div>
+ </div></div>
+</div></section>
+
+<!-- ========== 2 ========== -->
+<section class="dir d2">
+<div class="why"><b>2 · Poster Keras — Syne raksasa, putih dan tinta, kuning sebagai tombol</b>
+Terinspirasi <a href="https://dice.fm/">DICE</a>. Huruf lebar Syne ExtraBold dari logo cocok untuk gaya ini. Risiko: keras; dashboard organizer perlu versi yang lebih tenang.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span class="brand"><svg class="mk" data-s="28"></svg><span class="wm">Golan</span></span><span>Menu</span></div>
+  <h2>Senandika Malam</h2>
+  <div class="img"><svg class="mk" data-s="260"></svg><b>SISA 142</b></div>
+  <div class="l"><span>Tanggal</span><span>Sab 14 Feb · 19.00</span></div><div class="l"><span>Tempat</span><span>Istora Senayan</span></div>
+  <div class="l"><span>Festival</span><span>Rp350.000</span></div><div class="l"><span>VIP</span><span>Rp850.000</span></div>
+  <div class="bot"><span style="font:800 12px 'Plus Jakarta Sans'">MULAI<br><span style="font:800 22px Syne">RP350.000</span></span><a>Beli tiket</a></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph"><div class="dark">
+  <div style="font:800 12px 'Plus Jakarta Sans';text-transform:uppercase;letter-spacing:.06em"><span class="dot" style="background:#fff"></span>Antrean live</div>
+  <div><div class="n">1284</div><p style="font:800 26px/1 Syne;text-transform:uppercase;margin-top:14px">orang di depanmu</p><p style="margin-top:10px;font-size:14px">±4 menit. Jangan tutup halaman ini.</p></div>
+  <div style="border:2px solid #fff;padding:12px;text-align:center;font:800 13px 'Plus Jakarta Sans';text-transform:uppercase">Keluar antrean</div></div></div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph" style="background:var(--ink)"><div class="tkt">
+  <div style="font:800 12px 'Plus Jakarta Sans';text-transform:uppercase">Tiket aktif · Festival</div><h3>Senandika<br>Malam</h3>
+  <div><svg class="qr q2" viewBox="0 0 25 25" style="background:#fff"></svg><p style="font:800 12px 'Plus Jakarta Sans';margin-top:8px;text-transform:uppercase">Berganti 00:22</p></div></div></div></div>
+</div></section>
+
+<!-- ========== 3 ========== -->
+<section class="dir d3">
+<div class="why"><b>3 · Pasar — akrab, padat, dipercaya</b>
+Terinspirasi <a href="https://www.loket.com/">Loket</a>. Biru merek sebagai warna utama, oranye untuk lencana. Paling cepat dipahami pengguna Indonesia. Risiko: kurang berbeda dari kompetitor.</div>
+<div class="phones">
+ <div><p class="cap">Beranda + detail</p><div class="ph">
+  <div class="nav"><span class="brand"><svg class="mk" data-s="28"></svg><span class="wm">Golan</span></span><span class="search">Cari konser, workshop, kota</span></div>
+  <div class="banner"><svg class="mk" data-s="220"></svg><span style="position:relative">Senandika Malam<br>Tiket dibuka 12 Jan</span></div>
+  <h4>Event seru untukmu</h4>
+  <div class="rail"><div class="cd"><i></i><div><span class="tag">Laku keras</span><b>Senandika Malam</b>Jakarta Selatan<em>Rp350.000</em></div></div><div class="cd"><i></i><div><b>Lokakarya Kopi</b>Bandung<em>Rp125.000</em></div></div><div class="cd"><i></i><div><b>Jazz di Taman</b>Yogyakarta<em>Gratis</em></div></div></div>
+  <div class="box"><b>Pilih tiket</b><div class="tier on"><span>Festival</span><b>Rp350.000</b></div><div class="tier"><span>VIP</span><b>Rp850.000</b></div><a class="btn" style="margin-top:12px">Masuk antrean</a></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph" style="padding-top:2px">
+  <div class="nav"><span class="brand"><svg class="mk" data-s="28"></svg><span class="wm">Golan</span></span><span style="color:#6b7290;font-size:13px">Antrean tiket</span></div>
+  <div class="box"><span class="tag" style="background:#DFF5E8;color:#157a41">Kamu sudah di antrean</span><p style="font-size:13px;color:#6b7290">Posisi kamu</p><p style="font:800 46px/1.1 Syne">1.284</p><div class="bar"><i></i></div><p style="font-size:13px;color:#6b7290">Estimasi sekitar 4 menit</p></div>
+  <div class="box"><b>Selama menunggu</b><div class="tip">✔ Tidak perlu refresh, halaman maju otomatis.</div><div class="tip">✔ Siapkan e-wallet untuk scan QRIS.</div><div class="tip">✔ Maksimal 4 tiket per akun.</div></div>
+  <div class="steps"><b>1 Antre</b><span>2 Pilih</span><span>3 Bayar QRIS</span><span>4 Tiket</span></div></div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph"><div class="nav"><span class="brand"><svg class="mk" data-s="28"></svg><span class="wm">Golan</span></span><span>Tiket saya</span></div>
+  <div class="box"><span class="tag" style="background:#DFF5E8;color:#157a41">Aktif</span><b style="display:block;font:800 18px Syne">Senandika Malam</b><span style="font-size:13px;color:#6b7290">Festival · Sab 14 Feb · Istora Senayan</span>
+  <div style="text-align:center;margin:14px 0"><svg class="qr q3" viewBox="0 0 25 25" style="border:1px solid var(--line)"></svg><div class="bc"></div></div><p style="font-size:12px;color:#6b7290;text-align:center">Kode berubah tiap 30 detik · Atas nama: Budi S.</p></div></div></div>
+</div></section>
+
+<!-- ========== 4 ========== -->
+<section class="dir d4">
+<div class="why"><b>4 · Majalah — editorial, daftar tanggal, garis tipis</b>
+Terinspirasi <a href="https://pro.ra.co">Resident Advisor</a> (ra.co memblokir akses otomatis; saya tidak melihat situsnya langsung). Merah muda merek sebagai satu-satunya aksen. Risiko: kurang ramah pengguna awam.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span class="brand"><svg class="mk" data-s="26"></svg><span class="wm">Golan</span></span><span>Event</span></div>
+  <div class="day">Sabtu, 14 Februari</div><h2>Senandika Malam: Live in Jakarta</h2><div class="meta">Istora Senayan · 19.00–23.00 · 17+</div>
+  <div class="sec">Tiket</div><div class="line"><span>FESTIVAL</span><span>Rp350.000</span></div><div class="line"><span>VIP</span><span>Rp850.000</span></div><div class="line"><span>PELAJAR</span><span>Gratis</span></div>
+  <div class="sec">Susunan acara</div><div class="line"><span>19.00</span><span>Pintu dibuka</span></div><div class="line"><span>20.00</span><span>Dara Lestari</span></div><div class="line"><span>21.30</span><span>Senandika</span></div>
+  <a class="btn">Masuk antrean</a></div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph"><div class="nav"><span class="brand"><svg class="mk" data-s="26"></svg><span class="wm">Golan</span></span><span>Antrean</span></div>
+  <div class="slip"><span class="dim">NO. ANTREAN</span><div class="big">1284</div><span class="dim">DI DEPANMU 1.283</span><hr>
+  <div style="display:flex;justify-content:space-between"><span>Event</span><span>Senandika Malam</span></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Tiket</span><span>Festival</span></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Estimasi</span><span>04:00</span></div><hr><span class="dim">Halaman maju otomatis. Biarkan layar ini terbuka.</span></div></div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph"><div class="nav"><span class="brand"><svg class="mk" data-s="26"></svg><span class="wm">Golan</span></span><span>Tiket</span></div>
+  <div class="slip"><span class="dim">TIKET · FESTIVAL</span><h3 style="font:800 26px/1 Syne;margin:6px 0">Senandika Malam</h3><span class="dim">SAB 14 FEB · ISTORA SENAYAN</span><hr>
+  <div style="text-align:center"><svg class="qr q4" viewBox="0 0 25 25" style="border:1px solid var(--ink)"></svg></div><hr>
+  <div style="display:flex;justify-content:space-between"><span>Pemegang</span><span>BUDI S.</span></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Kode</span><span>berganti 00:22</span></div></div></div></div>
+</div></section>
+
+<div class="sources"><b>Referensi</b>
+<ul>
+<li><b>Logo final (milik kamu)</b>: <code>Logo Golan Event - Logo final.pdf</code> — palet, huruf Syne ExtraBold + Plus Jakarta Sans, lambang "Ledakan Perayaan" (saya gambar ulang sebagai SVG dari halaman 3 PDF; belum pakai berkas vektor aslinya).</li>
+<li><a href="https://luma.com/discover">luma.com/discover</a> (dibuka langsung) → arah 1.</li>
+<li><a href="https://dice.fm/">dice.fm</a> (dibuka langsung) → arah 2.</li>
+<li><a href="https://www.loket.com/">loket.com</a> (dibuka langsung) → arah 3.</li>
+<li><a href="https://pro.ra.co">pro.ra.co</a> / <a href="https://ra.co">ra.co</a> (ra.co memblokir akses otomatis) → arah 4.</li>
+<li><a href="https://www.nngroup.com/articles/virtual-queue-best-practices/">NN/g — Virtual Queues: 13 Best Practices</a> (dibaca) → ruang antrean di semua arah.</li>
+<li><a href="https://queue-it.com/end-user-experience/">Queue-it</a> dan <a href="https://business.ticketmaster.com/smart-queue/">Ticketmaster Smart Queue</a> (hasil pencarian, belum dibaca penuh) → pola waiting room.</li>
+</ul></div>
+</div>
+
+<script>
+// ---- brand mark: coordinates traced from the logo PDF (page 3), 1100x1100
+const BARS=[[305,95,385,285,'#FF2E7E'],[455,145,455,270,'#F5B700'],[582,583,672,672,'#FF5A1F'],[622,525,817,605,'#1538D6'],[555,455,810,455,'#0E1330'],
+[525,622,605,815,'#FF2E7E'],[455,632,455,765,'#F5B700'],[305,815,385,622,'#1538D6'],[237,672,327,583,'#FF5A1F'],[93,605,287,525,'#FF2E7E'],[145,455,275,455,'#F5B700'],[93,305,287,385,'#1538D6'],[237,235,327,325,'#FF5A1F']];
+function bars(lit){return BARS.map((b,i)=>`<line x1="${b[0]}" y1="${b[1]}" x2="${b[2]}" y2="${b[3]}" stroke="${lit==null||i<lit?b[4]:'#E4E7F2'}" stroke-width="66" stroke-linecap="round"/>`).join('')+`<circle cx="455" cy="455" r="50" fill="#FF2E7E"/>`}
+document.querySelectorAll('svg.mk').forEach(s=>{const z=+s.dataset.s;s.setAttribute('viewBox','40 40 840 840');s.setAttribute('width',z);s.setAttribute('height',z);s.innerHTML=bars(null)});
+// ring variant: same bars, laid on a circle so the number / QR fits inside
+const COL=['#FF2E7E','#F5B700','#FF5A1F','#1538D6'];
+document.querySelectorAll('svg.burst').forEach(s=>{const lit=+s.dataset.lit;s.setAttribute('viewBox','-100 -100 200 200');
+ s.innerHTML=Array.from({length:12},(_,i)=>{const a=(i*30-90)*Math.PI/180,c=Math.cos(a),n=Math.sin(a);
+  return `<line x1="${62*c}" y1="${62*n}" x2="${96*c}" y2="${96*n}" stroke="${i<lit?COL[i%4]:'#E4E7F2'}" stroke-width="12" stroke-linecap="round"/>`}).join('')});
+// ---- tabs
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('section.dir').forEach(s=>s.classList.toggle('on',s.classList.contains(b.dataset.d)));});
+// ---- decorative pseudo-QR (not a real code)
+let seed=7;const r=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;let q="";
+const fin=(a,b)=>a<7&&b<7||a>17&&b<7||a<7&&b>17;
+for(let a=0;a<25;a++)for(let b=0;b<25;b++){let on=r()>.52;if(fin(a,b)){const m=a>17?a-18:a,n=b>17?b-18:b;on=m==0||m==6||n==0||n==6||(m>1&&m<5&&n>1&&n<5)}
+ if(on)q+=`<rect x="${a}" y="${b}" width="1" height="1" fill="#0E1330"/>`}
+document.querySelectorAll('svg.qr').forEach(e=>{e.innerHTML=q;e.setAttribute('shape-rendering','crispEdges')});
+</script>
+</body>
+</html>

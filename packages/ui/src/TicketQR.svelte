@@ -1,6 +1,7 @@
 <script lang="ts">
 	import QRCode from 'qrcode';
 	import { importKey, payload, STEP_MS } from './ticketqr';
+	import Burst from './Burst.svelte';
 	/**
 	 * The holder's pass: a QR redrawn every 30 s on server time (offsetMs =
 	 * server − device clock), shared by the web ticket page and the app. The
@@ -10,6 +11,14 @@
 	let { ticketId, qrKey, code, offsetMs = 0, initial = '' }: { ticketId: string; qrKey: string; code: string; offsetMs?: number; initial?: string } = $props();
 
 	let live = $state('');
+	// Bars drain over the 30 s the code stays valid, on server time.
+	let lit = $state(12);
+	$effect(() => {
+		const tick = () => (lit = (12 * (STEP_MS - ((Date.now() + offsetMs) % STEP_MS))) / STEP_MS);
+		tick();
+		const id = setInterval(tick, 500);
+		return () => clearInterval(id);
+	});
 	const qr = $derived(live || initial);
 	$effect(() => {
 		let timer: ReturnType<typeof setTimeout>;
@@ -33,25 +42,17 @@
 </script>
 
 <div class="card pass">
-	<div class="ring">
+	<Burst {lit} size={380} label="Sisa waktu kode ini berlaku">
 		<div class="qr" role="img" aria-label="QR tiket {code}">{@html qr}</div>
-	</div>
+	</Burst>
 	<p class="code">{code}</p>
 	<p class="hint">QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai. Tunjukkan layar ini di pintu masuk dan naikkan kecerahan layar.</p>
 </div>
 
 <style>
 	.pass { text-align: center; }
-	/* A slowly turning border: hard to fake in a still image. */
-	.ring {
-		width: min(316px, 100%); margin-inline: auto; padding: 8px; border-radius: var(--radius);
-		background: conic-gradient(from var(--turn, 0deg), var(--color-primary), var(--color-primary-soft), var(--color-primary));
-		animation: turn 4s linear infinite;
-	}
-	.qr { background: #fff; border-radius: calc(var(--radius) - 4px); overflow: hidden; }
+	/* The QR sits inside the ring; the ring emptying shows staff the code is live, not a screenshot. */
+	.qr { width: 100%; margin-inline: auto; background: #fff; border-radius: var(--radius-sm); overflow: hidden; }
 	.qr :global(svg) { display: block; width: 100%; height: auto; }
-	.code { font-family: ui-monospace, monospace; font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: 0.08em; margin: var(--space-2) 0; }
-	@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-	@keyframes turn { to { --turn: 360deg; } }
-	@media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+	.code { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-extrabold); letter-spacing: 0.08em; margin: var(--space-2) 0; }
 </style>

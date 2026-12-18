@@ -2,6 +2,8 @@
 	import { enhance } from '$app/forms';
 	import EventCard from '@golan/ui/EventCard.svelte';
 	import { formatDate, formatPrice, formatTime } from '@golan/ui/format';
+	import Logo from '@golan/ui/Logo.svelte';
+	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
@@ -29,11 +31,17 @@
 <article class="stack">
 	{#if ev.status === 'EVENT_STATUS_DRAFT'}<p class="alert ok">Draf: hanya tim penyelenggara yang bisa melihat halaman ini.</p>{/if}
 	{#if ev.status === 'EVENT_STATUS_CANCELLED'}<p class="alert error">Acara ini dibatalkan.</p>{/if}
-	{#if data.cover}<img class="cover" src={data.cover} alt="" width="1600" height="900" />{/if}
-	<header>
-		<p class="muted">{data.org.name}</p>
-		<h1>{ev.title}</h1>
-		<p>{ev.summary}</p>
+	<header class="hero-block head-hero" class:has-cover={data.cover}>
+		{#if data.cover}
+			<img class="cover" src={data.cover} alt="" width="1600" height="900" />
+		{:else}
+			<div class="art" aria-hidden="true"><Logo size={320} word={false} /></div>
+		{/if}
+		<div class="title">
+			<p class="chip org">{data.org.name}</p>
+			<h1>{ev.title}</h1>
+			<p class="muted">{ev.summary}</p>
+		</div>
 	</header>
 
 	<div class="layout">
@@ -62,19 +70,19 @@
 			<h2 id="tiket">Tiket</h2>
 			{#if ev.waitingRoom}
 				<p class="hint">Acara ini ramai peminat. Pembelian lewat ruang tunggu supaya semua dapat giliran yang adil.</p>
-				<a class="btn" href="/acara/{ev.slug || ev.id}/antre">{data.signedIn ? 'Masuk ruang tunggu' : 'Masuk untuk antre'}</a>
+				<a class="btn big go" href="/acara/{ev.slug || ev.id}/antre">{data.signedIn ? 'Masuk ruang tunggu' : 'Masuk untuk antre'}</a>
 			{/if}
-			{#each ev.tiers ?? [] as t (t.id)}
+			{#each ev.tiers ?? [] as t, i (t.id)}
 				{@const s = saleState(t)}
 				<div class="tier">
-					<div class="row head">
-						<div>
-							<strong>{t.name}</strong>
-							{#if t.description}<p class="muted">{t.description}</p>{/if}
-							<span class="badge {s.open ? 'good' : 'urgent'}">{s.label}</span>
-						</div>
-						<strong>{formatPrice(t.price?.idr)}</strong>
+					<div class="pill {s.open ? tones[i % 4] : 'off'}">
+						<span>
+							{t.name}
+							<small>{t.description || s.label}</small>
+						</span>
+						<span class="price">{formatPrice(t.price?.idr)}</span>
 					</div>
+					<p class="status"><span class="badge {s.open ? 'good' : 'urgent'}">{s.label}</span></p>
 					{#if s.open && !ev.waitingRoom}
 						<form method="POST" action="?/beli" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
 							<input type="hidden" name="tierId" value={t.id} />
@@ -120,11 +128,18 @@
 </article>
 
 <style>
-	.cover { border-radius: var(--radius); aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+	.head-hero { padding: 0; min-height: 220px; display: flex; align-items: flex-end; }
+	.head-hero .art { position: absolute; right: -80px; top: -60px; pointer-events: none; }
+	.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+	.title { position: relative; padding: var(--space-8) var(--space-6) var(--space-6); max-width: 46rem; }
+	.title h1 { color: var(--color-on-hero); font-size: clamp(1.9rem, 6vw, 3rem); }
+	.org { background: var(--kuning); color: var(--tinta); border: 0; margin-bottom: var(--space-3); }
+	.go { width: 100%; margin-bottom: var(--space-4); }
+	.status { margin: var(--space-1) 0 0 var(--space-4); }
+	.pill.off { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
 	.layout { display: grid; gap: var(--space-4); }
 	@media (min-width: 860px) { .layout { grid-template-columns: 2fr 1fr; align-items: start; } }
-	.tier { padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
-	.head { justify-content: space-between; align-items: start; flex-wrap: nowrap; }
+	.tier { padding-block: var(--space-2); }
 	.buy { margin-top: var(--space-2); }
 	.buy select { width: auto; flex: 1; }
 	.desc p { white-space: pre-line; }

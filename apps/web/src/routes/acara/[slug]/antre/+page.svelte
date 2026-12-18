@@ -3,6 +3,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import { Centrifuge } from 'centrifuge';
 	import { countdown, formatDate, formatPrice, formatTime } from '@golan/ui/format';
+	import Burst from '@golan/ui/Burst.svelte';
+	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const st = $derived(data.status);
@@ -23,6 +25,8 @@
 	const admitted = $derived(Math.max(admittedLive ?? 0, Number(st.admitted ?? 0)));
 	const ahead = $derived(Math.max(0, position - 1 - admitted));
 	const opensIn = $derived(st.opensAt ? Date.parse(st.opensAt) - (now + offset) : 0);
+	// Bars light as the line moves: the share of people already let in ahead of me.
+	const lit = $derived(position > 1 ? (12 * Math.min(admitted, position - 1)) / (position - 1) : 12);
 	const tokenLeft = $derived(st.admissionExpiresAt ? Date.parse(st.admissionExpiresAt) - (now + offset) : 0);
 
 	$effect(() => {
@@ -101,29 +105,30 @@
 			</form>
 		{:else if st.state === 'QUEUE_STATE_WAITING_FOR_OPEN'}
 			<p class="badge good">Kamu sudah di ruang tunggu</p>
-			<p class="big">{opensIn > 0 ? countdown(opensIn) : 'Mengundi urutan…'}</p>
+			<Burst lit={0} size={260} label="Menunggu penjualan dibuka"><span class="big">{opensIn > 0 ? countdown(opensIn) : 'Mengundi…'}</span><span class="muted">sampai dibuka</span></Burst>
 			<p>Penjualan dibuka {formatDate(st.opensAt!, tz)}, {formatTime(st.opensAt!, tz)}. Urutanmu diundi saat itu. Biarkan halaman ini terbuka.</p>
 			<p class="hint">{st.total} orang sudah menunggu.</p>
 		{:else if st.state === 'QUEUE_STATE_WAITING'}
-			<p>Nomor antreanmu</p>
-			<p class="big">{position.toLocaleString('id-ID')}</p>
-			<progress max={Math.max(1, position - 1)} value={Math.min(admitted, position - 1)} aria-label="Kemajuan antrean"></progress>
-			<p>{ahead === 0 ? 'Giliranmu sebentar lagi…' : `${ahead.toLocaleString('id-ID')} orang di depanmu.`}</p>
-			<p class="hint">Jangan muat ulang atau buka tab baru: tempatmu tetap sama dan halaman ini diperbarui sendiri.</p>
+			<Burst {lit} size={320} label="Kemajuan antrean: {ahead} orang di depanmu">
+				<span class="muted">Nomor antreanmu</span>
+				<span class="big">{position.toLocaleString('id-ID')}</span>
+			</Burst>
+			<p class="center">{ahead === 0 ? 'Giliranmu sebentar lagi…' : `${ahead.toLocaleString('id-ID')} orang di depanmu.`}</p>
+			<p class="hint center">Jangan muat ulang atau buka tab baru: tempatmu tetap sama dan halaman ini diperbarui sendiri.</p>
 		{:else if st.state === 'QUEUE_STATE_ADMITTED'}
-			<p class="badge good">Giliranmu!</p>
-			<p>Pilih tiketmu dalam <strong>{countdown(Math.max(0, tokenLeft))}</strong>. Setelah itu giliran pindah ke antrean berikutnya.</p>
+			<Burst lit={12} size={200} label="Giliranmu"><span class="big">{countdown(Math.max(0, tokenLeft))}</span><span class="muted">untuk memilih</span></Burst>
+			<p class="center"><span class="badge good">Giliranmu!</span><br />Pilih tiketmu dalam <strong>{countdown(Math.max(0, tokenLeft))}</strong>. Setelah itu giliran pindah ke antrean berikutnya.</p>
 		{/if}
 	</section>
 
 	{#if st.state === 'QUEUE_STATE_ADMITTED'}
 		<section class="card stack" aria-labelledby="tiket">
 			<h2 id="tiket">Tiket</h2>
-			{#each ev.tiers ?? [] as t (t.id)}
+			{#each ev.tiers ?? [] as t, i (t.id)}
 				<div class="tier">
-					<div class="row head">
-						<strong>{t.name}</strong>
-						<strong>{formatPrice(t.price?.idr)}</strong>
+					<div class="pill {tones[i % 4]}">
+						<span>{t.name}</span>
+						<span class="price">{formatPrice(t.price?.idr)}</span>
 					</div>
 					{#if data.left[t.id] === 0}
 						<p class="muted">Habis</p>
@@ -149,10 +154,11 @@
 
 <style>
 	.narrow { max-width: 36rem; margin-inline: auto; }
-	.big { font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0; }
-	progress { width: 100%; height: 0.75rem; accent-color: var(--color-primary); }
-	.tier { padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
-	.head { justify-content: space-between; }
+	.big { font-family: var(--font-display); font-size: 15cqw; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+	.center { text-align: center; }
+	section[aria-live] { text-align: center; justify-items: center; }
+	.tier { padding-block: var(--space-2); }
+	.tier .buy { padding-inline: var(--space-2); }
 	.buy { margin-top: var(--space-2); }
 	.buy select { width: auto; flex: 1; }
 </style>

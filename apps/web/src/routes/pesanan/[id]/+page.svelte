@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { countdown, formatPrice, orderLabel } from '@golan/ui/format';
+	import Burst from '@golan/ui/Burst.svelte';
 	let { data, form } = $props();
 	const o = $derived(data.order);
 	const pending = $derived(o.status === 'ORDER_STATUS_PENDING_PAYMENT');
@@ -18,6 +19,9 @@
 		return () => { clearInterval(tick); clearInterval(poll); };
 	});
 	const left = $derived(Math.max(0, data.msLeft - elapsed));
+	// The ring drains over the payment window (the largest time-left we have seen).
+	let span = $state(1);
+	$effect(() => { span = Math.max(span, data.msLeft); });
 </script>
 
 <svelte:head><title>Pesanan · Golan Event</title></svelte:head>
@@ -34,12 +38,14 @@
 	{#if pending}
 		<div class="card stack pay">
 			<h2>Scan QRIS untuk membayar</h2>
-			<p class="total">{formatPrice(o.total?.idr)}</p>
-			{#if data.qr}
-				<div class="qr" role="img" aria-label="Kode QRIS senilai {formatPrice(o.total?.idr)}">{@html data.qr}</div>
-			{:else if o.charge?.qrUrl}
-				<img class="qr" src={o.charge.qrUrl} alt="Kode QRIS senilai {formatPrice(o.total?.idr)}" width="280" height="280" />
-			{/if}
+			<p class="total display">{formatPrice(o.total?.idr)}</p>
+			<Burst lit={(12 * left) / span} size={380} label="Sisa waktu bayar">
+				{#if data.qr}
+					<div class="qr" role="img" aria-label="Kode QRIS senilai {formatPrice(o.total?.idr)}">{@html data.qr}</div>
+				{:else if o.charge?.qrUrl}
+					<img class="qr" src={o.charge.qrUrl} alt="Kode QRIS senilai {formatPrice(o.total?.idr)}" width="280" height="280" />
+				{/if}
+			</Burst>
 			<p aria-live="polite">
 				{#if left > 0}Bayar dalam <strong>{countdown(left)}</strong>. Kursimu kami tahan sampai waktu habis.{:else}Waktu bayar habis. Kami sedang memastikan status pembayaranmu…{/if}
 			</p>
@@ -51,7 +57,7 @@
 	{:else if o.status === 'ORDER_STATUS_ISSUED'}
 		<div class="card stack">
 			<p class="alert ok">Beres! Tiketmu sudah terbit.</p>
-			<a class="btn" href="/tiket">Lihat tiket saya</a>
+			<a class="btn big" href="/tiket">Lihat tiket saya</a>
 		</div>
 	{:else if o.status === 'ORDER_STATUS_REFUND_PENDING' || o.status === 'ORDER_STATUS_REFUNDED'}
 		<p class="card">Pembayaranmu masuk setelah kuota habis, jadi dananya kami kembalikan ke metode pembayaran yang kamu pakai. Tidak ada yang perlu kamu lakukan.</p>
@@ -71,7 +77,7 @@
 	.narrow { max-width: 32rem; margin-inline: auto; }
 	.pay { text-align: center; }
 	.total { font-size: var(--text-xl); font-weight: var(--weight-extrabold); margin: 0; }
-	.qr { width: min(280px, 100%); margin-inline: auto; background: #fff; border-radius: var(--radius); }
+	.qr { width: 100%; margin-inline: auto; background: #fff; border-radius: var(--radius-sm); overflow: hidden; }
 	.qr :global(svg) { display: block; width: 100%; height: auto; }
 	.summary { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
 	.summary dd { margin: 0; text-align: right; }

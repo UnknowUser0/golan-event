@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
-const [lightCss, darkCss] = css.split("@media (prefers-color-scheme: dark)");
+const [lightCss, darkCss] = css.split("@media all");
 
 // Last literal hex wins; var(--x) is resolved against the same block, then light.
 function resolve(block, name, depth = 0) {
@@ -40,6 +40,11 @@ const pairs = [
   ["color-on-primary-soft", "color-primary-soft"],
   ["color-good-text", "color-good-bg"],
   ["color-urgent-text", "color-urgent-bg"],
+  ["color-ok-text", "color-ok-bg"],
+  ["color-on-hero", "color-hero"],
+  ["color-on-hero-muted", "color-hero"],
+  ["color-link", "color-surface"],
+  ["color-link", "color-bg"],
 ];
 
 test("contrast() matches known WCAG values", () => {

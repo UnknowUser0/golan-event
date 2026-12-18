@@ -57,8 +57,10 @@
 	}
 	.tabs a {
 		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-		min-height: 64px; color: var(--color-text-muted); text-decoration: none; font-size: var(--text-xs); font-weight: var(--weight-medium);
+		min-height: 64px; color: var(--color-text-muted); transition: color var(--duration-fast); text-decoration: none; font-size: var(--text-xs); font-weight: var(--weight-medium);
 	}
-	.tabs a[aria-current='page'] { color: var(--color-primary); }
+	.tabs a[aria-current='page'] { color: var(--color-text); font-weight: var(--weight-extrabold); }
+	.tabs a[aria-current='page'] svg { background: var(--kuning); color: var(--tinta); padding: 4px 14px; width: 56px; height: 32px; border-radius: var(--radius-pill); box-sizing: border-box; }
+	.tabs a[aria-current='page'] svg { fill: var(--tinta); }
 	.tabs svg { width: 24px; height: 24px; fill: currentColor; }
 </style>

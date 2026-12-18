@@ -1,6 +1,6 @@
 # ADR 0007 — Design direction "Ruang Tamu"
 
-Status: tokens accepted (Phase 0); components wait for explicit approval · Date: 2026-12-17
+Status: superseded by ADR 0013 (Ledakan) · Date: 2026-12-17
 
 ## Context
 A first dark "backstage" direction was rejected by the owner as not friendly

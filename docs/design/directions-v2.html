@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golan Event — 4 arah desain (v2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;700;800&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:400 15px/1.5 Inter,system-ui,sans-serif;background:#e9e9ee;color:#15151a;padding:20px}
+.top{max-width:1180px;margin:0 auto}
+h1{font:800 26px Inter;letter-spacing:-.02em}
+.lead{color:#555;max-width:75ch;margin:6px 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:0;background:#e9e9ee;padding:8px 0;z-index:5}
+.tabs button{font:600 14px Inter;padding:10px 16px;min-height:44px;border-radius:99px;border:1px solid #999;background:#fff;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#15151a;color:#fff;border-color:#15151a}
+section.dir{display:none}section.dir.on{display:block}
+.why{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+.why b{display:block;margin-bottom:2px}
+.why a{color:#0b5fd1}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+.cap{font:700 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:#666;margin-bottom:6px}
+.ph{border-radius:26px;overflow:hidden;min-height:640px;border:1px solid #0002;box-shadow:0 18px 40px -22px #000a;position:relative}
+.sources{background:#fff;border-radius:14px;padding:16px;margin-top:28px;font-size:14px}
+.sources li{margin:6px 0 6px 18px}.sources a{color:#0b5fd1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.qr{width:150px;height:150px;background:#fff;padding:7px;border-radius:10px}
+@keyframes pulse{50%{opacity:.35}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;animation:pulse 1.6s infinite}
+
+/* ============ 1 GALERI (Luma) ============ */
+.d1 .ph{background:#0c0c0e;color:#f3f3f5;font-family:Inter}
+.d1 .nav{display:flex;justify-content:space-between;padding:14px 18px;font-size:13px;color:#a1a1aa}
+.d1 .poster{margin:6px 18px 0;aspect-ratio:1/1;border-radius:22px;background:radial-gradient(90% 90% at 30% 20%,#ff7ab6,#7c3aed 55%,#1e1b4b);position:relative;overflow:hidden}
+.d1 .poster::after{content:"SENANDIKA\A MALAM";white-space:pre;position:absolute;left:18px;bottom:16px;font:800 38px/.95 Inter;letter-spacing:-.04em;color:#fff}
+.d1 .glow{position:absolute;inset:-30px;filter:blur(60px);opacity:.35;background:radial-gradient(circle at 50% 30%,#ff7ab6,transparent 60%);pointer-events:none}
+.d1 h2{font:700 26px/1.1 Inter;letter-spacing:-.03em;padding:18px 18px 4px}
+.d1 .row{display:flex;gap:12px;align-items:center;padding:8px 18px;color:#c4c4cc;font-size:14px}
+.d1 .ic{width:38px;height:38px;border-radius:10px;background:#1c1c20;display:grid;place-items:center;font-size:16px;flex:none}
+.d1 .card{margin:14px 18px;padding:16px;border-radius:18px;background:#17171b;border:1px solid #26262c}
+.d1 .btn{display:block;text-align:center;padding:14px;border-radius:12px;background:#f3f3f5;color:#0c0c0e;font-weight:600;min-height:48px;margin-top:12px}
+.d1 .sel{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #26262c;font-size:14px}
+.d1 .sel:last-of-type{border:0}
+.d1 .c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:640px;text-align:center;padding:24px;position:relative}
+.d1 .n{font:700 92px/1 Inter;letter-spacing:-.06em;margin:10px 0;background:linear-gradient(180deg,#fff,#a78bfa);-webkit-background-clip:text;color:transparent}
+.d1 .tk{margin:22px;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#7c3aed,#be185d);padding:2px}
+.d1 .tk>div{background:#121216;border-radius:22px;padding:22px;text-align:center}
+
+/* ============ 2 POSTER KERAS (Dice) ============ */
+.d2 .ph{background:#fff;color:#000;font-family:Inter}
+.d2 .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font:700 12px Inter;text-transform:uppercase;letter-spacing:.04em}
+.d2 .logo{font:400 26px Anton;letter-spacing:.01em}
+.d2 h2{font:400 64px/.9 Anton;text-transform:uppercase;padding:6px 18px 10px;letter-spacing:.005em}
+.d2 .img{height:200px;margin:0 18px;background:#000;position:relative;overflow:hidden}
+.d2 .img::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#000 0 18px,#1b1b1b 18px 36px)}
+.d2 .img b{position:absolute;right:10px;top:10px;background:#c6ff3d;font:700 12px Inter;padding:4px 8px}
+.d2 .l{padding:14px 18px;border-bottom:2px solid #000;display:flex;justify-content:space-between;font:700 14px Inter;text-transform:uppercase}
+.d2 .l span:last-child{font-weight:500;text-transform:none}
+.d2 .bot{position:absolute;left:0;right:0;bottom:0;background:#000;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.d2 .bot a{background:#c6ff3d;color:#000;font:700 14px Inter;padding:14px 22px;text-transform:uppercase;min-height:48px;display:grid;place-items:center}
+.d2 .dark{background:#000;color:#fff;min-height:640px;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.d2 .n{font:400 190px/.8 Anton;color:#c6ff3d;letter-spacing:-.01em}
+.d2 .tkt{background:#c6ff3d;color:#000;margin:18px;padding:18px;min-height:600px;display:flex;flex-direction:column;justify-content:space-between}
+.d2 .tkt h3{font:400 58px/.9 Anton;text-transform:uppercase}
+
+/* ============ 3 PASAR (Loket) ============ */
+.d3 .ph{background:#f4f6fa;color:#1b2333;font-family:"Plus Jakarta Sans"}
+.d3 .nav{background:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #e3e8f1}
+.d3 .logo{font:800 20px "Plus Jakarta Sans";color:#1556d6}
+.d3 .search{flex:1;background:#eef1f7;border-radius:10px;padding:10px 12px;color:#6b7690;font-size:13px}
+.d3 .banner{height:150px;margin:12px 14px;border-radius:14px;background:linear-gradient(120deg,#102a6b,#1556d6 60%,#f6b73c);display:flex;align-items:flex-end;padding:14px;color:#fff;font:800 22px/1.05 "Plus Jakarta Sans"}
+.d3 h4{font:800 16px "Plus Jakarta Sans";padding:6px 16px}
+.d3 .rail{display:flex;gap:10px;padding:0 14px 10px;overflow:hidden}
+.d3 .c{flex:0 0 150px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3e8f1}
+.d3 .c i{display:block;height:84px;background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.d3 .c:nth-child(2) i{background:linear-gradient(135deg,#06b6d4,#1556d6)}
+.d3 .c:nth-child(3) i{background:linear-gradient(135deg,#a855f7,#ec4899)}
+.d3 .c div{padding:8px 10px;font-size:12px;color:#6b7690}
+.d3 .c b{display:block;color:#1b2333;font-size:13px;line-height:1.25;margin:2px 0}
+.d3 .c em{font-style:normal;font-weight:800;color:#1b2333;display:block;margin-top:4px}
+.d3 .tag{display:inline-block;font:700 10px "Plus Jakarta Sans";padding:2px 7px;border-radius:6px;background:#fff1e0;color:#b45309;margin-bottom:4px}
+.d3 .box{background:#fff;margin:10px 14px;border-radius:14px;padding:14px;border:1px solid #e3e8f1}
+.d3 .tier{display:flex;justify-content:space-between;padding:12px;border:1px solid #d6dcea;border-radius:10px;margin-top:8px;font-size:14px}
+.d3 .tier.on{border-color:#1556d6;background:#eef3ff}
+.d3 .btn{display:block;text-align:center;background:#1556d6;color:#fff;font-weight:800;padding:14px;border-radius:10px;min-height:48px}
+.d3 .steps{display:flex;justify-content:space-between;font-size:11px;color:#6b7690;margin:10px 0}
+.d3 .steps b{color:#1556d6}
+.d3 .bar{height:8px;background:#e3e8f1;border-radius:9px;overflow:hidden;margin:10px 0}
+.d3 .bar i{display:block;height:100%;width:62%;background:#1556d6}
+.d3 .tip{font-size:13px;display:flex;gap:8px;margin:8px 0}
+.d3 .bc{height:52px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 5px,#111 5px 6px,#fff 6px 10px);margin:8px 0}
+
+/* ============ 4 MAJALAH (Resident Advisor) ============ */
+.d4 .ph{background:#fafaf7;color:#111;font-family:"Inter Tight",Inter}
+.d4 .nav{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #111;font:700 13px "Inter Tight";text-transform:uppercase;letter-spacing:.06em}
+.d4 .logo{font-weight:800;color:#e5412d}
+.d4 .day{font:700 12px "JetBrains Mono";text-transform:uppercase;padding:16px 18px 6px;color:#e5412d}
+.d4 .it{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid #d9d9d2}
+.d4 .it i{width:64px;height:64px;background:#111;display:block}
+.d4 .it:nth-child(3) i{background:#e5412d}.d4 .it:nth-child(4) i{background:#777}
+.d4 .it b{display:block;font:700 16px/1.15 "Inter Tight"}
+.d4 .it small{font:400 12px "JetBrains Mono";color:#666}
+.d4 .it span{font:700 13px "JetBrains Mono"}
+.d4 h2{font:800 34px/1 "Inter Tight";letter-spacing:-.03em;padding:16px 18px 4px}
+.d4 .meta{font:400 12px "JetBrains Mono";color:#555;padding:0 18px 12px;text-transform:uppercase}
+.d4 .sec{font:700 11px "JetBrains Mono";text-transform:uppercase;letter-spacing:.08em;padding:12px 18px 6px;border-top:1px solid #111;margin-top:10px}
+.d4 .line{display:flex;justify-content:space-between;padding:8px 18px;font-size:14px;border-bottom:1px dotted #bbb}
+.d4 .line span:first-child{font-family:"JetBrains Mono";font-size:12px;color:#666}
+.d4 .btn{margin:16px 18px;background:#111;color:#fff;text-align:center;padding:14px;font:700 14px "Inter Tight";text-transform:uppercase;letter-spacing:.06em;min-height:48px}
+.d4 .slip{margin:22px;background:#fff;border:1px solid #111;padding:20px;font-family:"JetBrains Mono";font-size:13px}
+.d4 .slip .big{font:800 72px/1 "Inter Tight";letter-spacing:-.05em;margin:6px 0;color:#111}
+.d4 .slip hr{border:0;border-top:1px dashed #111;margin:14px 0}
+.d4 .dim{color:#666}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>Golan Event — 4 arah desain baru</h1>
+<p class="lead">Setiap arah punya tata letak, tipografi, dan sifatnya sendiri (bukan sekadar ganti warna). Tiap arah menampilkan tiga layar wajib: detail event, ruang antrean war, tiket digital. Konten contoh adalah data karangan. Referensi ada di bawah setiap arah dan di daftar sumber.</p>
+<div class="tabs" role="group" aria-label="Pilih arah">
+  <button data-d="d1" aria-pressed="true">1 · Galeri</button>
+  <button data-d="d2" aria-pressed="false">2 · Poster Keras</button>
+  <button data-d="d3" aria-pressed="false">3 · Pasar</button>
+  <button data-d="d4" aria-pressed="false">4 · Majalah</button>
+</div>
+
+<!-- ========== 1 ========== -->
+<section class="dir d1 on">
+<div class="why"><b>1 · Galeri — poster adalah bintangnya, antarmuka menghilang</b>
+Terinspirasi <a href="https://luma.com/discover">Luma</a>: UI netral dan sunyi, kartu rapi, kategori sebagai grid, warna datang dari poster event (aksen berubah mengikuti gambar). Cocok untuk komunitas, workshop, acara menengah. Risiko: terasa "tech" dan kurang bertenaga untuk konser besar.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span>golan</span><span>Jelajah · Masuk</span></div>
+  <div class="poster"></div>
+  <h2>Senandika Malam — Live in Jakarta</h2>
+  <div class="row"><span class="ic">📅</span><span>Sabtu, 14 Feb · 19.00 WIB</span></div>
+  <div class="row"><span class="ic">📍</span><span>Istora Senayan, Jakarta</span></div>
+  <div class="card"><div class="sel"><span>Festival</span><b>Rp350.000</b></div><div class="sel"><span>VIP</span><b>Rp850.000</b></div><div class="sel"><span>Pelajar</span><b>Gratis</b></div><a class="btn">Masuk antrean</a></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph"><div class="glow"></div><div class="c">
+  <span style="color:#a1a1aa;font-size:14px"><span class="dot" style="background:#a78bfa"></span>Kamu di antrean</span>
+  <div class="n">1.284</div>
+  <p style="color:#a1a1aa">Sekitar 4 menit lagi. Kamu bisa buka tab lain, kami menjaga tempatmu.</p>
+  <p style="margin-top:24px;font-size:13px;color:#71717a">Senandika Malam · Festival</p>
+ </div></div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph"><div class="nav"><span>golan</span><span>Tiket saya</span></div>
+  <div class="tk"><div><p style="color:#a78bfa;font-size:12px;font-weight:600">FESTIVAL · AKTIF</p><h3 style="font:700 24px Inter;margin:6px 0 14px">Senandika Malam</h3>
+  <svg class="qr q1" viewBox="0 0 25 25"></svg><p style="font-size:12px;color:#71717a;margin-top:12px">Kode berganti tiap 30 detik</p></div></div>
+ </div></div>
+</div></section>
+
+<!-- ========== 2 ========== -->
+<section class="dir d2">
+<div class="why"><b>2 · Poster Keras — tipografi raksasa, hitam-putih, satu warna kejut</b>
+Terinspirasi <a href="https://dice.fm/">DICE</a>: judul kondensed huruf besar, latar putih dan hitam pekat, tombol aksi menempel di bawah. Sangat berenergi dan cepat dibaca di ponsel saat war. Risiko: keras; perlu disiplin agar halaman organizer tetap enak dibaca.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span class="logo">GOLAN</span><span>Menu</span></div>
+  <h2>Senandika Malam</h2>
+  <div class="img"><b>SISA 142</b></div>
+  <div class="l"><span>Tanggal</span><span>Sab 14 Feb · 19.00</span></div>
+  <div class="l"><span>Tempat</span><span>Istora Senayan</span></div>
+  <div class="l"><span>Festival</span><span>Rp350.000</span></div>
+  <div class="l"><span>VIP</span><span>Rp850.000</span></div>
+  <div class="bot"><span style="font:700 12px Inter">MULAI<br><span style="font:400 28px Anton">RP350.000</span></span><a>Beli tiket</a></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph"><div class="dark">
+  <div style="font:700 12px Inter;text-transform:uppercase;letter-spacing:.06em"><span class="dot" style="background:#c6ff3d"></span>Antrean live</div>
+  <div><div class="n">1284</div><p style="font:400 30px/1 Anton;text-transform:uppercase;margin-top:14px">orang di depanmu</p><p style="color:#aaa;margin-top:10px;font-size:14px">±4 menit. Jangan tutup halaman ini.</p></div>
+  <div style="border:2px solid #fff;padding:12px;text-align:center;font:700 13px Inter;text-transform:uppercase">Keluar antrean</div>
+ </div></div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph" style="background:#000"><div class="tkt">
+  <div style="font:700 12px Inter;text-transform:uppercase">Tiket aktif · Festival</div>
+  <h3>Senandika<br>Malam</h3>
+  <div><svg class="qr q2" viewBox="0 0 25 25" style="background:#fff"></svg><p style="font:700 12px Inter;margin-top:8px;text-transform:uppercase">Berganti 00:22</p></div>
+ </div></div></div>
+</div></section>
+
+<!-- ========== 3 ========== -->
+<section class="dir d3">
+<div class="why"><b>3 · Pasar — akrab, padat, dan dipercaya</b>
+Terinspirasi <a href="https://www.loket.com/">Loket</a> (platform tiket yang sudah dikenal pengguna Indonesia): putih bersih, biru tepercaya, rail kartu "Event Seru", harga "Mulai dari", lencana "Laku keras". Paling cepat dipahami dan paling rendah risiko. Risiko: tidak membedakan Golan dari kompetitor.</div>
+<div class="phones">
+ <div><p class="cap">Beranda + detail ringkas</p><div class="ph">
+  <div class="nav"><span class="logo">golan</span><span class="search">Cari konser, workshop, kota</span></div>
+  <div class="banner">Senandika Malam<br>Tiket dibuka 12 Jan</div>
+  <h4>Event seru untukmu</h4>
+  <div class="rail"><div class="c"><i></i><div><span class="tag">Laku keras</span><b>Senandika Malam</b>Jakarta Selatan<em>Rp350.000</em></div></div><div class="c"><i></i><div><b>Lokakarya Kopi</b>Bandung<em>Rp125.000</em></div></div><div class="c"><i></i><div><b>Jazz di Taman</b>Yogyakarta<em>Gratis</em></div></div></div>
+  <div class="box"><b>Pilih tiket</b>
+   <div class="tier on"><span>Festival</span><b>Rp350.000</b></div><div class="tier"><span>VIP</span><b>Rp850.000</b></div>
+   <a class="btn" style="margin-top:12px">Masuk antrean</a></div>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph" style="padding-top:14px">
+  <div class="nav" style="margin-bottom:6px"><span class="logo">golan</span><span style="color:#6b7690;font-size:13px">Antrean tiket</span></div>
+  <div class="box"><span class="tag" style="background:#e5f6ec;color:#177a43">Kamu sudah di antrean</span>
+   <p style="font-size:13px;color:#6b7690">Posisi kamu</p><p style="font:800 52px/1.1 'Plus Jakarta Sans'">1.284</p>
+   <div class="bar"><i></i></div><p style="font-size:13px;color:#6b7690">Estimasi sekitar 4 menit</p></div>
+  <div class="box"><b>Selama menunggu</b>
+   <div class="tip">✔ Tidak perlu refresh, halaman maju otomatis.</div><div class="tip">✔ Siapkan aplikasi e-wallet untuk scan QRIS.</div><div class="tip">✔ Maksimal 4 tiket per akun.</div></div>
+  <div class="steps"><span><b>1 Antre</b></span><span>2 Pilih</span><span>3 Bayar QRIS</span><span>4 Tiket</span></div>
+ </div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph"><div class="nav"><span class="logo">golan</span><span>Tiket saya</span></div>
+  <div class="box"><span class="tag" style="background:#e5f6ec;color:#177a43">Aktif</span><b style="display:block;font-size:18px">Senandika Malam</b><span style="font-size:13px;color:#6b7690">Festival · Sab 14 Feb · Istora Senayan</span>
+  <div style="text-align:center;margin:14px 0"><svg class="qr q3" viewBox="0 0 25 25" style="border:1px solid #e3e8f1"></svg><div class="bc"></div></div>
+  <p style="font-size:12px;color:#6b7690;text-align:center">Kode berubah tiap 30 detik · Atas nama: Budi S.</p></div>
+ </div></div>
+</div></section>
+
+<!-- ========== 4 ========== -->
+<section class="dir d4">
+<div class="why"><b>4 · Majalah — editorial, daftar tanggal, hairline</b>
+Terinspirasi <a href="https://pro.ra.co">Resident Advisor</a>: daftar event dikelompokkan per tanggal, thumbnail kecil, label monospace, satu warna merah. Padat informasi dan terasa kurasi, cocok untuk penonton yang serius. Catatan: situs <a href="https://ra.co">ra.co</a> menolak browser otomatis (cek bot), jadi referensi ini saya ambil dari deskripsi publiknya, bukan tangkapan layar. Risiko: kurang ramah pengguna awam.</div>
+<div class="phones">
+ <div><p class="cap">Detail event</p><div class="ph">
+  <div class="nav"><span class="logo">GOLAN</span><span>Event</span></div>
+  <div class="day">Sabtu, 14 Februari</div>
+  <h2>Senandika Malam: Live in Jakarta</h2>
+  <div class="meta">Istora Senayan · 19.00–23.00 · 17+</div>
+  <div class="sec">Tiket</div>
+  <div class="line"><span>FESTIVAL</span><span>Rp350.000</span></div><div class="line"><span>VIP</span><span>Rp850.000</span></div><div class="line"><span>PELAJAR</span><span>Gratis</span></div>
+  <div class="sec">Susunan acara</div>
+  <div class="line"><span>19.00</span><span>Pintu dibuka</span></div><div class="line"><span>20.00</span><span>Dara Lestari</span></div><div class="line"><span>21.30</span><span>Senandika</span></div>
+  <a class="btn">Masuk antrean</a>
+ </div></div>
+ <div><p class="cap">Ruang antrean</p><div class="ph"><div class="nav"><span class="logo">GOLAN</span><span>Antrean</span></div>
+  <div class="slip"><span class="dim">NO. ANTREAN</span><div class="big">1284</div><span class="dim">DI DEPANMU 1.283</span><hr>
+   <div style="display:flex;justify-content:space-between"><span>Event</span><span>Senandika Malam</span></div>
+   <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Tiket</span><span>Festival</span></div>
+   <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Estimasi</span><span>04:00</span></div><hr>
+   <span class="dim">Halaman maju otomatis. Simpan layar ini terbuka.</span></div>
+ </div></div>
+ <div><p class="cap">Tiket digital</p><div class="ph"><div class="nav"><span class="logo">GOLAN</span><span>Tiket</span></div>
+  <div class="slip"><span class="dim">TIKET · FESTIVAL</span><h3 style="font:800 28px/1 'Inter Tight';letter-spacing:-.03em;margin:6px 0">Senandika Malam</h3><span class="dim">SAB 14 FEB · ISTORA SENAYAN</span><hr>
+   <div style="text-align:center"><svg class="qr q4" viewBox="0 0 25 25" style="border:1px solid #111"></svg></div><hr>
+   <div style="display:flex;justify-content:space-between"><span>Pemegang</span><span>BUDI S.</span></div>
+   <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Kode</span><span>berganti 00:22</span></div></div>
+ </div></div>
+</div></section>
+
+<div class="sources"><b>Referensi (yang saya buka langsung / baca)</b>
+<ul>
+<li><a href="https://luma.com/discover">luma.com/discover</a> — dibuka langsung: halaman gelap minimal, grid kategori, kartu kalender. Dipakai untuk arah 1.</li>
+<li><a href="https://nicelydone.club/apps/luma/components">nicelydone.club/apps/luma/components</a> — katalog layar dan komponen Luma (hasil pencarian, belum saya buka penuh). Dipakai untuk arah 1.</li>
+<li><a href="https://dice.fm/">dice.fm</a> — dibuka langsung: huruf kondensed raksasa hitam di atas putih, mockup ponsel gelap. Dipakai untuk arah 2.</li>
+<li><a href="https://www.loket.com/">loket.com</a> — dibuka langsung: banner, rail "Event Seru Untukmu", "Mulai dari", lencana "Laku keras!". Dipakai untuk arah 3.</li>
+<li><a href="https://pro.ra.co">pro.ra.co</a> dan <a href="https://ra.co">ra.co</a> — Resident Advisor (ra.co memblokir akses otomatis; hanya pro.ra.co yang muncul di hasil pencarian). Dipakai untuk arah 4.</li>
+<li><a href="https://www.nngroup.com/articles/virtual-queue-best-practices/">NN/g — Virtual Queues: 13 Best Practices</a> — dibaca: jelaskan kenapa antre, cegah keluar tak sengaja, hormati waktu pengguna, biarkan pengguna melakukan hal lain. Berlaku untuk ruang antrean di keempat arah.</li>
+<li><a href="https://queue-it.com/end-user-experience/">Queue-it — end-user experience</a> dan <a href="https://business.ticketmaster.com/smart-queue/">Ticketmaster Smart Queue</a> — pola waiting room (pra-antrean dengan hitung mundur, posisi acak saat buka). Hasil pencarian, konten vendor; belum saya baca penuh.</li>
+<li><a href="https://www.eventbrite.com/blog/event-website-examples-ds00/">Eventbrite — event website examples</a> — ciri halaman event yang kuat: gambar menonjol, info kunci terlihat, jalur tiket jelas. Hasil pencarian, belum dibaca penuh.</li>
+</ul></div>
+</div>
+
+<script>
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('section.dir').forEach(s=>s.classList.toggle('on',s.classList.contains(b.dataset.d)));});
+// decorative pseudo-QR (not a real code)
+let seed=7;const r=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+let s="";const fin=(a,b)=>a<7&&b<7||a>17&&b<7||a<7&&b>17;
+for(let a=0;a<25;a++)for(let b=0;b<25;b++){let on=r()>.52;
+ if(fin(a,b)){const m=a>17?a-18:a,n=b>17?b-18:b;on=m==0||m==6||n==0||n==6||(m>1&&m<5&&n>1&&n<5)}
+ if(on)s+=`<rect x="${a}" y="${b}" width="1" height="1" fill="#111"/>`}
+document.querySelectorAll('svg.qr').forEach(e=>{e.innerHTML=s;e.setAttribute('shape-rendering','crispEdges')});
+</script>
+</body>
+</html>

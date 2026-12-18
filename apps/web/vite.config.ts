@@ -13,6 +13,9 @@ export default defineConfig({
 					// Turnstile (waiting-room human check) loads from Cloudflare.
 					'script-src': ['self', 'https://challenges.cloudflare.com'],
 					'frame-src': ['https://challenges.cloudflare.com'],
+					// Fontsource inlines small woff2 files as data: URIs, and Svelte sets style attributes.
+					'font-src': ['self', 'data:'],
+					'style-src': ['self', 'unsafe-inline'],
 					// Event images come from imgproxy; uploads go straight to S3.
 					'img-src': ['self', 'data:', 'https:', 'http://localhost:8088'],
 					// wss: live queue progress (Centrifugo); localhost ports are dev only.
