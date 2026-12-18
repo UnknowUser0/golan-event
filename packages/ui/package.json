@@ -34,6 +34,10 @@
       "svelte": "./src/ThemeToggle.svelte",
       "default": "./src/ThemeToggle.svelte"
     },
+    "./Backdrop.svelte": {
+      "svelte": "./src/Backdrop.svelte",
+      "default": "./src/Backdrop.svelte"
+    },
     "./Words.svelte": {
       "svelte": "./src/Words.svelte",
       "default": "./src/Words.svelte"

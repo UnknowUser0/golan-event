@@ -1,6 +1,8 @@
+import { FEE_BPS, FEE_FLAT_IDR, PAYOUT_DAY, PAYOUT_HOLD_DAYS } from '$app/env/private';
 import { api } from '#lib/server/api.ts';
 import { mediaUrls } from '#lib/server/media.ts';
-import type { EventHit, GolanEvent, Ticket } from '@golan/ui/types';
+import { eventStatus, type EventStatus } from '#lib/eventStatus.ts';
+import type { EventHit, GolanEvent, Organization, SearchResponse, Ticket } from '@golan/ui/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -11,14 +13,63 @@ export const load: PageServerLoad = async (event) => {
 	if (page) q.set('pageToken', page);
 	const res = await api<{ events?: GolanEvent[]; nextPageToken?: string }>(event, `/api/public/v1/events?${q}`);
 	const events = res.events ?? [];
+	const [covers, labels, cities, orgs] = await Promise.all([
+		mediaUrls(event, events.map((e) => e.coverMediaId)),
+		statuses(event, events, Date.now()),
+		cityList(event),
+		organizers(event, events)
+	]);
 	return {
 		events,
 		next: res.nextPageToken ?? '',
 		city: city ?? '',
-		covers: await mediaUrls(event, events.map((e) => e.coverMediaId)),
+		covers,
+		statuses: labels,
+		cities,
+		orgs,
+		// Fee numbers come from env so a change is a config edit, not a deploy of copy.
+		fees: FEE_BPS && FEE_FLAT_IDR ? { bps: Number(FEE_BPS), flat: Number(FEE_FLAT_IDR), payoutDay: Number(PAYOUT_DAY) || 0, holdDays: Number(PAYOUT_HOLD_DAYS) || 0 } : null,
+		// shortcut: no source for these yet; the page hides each block while its list is empty.
+		testimonials: [] as { quote: string; name: string; role: string }[],
 		forYou: page ? null : forYou(event)
 	};
 };
+
+/** Label per event ("Hampir habis", "Sold out"…). Availability is optional: without it only date/queue labels show. */
+async function statuses(event: Parameters<PageServerLoad>[0], events: GolanEvent[], now: number) {
+	const ids = events.flatMap((e) => (e.tiers ?? []).map((t) => `tier_ids=${encodeURIComponent(t.id)}`));
+	const left: Record<string, number> = ids.length
+		? await api<{ tiers?: { tierId: string; remaining: number }[] }>(event, `/api/public/v1/availability?${ids.join('&')}`)
+				.then((r) => Object.fromEntries((r.tiers ?? []).map((a) => [a.tierId, a.remaining ?? 0])))
+				.catch(() => ({}))
+		: {};
+	const out: Record<string, EventStatus> = {};
+	for (const e of events) {
+		const s = eventStatus({ startsAt: e.startsAt, waitingRoom: e.waitingRoom, tiers: e.tiers ?? [] }, left, now);
+		if (s) out[e.id] = s;
+	}
+	return out;
+}
+
+/** Organizers behind the listed events (public profile + logo). Any failure just leaves the strip out. */
+async function organizers(event: Parameters<PageServerLoad>[0], events: GolanEvent[]) {
+	const ids = [...new Set(events.map((e) => e.organizationId))].slice(0, 8);
+	const found = (
+		await Promise.all(ids.map((id) => api<{ organization: Organization }>(event, `/api/public/v1/organizations/${encodeURIComponent(id)}`).then((r) => r.organization).catch(() => null)))
+	).filter((o): o is Organization => !!o);
+	const logos = await mediaUrls(event, found.map((o) => o.logoMediaId));
+	return found.map((o) => ({ id: o.id, name: o.name, logo: logos[o.logoMediaId]?.card ?? '' }));
+}
+
+/** Cities that have events, from the search facets. Search down just hides the filter. */
+async function cityList(event: Parameters<PageServerLoad>[0]) {
+	try {
+		const r = await api<SearchResponse>(event, '/api/public/v1/search/events?pageSize=1');
+		return (r.cities ?? []).filter((c) => c.value).sort((a, b) => Number(b.count) - Number(a.count)).map((c) => c.value);
+	} catch {
+		return [] as string[];
+	}
+}
 
 /**
  * "Untukmu": events like the ones the signed-in person holds tickets for.

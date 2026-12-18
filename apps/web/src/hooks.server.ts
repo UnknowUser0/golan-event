@@ -1,8 +1,10 @@
 import * as Sentry from '@sentry/node';
 import { handleLogto, UserScope } from '@logto/sveltekit';
-import type { HandleServerError } from '@sveltejs/kit/hooks';
+import { redirect } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
 	APP_ENV,
+	DEV_MOCK,
 	LOGTO_API_RESOURCE,
 	LOGTO_APP_ID,
 	LOGTO_APP_SECRET,
@@ -19,7 +21,7 @@ if (APP_ENV === 'production' && LOGTO_COOKIE_ENCRYPTION_KEY.startsWith('dev-only
 
 // The web server is the BFF: Logto tokens live in an encrypted, httpOnly
 // session cookie and never reach browser JavaScript.
-export const handle = handleLogto(
+const real = handleLogto(
 	{
 		endpoint: LOGTO_ENDPOINT,
 		appId: LOGTO_APP_ID,
@@ -29,6 +31,35 @@ export const handle = handleLogto(
 	},
 	{ encryptionKey: LOGTO_COOKIE_ENCRYPTION_KEY }
 );
+
+// Dev mock: a stand-in for the Logto client. The role comes from a cookie that
+// the /dev page sets, so no sign-in service is needed.
+const mockHandle: Handle = ({ event, resolve }) => {
+	const signedIn = event.cookies.get('golan-dev') !== 'tamu';
+	const go = (to: string, role: string) => {
+		event.cookies.set('golan-dev', role, { path: '/', httpOnly: true, sameSite: 'lax', secure: false });
+		redirect(303, to);
+	};
+	event.locals.logtoClient = {
+		isAuthenticated: async () => signedIn,
+		getAccessToken: async () => 'mock',
+		signIn: async (o: { postRedirectUri?: string }) => go(o.postRedirectUri ?? '/', 'pengguna'),
+		signOut: async () => go('/', 'tamu')
+	} as unknown as App.Locals['logtoClient'];
+	return resolve(event);
+};
+// Node serves HTML uncompressed; gzip it here so the page does not depend on the proxy doing it.
+const gzipHtml: Handle = async ({ event, resolve }) => {
+	const res = await (DEV_MOCK ? mockHandle : real)({ event, resolve });
+	if (!res.body || res.headers.get('content-encoding') || !res.headers.get('content-type')?.startsWith('text/html')) return res;
+	if (!/\bgzip\b/.test(event.request.headers.get('accept-encoding') ?? '')) return res;
+	const headers = new Headers(res.headers);
+	headers.set('content-encoding', 'gzip');
+	headers.append('vary', 'accept-encoding');
+	headers.delete('content-length');
+	return new Response(res.body.pipeThrough(new CompressionStream('gzip')), { status: res.status, statusText: res.statusText, headers });
+};
+export const handle: Handle = gzipHtml;
 
 // Sentry stays off until SENTRY_DSN is set (spec §3). Collection is cut to the
 // error itself: the session cookie, headers, bodies and query strings can carry

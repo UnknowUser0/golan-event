@@ -5,14 +5,12 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
 	margin: 0;
-	/* dotted paper: one static gradient tile, no repaint on scroll */
-	background-image: radial-gradient(var(--color-dot) 1.2px, transparent 1.3px);
-	background-size: 24px 24px;
 	font-family: var(--font-sans);
 	font-size: var(--text-base);
 	line-height: var(--leading-normal);
 	color: var(--color-text);
-	background: var(--color-bg);
+	/* dotted paper: one static gradient tile (apps with <Backdrop> paint a richer one on top) */
+	background: var(--color-bg) radial-gradient(var(--color-dot) 1.2px, transparent 1.3px) 0 0 / 24px 24px;
 }
 img { max-width: 100%; display: block; }
 a { color: var(--color-link); }
@@ -209,6 +207,9 @@ a.pill:hover, button.pill:hover { transform: translateY(-2px); }
 ::view-transition-new(root) { animation: golan-vt-in 0.28s ease both; }
 :root.theming::view-transition-old(root), :root.theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root.theming::view-transition-new(root) { z-index: 2; }
+/* the fireworks canvas is its own live layer above the theme change */
+::view-transition-old(golan-fw) { display: none; }
+::view-transition-new(golan-fw), ::view-transition-group(golan-fw) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 	.words .w > span { transform: none; }

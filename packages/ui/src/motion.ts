@@ -26,3 +26,22 @@ export function reveal(node: HTMLElement, opts: { delay?: number } = {}) {
 	observer().observe(node);
 	return { destroy: () => { observer().unobserve(node); } };
 }
+
+/** Counts a number up from 0 the first time it is on screen. The final value is already in the markup, so no-JS and reduced motion just show it. */
+export function countup(node: HTMLElement, to: number) {
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+	const fmt = new Intl.NumberFormat('id-ID');
+	const io = new IntersectionObserver(([e]) => {
+		if (!e.isIntersecting) return;
+		io.disconnect();
+		const t0 = performance.now();
+		const tick = (now: number) => {
+			const p = Math.min(1, (now - t0) / 900);
+			node.textContent = fmt.format(Math.round(to * (1 - (1 - p) ** 3)));
+			if (p < 1) requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	});
+	io.observe(node);
+	return { destroy: () => io.disconnect() };
+}

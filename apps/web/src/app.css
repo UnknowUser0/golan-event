@@ -1,6 +1,5 @@
-@import '@fontsource/plus-jakarta-sans/400.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
 @import '@fontsource/bricolage-grotesque/latin-800.css';
 @import '@fontsource/caveat/latin-700.css';
 @import '@golan/ui/base.css';

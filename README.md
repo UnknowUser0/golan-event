@@ -83,6 +83,21 @@ The `web` compose profile builds the production image (`apps/web/Dockerfile`)
 for environments where `LOGTO_ENDPOINT` is a real hostname: `localhost` can't
 mean the same thing to the browser and to a container.
 
+### Design without a backend
+
+```bash
+npm run dev:mock -w apps/web     # http://localhost:5173/dev
+```
+
+No Envoy, Logto or env file needed: every API call is answered from fixtures
+(`apps/web/src/lib/server/mock.ts`) and sign-in is a cookie. `/dev` lists every
+page with a sample address and switches between guest, buyer and super admin.
+Edit a page or a fixture and the browser updates. Writes (buying, withdrawing…)
+succeed without saving anything, except orders and the waiting room, which keep
+state in memory so the buy flow can be walked. `DEV_MOCK=1` refuses to start when
+`APP_ENV=production`. The home page's fee summary reads `FEE_BPS`, `FEE_FLAT_IDR`,
+`PAYOUT_DAY` and `PAYOUT_HOLD_DAYS` (blank hides the numbers; mock mode fills them in).
+
 ## War tests (spec §12)
 
 ```bash

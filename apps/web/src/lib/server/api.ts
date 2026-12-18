@@ -1,4 +1,4 @@
-import { API_URL, LOGTO_API_RESOURCE } from '$app/env/private';
+import { API_URL, DEV_MOCK, LOGTO_API_RESOURCE } from '$app/env/private';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 
 /** An error the gateway returned, with the gRPC code name and message. */
@@ -20,6 +20,7 @@ type Init = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unkno
  * /api/public/*.
  */
 export async function api<T>(event: RequestEvent, path: string, init: Init = {}): Promise<T> {
+	if (DEV_MOCK) return (await import('./mock.ts')).mockApi(event, path, init) as Promise<T>;
 	const headers: Record<string, string> = { accept: 'application/json' };
 	if (await event.locals.logtoClient.isAuthenticated()) {
 		headers.authorization = `Bearer ${await event.locals.logtoClient.getAccessToken(LOGTO_API_RESOURCE)}`;

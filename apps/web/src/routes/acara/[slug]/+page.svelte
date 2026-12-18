@@ -7,11 +7,35 @@
 	import { reveal } from '@golan/ui/motion';
 	import { placeholderCover } from '@golan/ui/images';
 	import Logo from '@golan/ui/Logo.svelte';
+	import Seo from '#lib/Seo.svelte';
 	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
 	const tz = $derived(ev.timezone || 'Asia/Jakarta');
 	let busy = $state(false);
+	const eventLd = $derived({
+		'@context': 'https://schema.org',
+		'@type': 'Event',
+		name: ev.title,
+		description: ev.summary || undefined,
+		startDate: ev.startsAt,
+		endDate: ev.endsAt,
+		eventStatus: 'https://schema.org/EventScheduled',
+		eventAttendanceMode: ev.venue?.onlineUrl ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+		location: ev.venue?.onlineUrl
+			? { '@type': 'VirtualLocation', url: ev.venue.onlineUrl }
+			: { '@type': 'Place', name: ev.venue?.name, address: { '@type': 'PostalAddress', streetAddress: ev.venue?.address, addressLocality: ev.venue?.city, addressCountry: 'ID' } },
+		image: data.cover || undefined,
+		organizer: { '@type': 'Organization', name: data.org.name },
+		offers: (ev.tiers ?? []).map((t) => ({
+			'@type': 'Offer',
+			name: t.name,
+			price: t.price?.idr ?? '0',
+			priceCurrency: 'IDR',
+			availability: data.left[t.id] === 0 ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+			validFrom: t.saleStartsAt || undefined
+		}))
+	});
 
 	function saleState(t: { id: string; saleStartsAt?: string; saleEndsAt?: string }) {
 		const start = t.saleStartsAt ? Date.parse(t.saleStartsAt) : 0;
@@ -27,10 +51,15 @@
 	const maxQty = (t: { id: string; perAccountLimit: number }) => Math.max(1, Math.min(t.perAccountLimit || 10, 10, data.left[t.id] ?? 10));
 </script>
 
-<svelte:head>
-	<title>{ev.title} — Golan Event</title>
-	<meta name="description" content={ev.summary} />
-</svelte:head>
+<!-- Preview card and Google rich result for this one event. -->
+<Seo
+	title="{ev.title} — Golan Event"
+	description={ev.summary || `${ev.title}, ${formatDate(ev.startsAt, tz)}. Beli tiket di Golan Event.`}
+	image={data.cover || placeholderCover(ev.category, ev.id)}
+	path="/acara/{ev.slug}"
+	noindex={ev.status !== 'EVENT_STATUS_PUBLISHED'}
+	jsonLd={ev.status === 'EVENT_STATUS_PUBLISHED' ? [eventLd] : []}
+/>
 
 <article class="stack">
 	{#if ev.status === 'EVENT_STATUS_DRAFT'}<p class="alert ok">Draf: hanya tim penyelenggara yang bisa melihat halaman ini.</p>{/if}
