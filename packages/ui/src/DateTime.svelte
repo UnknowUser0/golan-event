@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { floating } from './floating';
+	import { portal } from './floating';
 	import { pop as popIn } from './motion';
+	import { fade } from 'svelte/transition';
 	// A date and time picker drawn by the app. `value` is "YYYY-MM-DDTHH:mm" (what
 	// <input type=datetime-local> posts), "YYYY-MM-DD" for mode=date, "HH:mm" for mode=time.
 	let { name, value = $bindable(''), mode = 'datetime', id, required = false, label, placeholder }: {
@@ -61,6 +62,7 @@
 	const hours = Array.from({ length: 24 }, (_, i) => i);
 	const mins = Array.from({ length: 12 }, (_, i) => i * 5);
 	// bring the chosen hour/minute into view when the popup opens
+	const focusMe = (n: HTMLElement) => n.focus({ preventScroll: true });
 	function scrollSel(node: HTMLElement) { node.querySelectorAll('.on').forEach((e) => e.scrollIntoView({ block: 'center' })); }
 </script>
 
@@ -69,7 +71,9 @@
 	<span>{text || placeholder || (mode === 'time' ? 'Pilih jam' : 'Pilih tanggal')}</span><Icon name={mode === 'time' ? 'clock' : 'calendar'} size={18} />
 </button>
 {#if open && btn}
-	<div class="pop" transition:popIn role="dialog" tabindex="-1" aria-label="Pilih tanggal dan waktu" use:floating={{ anchor: btn, close: () => (open = false), max: 520 }} onkeydown={(e) => e.key === 'Escape' && ((open = false), btn?.focus())}>
+	<!-- one modal, one size, wherever the field sits -->
+	<div class="scrim" use:portal transition:fade={{ duration: 160 }} onpointerdown={(e) => e.target === e.currentTarget && (open = false)} role="presentation">
+	<div class="pop" transition:popIn role="dialog" aria-modal="true" tabindex="-1" aria-label="Pilih tanggal dan waktu" use:focusMe onkeydown={(e) => e.key === 'Escape' && ((open = false), btn?.focus())}>
 		{#if mode !== 'time'}
 			<div class="head">
 				<button type="button" aria-label="Bulan sebelumnya" onclick={() => go(-1)}><Icon name="prev" size={18} /></button>
@@ -114,6 +118,7 @@
 			<button type="button" class="done" onclick={() => { open = false; btn?.focus(); }}>Selesai</button>
 		</div>
 	</div>
+	</div>
 {/if}
 
 <style>
@@ -121,7 +126,8 @@
 	.dt.empty span { color: var(--color-text-muted); }
 	.dt:hover { border-color: var(--color-text); }
 	.dt:focus-visible, .dt[aria-expanded='true'] { border-color: var(--color-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent); outline: none; }
-	.pop { position: fixed; z-index: 3000; width: 300px; padding: 12px; border-radius: 20px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35); }
+	.scrim { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: var(--space-4); background: rgb(14 19 48 / 0.45); }
+	.pop { width: min(340px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px; border-radius: 20px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35); }
 	.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 	.head button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-on-primary-soft); cursor: pointer; }
 	.head .ttl { width: auto; height: 44px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-weight: var(--weight-extrabold); }

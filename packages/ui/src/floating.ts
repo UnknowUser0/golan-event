@@ -27,5 +27,21 @@ export function floating(pop: HTMLElement, opts: { anchor: HTMLElement; close: (
 	addEventListener('pointerdown', away, true);
 	addEventListener('scroll', scroll, true);
 	addEventListener('resize', opts.close);
-	return { destroy() { removeEventListener('pointerdown', away, true); removeEventListener('scroll', scroll, true); removeEventListener('resize', opts.close); } };
+	// A menu that survives in a persistent layout (header) must not outlive the page it was opened on.
+	const nav = (e: Event) => { if ((e.target as Element).closest?.('a[href]')) opts.close(); };
+	pop.addEventListener('click', nav);
+	addEventListener('popstate', opts.close);
+	return {
+		destroy() {
+			removeEventListener('pointerdown', away, true); removeEventListener('scroll', scroll, true); removeEventListener('resize', opts.close);
+			removeEventListener('popstate', opts.close);
+			pop.remove(); // it lives in <body>, so make sure it never outlasts its owner
+		}
+	};
+}
+
+// Moves a node to <body> (modals): fixed layers there are never clipped or shifted by a page ancestor.
+export function portal(node: HTMLElement) {
+	document.body.append(node);
+	return { destroy: () => node.remove() };
 }
