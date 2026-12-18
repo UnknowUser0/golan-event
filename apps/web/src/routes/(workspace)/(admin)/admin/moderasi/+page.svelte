@@ -15,7 +15,6 @@
 
 <h1>Moderasi acara</h1>
 <p class="muted">Acara yang disembunyikan hilang dari pencarian dan tidak bisa dibeli. Tiket yang sudah terjual tetap berlaku, dan dananya ditahan sampai acara ditayangkan lagi.</p>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
 <section class="card">
 	<h2>Sembunyikan acara</h2>

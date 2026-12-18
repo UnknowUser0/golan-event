@@ -20,8 +20,6 @@
 <svelte:head><title>Keranjang · Golan Event</title></svelte:head>
 
 <h1>Keranjang</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
 {#if active.length}
 	<div class="split">

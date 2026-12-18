@@ -1,99 +1,103 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Check from '@golan/ui/Check.svelte';
-	import Disclosure from '@golan/ui/Disclosure.svelte';
-	import Pager from '@golan/ui/Pager.svelte';
+	import Icon from '@golan/ui/Icon.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
 	let { data, form } = $props();
-	const assignable = $derived(data.roles.filter((r) => r.id !== 'user'));
+
+	const role = $derived(data.roles.find((r) => r.id === data.selected));
+	const fresh = $derived(data.selected === 'baru');
+	// The permission catalog grouped by area (the part before the dot in "users.read").
+	const area: Record<string, string> = { users: 'Pengguna', audit: 'Audit', org: 'Organisasi', moderation: 'Moderasi', payout: 'Pencairan', fee: 'Biaya', media: 'Dokumen', roles: 'Peran' };
+	const groups = $derived(
+		Object.entries(Object.groupBy(data.catalog, (p) => p.id.split('.')[0])).map(([k, items]) => ({ key: k, label: area[k] ?? k, items: items ?? [] }))
+	);
+	// What is ticked in the editor; reset whenever another role is opened.
+	let sel = $state<string[]>([]);
+	$effect(() => { sel = [...(role?.permissions ?? [])]; });
+	const flip = (id: string, on: boolean) => (sel = on ? [...new Set([...sel, id])] : sel.filter((x) => x !== id));
+	const allOn = (ids: string[]) => ids.every((id) => sel.includes(id));
+	const setAll = (ids: string[], on: boolean) => (sel = on ? [...new Set([...sel, ...ids])] : sel.filter((x) => !ids.includes(x)));
 </script>
 
 <svelte:head><title>Peran dan izin — Admin Golan Event</title></svelte:head>
 
 <h1>Peran dan izin</h1>
-<p class="muted">
-	Peran menentukan apa yang boleh dilakukan di platform. Super admin selalu boleh semuanya dan tidak bisa diubah, jadi tidak ada cara mengunci semua orang.
-	Semua akun otomatis berperan Pengguna.
-</p>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
+<p class="muted">Peran adalah kumpulan izin. Buat atau ubah peran di sini, lalu berikan ke orang lewat halaman <a href="/admin/pengguna">Pengguna</a>. Super admin selalu boleh semuanya dan tidak bisa diubah. Semua akun otomatis berperan Pengguna.</p>
 
-<section class="card">
-	<h2>Peran ({data.roles.length})</h2>
-	{#each data.roles as r (r.id)}
-		<Disclosure>
-			{#snippet title()}<strong>{r.name}</strong> <span class="muted">· {r.id} · {r.members} pemegang{r.system ? ' · bawaan' : ''}</span>{/snippet}
-			{#if r.id === 'super_admin'}
-				<p class="muted">{r.description} Tidak bisa diubah atau dihapus.</p>
-			{:else}
-				<form method="POST" action="?/save" use:enhance class="stack">
-					<input type="hidden" name="id" value={r.id} />
-					<div class="cols">
-						<div class="field"><label for="n-{r.id}">Nama</label><input id="n-{r.id}" name="name" required maxlength="60" value={r.name} /></div>
-						<div class="field"><label for="d-{r.id}">Keterangan</label><input id="d-{r.id}" name="description" maxlength="200" value={r.description} /></div>
-					</div>
-					<div class="perms">
-						{#each data.catalog as p (p.id)}
-							<Check name="perm" value={p.id} checked={r.permissions.includes(p.id)}>{p.description} <span class="muted">({p.id})</span></Check>
-						{/each}
-					</div>
-					<div class="row"><button class="btn">Simpan</button></div>
-				</form>
-				{#if !r.system}
-					<form method="POST" action="?/remove" use:enhance={async ({ cancel }) => { if (!(await confirmDialog(`Hapus peran ${r.name}?`))) cancel(); }}>
-						<input type="hidden" name="id" value={r.id} />
-						<button class="btn danger" disabled={r.members > 0}>Hapus peran</button>
-						{#if r.members > 0}<span class="hint">Masih dipegang {r.members} orang.</span>{/if}
-					</form>
+<div class="split">
+	<nav class="list" aria-label="Daftar peran">
+		{#each data.roles as r (r.id)}
+			<a href="?peran={r.id}" aria-current={r.id === data.selected ? 'page' : undefined}>
+				<strong>{r.name}</strong>
+				<small>{r.id === 'super_admin' ? 'Semua izin' : `${r.permissions.length} izin`} · {r.members} pemegang</small>
+			</a>
+		{/each}
+		<a class="new" href="?peran=baru" aria-current={fresh ? 'page' : undefined}><Icon name="plus" size={18} /> Peran baru</a>
+	</nav>
+
+	<section class="card editor" aria-labelledby="h-edit">
+		{#if role?.id === 'super_admin'}
+			<h2 id="h-edit">{role.name}</h2>
+			<p class="muted">{role.description} Tidak bisa diubah atau dihapus.</p>
+		{:else if role || fresh}
+			<h2 id="h-edit">{fresh ? 'Peran baru' : role?.name}</h2>
+			<form method="POST" action="?/save" use:enhance={() => async ({ update }) => update({ reset: false })} class="stack">
+				{#if fresh}
+					<div class="field"><label for="r-id">Kode (huruf kecil, angka, _)</label><input id="r-id" name="id" required data-filter="bank" maxlength="32" placeholder="mis. auditor" /></div>
+				{:else}
+					<input type="hidden" name="id" value={role?.id} />
 				{/if}
-			{/if}
-		</Disclosure>
-	{/each}
-	<Disclosure title="Tambah peran">
-		<form method="POST" action="?/save" use:enhance class="stack">
-			<div class="cols">
-				<div class="field"><label for="n-id">Kode (huruf kecil, angka, _)</label><input id="n-id" name="id" required data-filter="bank" maxlength="32" placeholder="mis. auditor" /></div>
-				<div class="field"><label for="n-name">Nama</label><input id="n-name" name="name" required maxlength="60" /></div>
-			</div>
-			<div class="field"><label for="n-desc">Keterangan</label><input id="n-desc" name="description" maxlength="200" /></div>
-			<div class="perms">
-				{#each data.catalog as p (p.id)}
-					<Check name="perm" value={p.id}>{p.description} <span class="muted">({p.id})</span></Check>
-				{/each}
-			</div>
-			<div class="row"><button class="btn">Buat peran</button></div>
-		</form>
-	</Disclosure>
-</section>
+				<div class="cols">
+					<div class="field"><label for="r-name">Nama</label><input id="r-name" name="name" required maxlength="60" value={role?.name ?? ''} /></div>
+					<div class="field"><label for="r-desc">Keterangan</label><input id="r-desc" name="description" maxlength="200" value={role?.description ?? ''} /></div>
+				</div>
 
-<section class="card">
-	<h2>Pemegang peran</h2>
-	<form method="GET" class="row">
-		<label class="sr-only" for="q">Cari</label>
-		<input id="q" name="q" placeholder="Cari email atau nama" value={data.q} />
-		<button class="btn soft">Cari</button>
-	</form>
-	{#each data.users as u (u.id)}
-		<form method="POST" action="?/assign" use:enhance class="user">
-			<input type="hidden" name="userId" value={u.id} />
-			<div class="who"><a href="/admin/pengguna/{u.id}"><strong>{u.name || u.email}</strong></a><span class="muted">{u.email}</span></div>
-			<div class="chips">
-				{#each assignable as r (r.id)}
-					<Check name="role" value={r.id} checked={u.roles.includes(r.id)}>{r.name}</Check>
-				{/each}
-			</div>
-			<button class="btn soft sm">Simpan</button>
-		</form>
-	{:else}
-		<p class="muted">Tidak ada pengguna.</p>
-	{/each}
-	<Pager next={data.next} nextHref={(t) => `?${new URLSearchParams({ ...(data.q ? { q: data.q } : {}), page: t })}`} firstHref={data.page ? `?${new URLSearchParams(data.q ? { q: data.q } : {})}` : undefined} label="Halaman pemegang peran" />
-</section>
+				<div class="groups">
+					{#each groups as g (g.key)}
+						{@const ids = g.items.map((p) => p.id)}
+						<fieldset>
+							<legend>{g.label}</legend>
+							<button type="button" class="all" onclick={() => setAll(ids, !allOn(ids))}>{allOn(ids) ? 'Kosongkan' : 'Pilih semua'}</button>
+							{#each g.items as p (p.id)}
+								<Check name="perm" value={p.id} checked={sel.includes(p.id)} onchange={(c) => flip(p.id, c)}>{p.description}</Check>
+							{/each}
+						</fieldset>
+					{/each}
+				</div>
+
+				<div class="row"><button class="btn">{fresh ? 'Buat peran' : 'Simpan'}</button><span class="hint">{sel.length} izin dipilih</span></div>
+			</form>
+
+			{#if role && !role.system}
+				<form method="POST" action="?/remove" use:enhance={async ({ cancel }) => { if (!(await confirmDialog(`Hapus peran ${role.name}?`))) cancel(); }}>
+					<input type="hidden" name="id" value={role.id} />
+					<button class="btn danger" disabled={role.members > 0}>Hapus peran</button>
+					{#if role.members > 0}<span class="hint">Masih dipegang {role.members} orang. Lepas dulu dari halaman Pengguna.</span>{/if}
+				</form>
+			{/if}
+		{:else}
+			<p class="muted">Belum ada peran.</p>
+		{/if}
+	</section>
+</div>
 
 <style>
-	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-	.perms { display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-block: var(--space-3); }
-	.user { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: minmax(180px, 1fr) 2fr auto; align-items: center; border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
-	.who { display: grid; min-width: 0; overflow-wrap: anywhere; }
-	.chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
-	@media (max-width: 720px) { .user { grid-template-columns: 1fr; } }
+	.split { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
+	.list { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-3); border: 1.5px solid var(--color-border); border-radius: 20px; background: var(--color-bg); }
+	.list a { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); border: 2px solid transparent; border-radius: 14px; color: var(--color-text); text-decoration: none; }
+	.list a:hover { background: var(--color-primary-soft); }
+	.list a[aria-current='page'] { background: var(--kuning); color: var(--tinta); border-color: var(--color-text); box-shadow: 3px 3px 0 var(--color-text); }
+	.list small { color: inherit; opacity: 0.7; }
+	.list .new { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); border: 2px dashed var(--color-border); background: transparent; }
+	.editor h2 { margin-top: 0; }
+	.cols { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+	.cols > :global(.field) { flex: 1 1 220px; margin: 0; }
+	.groups { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+	/* Groups grow to fill each row, so the last row never leaves a hole. */
+	fieldset { flex: 1 1 260px; display: grid; gap: 0; margin: 0; padding: var(--space-3) var(--space-4); border: 1.5px solid var(--color-border); border-radius: 16px; background: var(--color-surface); min-width: 0; }
+	legend { font-weight: var(--weight-bold); padding-inline: var(--space-2); }
+	.all { justify-self: end; background: none; border: 0; color: var(--color-primary); font: inherit; font-size: var(--text-xs); font-weight: var(--weight-bold); cursor: pointer; padding: 0; min-height: 32px; }
+	.all:focus-visible { outline: 3px solid var(--color-focus); border-radius: 6px; }
+	@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
 </style>

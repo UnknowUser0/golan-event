@@ -15,8 +15,6 @@
 <svelte:head><title>Tim — {data.org.name}</title></svelte:head>
 
 <h1>Tim {data.org.name}</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
 <div class={owner ? 'split' : ''}>
 	<section class="card">
@@ -60,9 +58,9 @@
 
 <style>
 	h2 { font-size: var(--text-lg); }
-	.person { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+	.person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
 	.av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--kuning); color: var(--tinta); flex: none; }
-	.who { display: grid; gap: 2px; flex: 1; min-width: 0; }
+	.who { display: grid; gap: 2px; flex: 1 1 10rem; min-width: 0; }
 	.who span { overflow: hidden; text-overflow: ellipsis; }
 	.person form { margin: 0; }
 	.cols { display: grid; gap: var(--space-3); }

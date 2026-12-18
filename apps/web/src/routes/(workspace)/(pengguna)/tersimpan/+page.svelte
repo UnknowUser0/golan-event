@@ -14,7 +14,6 @@
 <svelte:head><title>Acara tersimpan — Golan Event</title></svelte:head>
 
 <h1>Acara tersimpan</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 
 <section class="card">
 	{#each shown as e (e.id)}

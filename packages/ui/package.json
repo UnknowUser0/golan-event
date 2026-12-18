@@ -84,7 +84,12 @@
       "svelte": "./src/Disclosure.svelte",
       "default": "./src/Disclosure.svelte"
     },
-    "./confirm": "./src/confirm.ts"
+    "./confirm": "./src/confirm.ts",
+    "./toast": "./src/toast.svelte.ts",
+    "./Toaster.svelte": {
+      "svelte": "./src/Toaster.svelte",
+      "default": "./src/Toaster.svelte"
+    }
   },
   "scripts": {
     "test": "node --experimental-strip-types --test test/*.test.js"

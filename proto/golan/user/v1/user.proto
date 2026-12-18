@@ -103,6 +103,11 @@ message User {
   string phone = 12;
   bool phone_verified = 13;
   bool onboarded = 14;
+  // What the person entered at onboarding. Only filled for GetMe, never for lookups by an admin.
+  string birth_date = 15;
+  string gender = 16;
+  string country = 17;
+  string city = 18;
 }
 
 message GetMeRequest {}

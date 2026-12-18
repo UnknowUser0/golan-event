@@ -18,5 +18,5 @@ export const actions: Actions = {
 		const flat = rupiahInput(String(f.get('flat') ?? '0') || '0');
 		if (flat === null) throw 'Biaya per tiket harus berupa angka rupiah.';
 		await api(ev, '/api/v1/admin/platform-fee', { method: 'PUT', body: { bps, flat: { idr: String(flat) } } });
-	})
+	}, 'Biaya baru berlaku untuk pesanan berikutnya (paling lambat 30 detik).')
 };

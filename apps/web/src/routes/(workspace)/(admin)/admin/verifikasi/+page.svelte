@@ -14,7 +14,6 @@
 <svelte:head><title>Admin — Golan Event</title></svelte:head>
 
 <h1>Verifikasi</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 
 <section class="card">
 	<h2>Verifikasi menunggu ({data.kyc.length})</h2>

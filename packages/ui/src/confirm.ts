@@ -11,7 +11,12 @@ export function confirmDialog(message: string, ok = 'Ya, lanjutkan', cancel = 'B
 		const [no, yes] = wrap.querySelectorAll<HTMLButtonElement>('button');
 		no.textContent = cancel;
 		yes.textContent = ok;
-		const done = (v: boolean) => { document.removeEventListener('keydown', key, true); wrap.remove(); prev?.focus(); resolve(v); };
+		const done = (v: boolean) => { document.removeEventListener('keydown', key, true); prev?.focus(); resolve(v);
+			// fade out, then remove; the reduced-motion rule makes this instant
+			wrap.classList.add('out');
+			wrap.addEventListener('animationend', () => wrap.remove(), { once: true });
+			setTimeout(() => wrap.remove(), 400);
+		};
 		const key = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') { e.preventDefault(); done(false); }
 			if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === yes ? no : yes).focus(); }

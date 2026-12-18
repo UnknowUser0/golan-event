@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NumberField from '@golan/ui/NumberField.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
 	import { enhance } from '$app/forms';
 	import Metric from '@golan/ui/Metric.svelte';
@@ -14,7 +15,6 @@
 <svelte:head><title>Keuangan — {data.org.name}</title></svelte:head>
 
 <h1>Keuangan &amp; penarikan</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
 <div class="metrics {data.pending !== null ? 'm3' : 'm2'}">
 	<Metric icon="wallet" label="Bisa ditarik sekarang" value={rupiahShort(withdrawable)} hint="{formatRupiah(withdrawable)}, setelah masa tahan acara" />
@@ -58,7 +58,7 @@
 		<form method="POST" action="?/withdraw" use:enhance={async ({ cancel }) => { if (!(await confirmDialog('Ajukan penarikan ini ke rekening pencairan Anda?'))) cancel(); }} class="row">
 			<div class="grow">
 				<label for="amount">Jumlah (Rp)</label>
-				<input id="amount" name="amount" inputmode="numeric" data-filter="money" maxlength="12" required value={String(withdrawable)} aria-describedby="amount-hint" />
+				<NumberField id="amount" name="amount" money bare required max={999999999999} value={String(withdrawable)} describedby="amount-hint" />
 				<p class="hint" id="amount-hint">Minimal {formatRupiah(min)}, paling banyak {formatRupiah(withdrawable)}. Bisa dibatalkan sebelum diproses.</p>
 			</div>
 			<button class="btn">Ajukan</button>

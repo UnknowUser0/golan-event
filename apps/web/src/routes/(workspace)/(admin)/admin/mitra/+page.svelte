@@ -16,7 +16,6 @@
 
 <h1>Mitra</h1>
 <p class="muted">Logo pihak yang bekerja sama langsung dengan Golan. Tampil di beranda, urut dari yang pertama ditambahkan.</p>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
 <section class="card">
 	<h2>Tambah mitra</h2>

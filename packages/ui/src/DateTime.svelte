@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import { floating } from './floating';
+	import { pop as popIn } from './motion';
 	// A date and time picker drawn by the app. `value` is "YYYY-MM-DDTHH:mm" (what
 	// <input type=datetime-local> posts), "YYYY-MM-DD" for mode=date, "HH:mm" for mode=time.
 	let { name, value = $bindable(''), mode = 'datetime', id, required = false, label, placeholder }: {
@@ -68,7 +69,7 @@
 	<span>{text || placeholder || (mode === 'time' ? 'Pilih jam' : 'Pilih tanggal')}</span><Icon name={mode === 'time' ? 'clock' : 'calendar'} size={18} />
 </button>
 {#if open && btn}
-	<div class="pop" role="dialog" tabindex="-1" aria-label="Pilih tanggal dan waktu" use:floating={{ anchor: btn, close: () => (open = false) }} onkeydown={(e) => e.key === 'Escape' && ((open = false), btn?.focus())}>
+	<div class="pop" transition:popIn role="dialog" tabindex="-1" aria-label="Pilih tanggal dan waktu" use:floating={{ anchor: btn, close: () => (open = false) }} onkeydown={(e) => e.key === 'Escape' && ((open = false), btn?.focus())}>
 		{#if mode !== 'time'}
 			<div class="head">
 				<button type="button" aria-label="Bulan sebelumnya" onclick={() => go(-1)}><Icon name="prev" size={18} /></button>
@@ -120,8 +121,7 @@
 	.dt.empty span { color: var(--color-text-muted); }
 	.dt:hover { border-color: var(--color-text); }
 	.dt:focus-visible, .dt[aria-expanded='true'] { border-color: var(--color-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent); outline: none; }
-	.pop { position: fixed; z-index: 3000; width: 300px; padding: 12px; border-radius: 20px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35); animation: golan-pop-menu 0.16s var(--ease-out); }
-	@keyframes golan-pop-menu { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+	.pop { position: fixed; z-index: 3000; width: 300px; padding: 12px; border-radius: 20px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35); }
 	.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 	.head button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-on-primary-soft); cursor: pointer; }
 	.head .ttl { width: auto; height: 44px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-weight: var(--weight-extrabold); }

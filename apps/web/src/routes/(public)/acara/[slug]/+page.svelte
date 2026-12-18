@@ -85,7 +85,6 @@
 			<button class="btn ghost" aria-pressed={data.saved}><Icon name="star" size={18} /> {data.saved ? 'Tersimpan' : 'Simpan acara'}</button>
 		</form>
 	</div>
-	{#if form?.saveError}<p class="alert error" role="alert">{form.saveError}</p>{/if}
 	{#if ev.status === 'EVENT_STATUS_DRAFT'}<p class="alert ok">Draf: hanya tim penyelenggara yang bisa melihat halaman ini.</p>{/if}
 	{#if ev.status === 'EVENT_STATUS_CANCELLED'}<p class="alert error">Acara ini dibatalkan.</p>{/if}
 
@@ -183,7 +182,6 @@
 									<input id="promo-{t.id}" name="promoCode" autocomplete="off" maxlength="32" data-filter="code" />
 								</Disclosure>
 							{/if}
-							{#if form?.error && form.tierId === t.id}<p class="alert error" role="alert">{form.error}</p>{/if}
 						</form>
 					{/if}
 				</div>

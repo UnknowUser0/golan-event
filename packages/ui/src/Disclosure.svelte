@@ -19,7 +19,9 @@
 	.hd :global(svg) { flex: none; transition: rotate var(--duration-base) var(--ease-out); }
 	.open .hd :global(svg) { rotate: 45deg; }
 	.hd:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
-	.bd { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s var(--ease-out); }
+	.bd { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease-out); }
+	.in { transition: opacity 0.35s ease; }
+	.ds:not(.open) .in { opacity: 0; }
 	.open .bd { grid-template-rows: 1fr; }
 	.in { overflow: hidden; }
 	.ds:not(.open) .in { visibility: hidden; }

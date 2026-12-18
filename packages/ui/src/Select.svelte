@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import { floating } from './floating';
+	import { pop } from './motion';
 	// A dropdown drawn by the app, not the browser. It posts like a <select>
 	// (a hidden input named `name`) and works with the keyboard:
 	// arrows, Home/End, type-ahead, Enter/Space to pick, Esc to close.
@@ -61,7 +62,7 @@
 	<span>{current?.label ?? placeholder}</span><Icon name="chevron" size={18} />
 </button>
 {#if open && btn}
-	<ul role="listbox" class="pop" id={lid} use:floating={{ anchor: btn, close: () => (open = false) }}>
+	<ul role="listbox" class="pop" id={lid} transition:pop use:floating={{ anchor: btn, close: () => (open = false) }}>
 		{#each opts as o, i (o.value)}
 			<li
 				id="{lid}-{i}" role="option" aria-selected={o.value === value} class:on={o.value === value} class:hot={i === active}
@@ -86,12 +87,10 @@
 	.sel:hover { border-color: var(--color-text); }
 	.sel:focus-visible, .sel[aria-expanded='true'] { border-color: var(--color-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent); outline: none; }
 	.pop {
-		position: fixed; z-index: 3000; margin: 0; padding: 6px; list-style: none; max-height: 280px; overflow: auto; border-radius: 16px;
+		position: fixed; z-index: 3000; margin: 0; padding: 6px; list-style: none; max-height: 320px; overflow: auto; scrollbar-width: thin; border-radius: 16px;
 		background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35);
-		animation: golan-pop-menu 0.16s var(--ease-out);
 	}
 	li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-3); border-radius: 10px; cursor: pointer; }
 	li.hot { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
 	li.on { font-weight: var(--weight-extrabold); }
-	@keyframes golan-pop-menu { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 </style>

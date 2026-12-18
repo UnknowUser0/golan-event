@@ -21,7 +21,6 @@
 	Dana tiket tertahan sampai acara selesai ditambah masa tahan, lalu bisa ditarik kapan saja dan ditransfer pada tanggal cair.
 	Pengajuan ke Midtrans dan persetujuannya harus oleh dua admin berbeda.
 </p>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
 {#snippet policyForm(p: typeof data.def, orgId: string)}
 	<form method="POST" action="?/setPolicy" use:enhance class="policy">
@@ -33,7 +32,7 @@
 			<Select id="tz-{orgId}" name="timezone" value={p?.timezone ?? 'Asia/Jakarta'} options={data.timezones.map(([v, l]) => ({ value: v, label: l }))} />
 		</div>
 		<div><label for="hold-{orgId}">Masa tahan (hari)</label><NumberField id="hold-{orgId}" name="holdDays" min={0} max={365} required value={String(p?.holdDaysAfterEvent ?? 7)} /></div>
-		<div><label for="min-{orgId}">Minimal penarikan (Rp)</label><input id="min-{orgId}" name="minWithdrawal" inputmode="numeric" data-filter="money" maxlength="10" required value={p?.minWithdrawalAmount?.idr ?? '50000'} /></div>
+		<div><label for="min-{orgId}">Minimal penarikan (Rp)</label><NumberField id="min-{orgId}" name="minWithdrawal" money bare required max={9999999999} value={p?.minWithdrawalAmount?.idr ?? '50000'} /></div>
 		<div class="check"><Check name="shift" checked={p?.shiftToNextBusinessDay ?? true}>Geser ke hari kerja berikutnya</Check></div>
 		<button class="btn">Simpan</button>
 	</form>
@@ -66,7 +65,7 @@
 			<div><label for="new-cut">Batas pengajuan</label><DateTime id="new-cut" name="cutoff" mode="time" required value="10:00" /></div>
 			<input type="hidden" name="timezone" value="Asia/Jakarta" />
 			<div><label for="new-hold">Masa tahan (hari)</label><NumberField id="new-hold" name="holdDays" min={0} max={365} required value="7" /></div>
-			<div><label for="new-min">Minimal penarikan (Rp)</label><input id="new-min" name="minWithdrawal" inputmode="numeric" data-filter="money" maxlength="10" required value="50000" /></div>
+			<div><label for="new-min">Minimal penarikan (Rp)</label><NumberField id="new-min" name="minWithdrawal" money bare required max={9999999999} value="50000" /></div>
 			<div class="check"><Check name="shift" checked>Geser ke hari kerja berikutnya</Check></div>
 			<button class="btn">Tambah</button>
 		</form>

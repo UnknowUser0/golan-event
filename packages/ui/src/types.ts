@@ -95,6 +95,11 @@ export type User = {
 	onboarded?: boolean;
 	avatarMediaId?: string;
 	bannerMediaId?: string;
+	/** What was entered at onboarding (only on your own profile). */
+	birthDate?: string;
+	gender?: string;
+	country?: string;
+	city?: string;
 	/** Masked; only set once verified. */
 	phone?: string;
 	phoneVerified?: boolean;

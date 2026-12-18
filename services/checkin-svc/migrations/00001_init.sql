@@ -1,4 +1,5 @@
 -- +goose Up
+-- 00001_init.sql
 -- The gate's own copy of each ticket, fed by ticket.events, so scanning
 -- never waits on ticket-svc. version keeps only the newest copy.
 CREATE TABLE gate_tickets (
@@ -49,7 +50,20 @@ CREATE TABLE outbox (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- 00002_days.sql
+-- Multi-day events: a ticket for every day gets in once per day.
+ALTER TABLE gate_tickets ADD COLUMN tier_day integer NOT NULL DEFAULT 0;
+ALTER TABLE checkins ADD COLUMN day integer NOT NULL DEFAULT 1;
+ALTER TABLE checkins DROP CONSTRAINT checkins_pkey;
+ALTER TABLE checkins ADD PRIMARY KEY (ticket_id, day);
+
 -- +goose Down
+ALTER TABLE checkins DROP CONSTRAINT checkins_pkey;
+DELETE FROM checkins a USING checkins b WHERE a.ticket_id = b.ticket_id AND a.day > b.day;
+ALTER TABLE checkins ADD PRIMARY KEY (ticket_id);
+ALTER TABLE checkins DROP COLUMN day;
+ALTER TABLE gate_tickets DROP COLUMN tier_day;
+
 DROP TABLE outbox;
 DROP TABLE scans;
 DROP TABLE checkins;

@@ -54,12 +54,12 @@ export function friendly(err: unknown): string {
  * Wraps a form action: runs fn with the posted form and turns an API error
  * into { error } for the page. A thrown string is a validation message.
  */
-export function formAction(fn: (f: FormData, event: RequestEvent) => Promise<unknown>) {
+export function formAction(fn: (f: FormData, event: RequestEvent) => Promise<unknown>, ok?: string) {
 	return async (event: RequestEvent) => {
 		const f = await event.request.formData();
 		try {
 			await fn(f, event);
-			return { ok: true };
+			return { ok: ok ?? true };
 		} catch (e) {
 			return fail(400, { error: typeof e === 'string' ? e : friendly(e) });
 		}

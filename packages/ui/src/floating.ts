@@ -3,7 +3,9 @@
 export function floating(pop: HTMLElement, opts: { anchor: HTMLElement; close: () => void }) {
 	const place = () => {
 		const r = opts.anchor.getBoundingClientRect();
-		pop.style.maxHeight = `${innerHeight - 16}px`;
+		// tall lists scroll inside the popup instead of filling the screen
+		pop.style.maxHeight = `${Math.min(innerHeight - 16, 320)}px`;
+		pop.style.overscrollBehavior = 'contain';
 		pop.style.overflowY = 'auto';
 		const h = pop.offsetHeight;
 		const below = innerHeight - r.bottom;

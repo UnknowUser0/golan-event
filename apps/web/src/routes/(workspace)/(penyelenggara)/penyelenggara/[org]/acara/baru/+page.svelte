@@ -7,7 +7,6 @@
 
 <h1>Buat acara</h1>
 <form class="card" method="POST">
-	{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 	<EventFields ev={form?.ev as never} />
 	<button class="btn">Simpan draf</button>
 </form>

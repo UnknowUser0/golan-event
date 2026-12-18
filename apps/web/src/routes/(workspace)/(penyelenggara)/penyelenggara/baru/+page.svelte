@@ -29,7 +29,6 @@
 <p class="muted">Organisasi baru bisa membuat acara setelah admin memeriksa data dan dokumennya. Biasanya butuh beberapa hari kerja.</p>
 
 <form method="POST" use:enhance class="cards2">
-	{#if form?.error}<p class="alert error span" role="alert">{form.error}</p>{/if}
 
 	<section class="card">
 		<h2>Tentang organisasi</h2>

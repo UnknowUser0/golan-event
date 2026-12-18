@@ -1,4 +1,5 @@
 -- +goose Up
+-- 00001_init.sql
 CREATE TABLE tickets (
   id                uuid PRIMARY KEY,
   order_id          uuid NOT NULL,
@@ -26,5 +27,30 @@ CREATE TABLE tickets (
 CREATE INDEX tickets_holder_idx ON tickets (holder_user_id, event_starts_at);
 CREATE INDEX tickets_transfer_idx ON tickets (transfer_to_email) WHERE status = 'transfer_pending';
 
+-- 00002_events.sql
+-- Phase 4: checkin-svc keeps a copy of each ticket for the gate, fed by
+-- ticket.events. version orders the copies (the relay may reorder).
+ALTER TABLE tickets ADD COLUMN version bigint NOT NULL DEFAULT 1;
+
+CREATE TABLE outbox (
+  id         bigserial PRIMARY KEY,
+  topic      text NOT NULL,
+  key        text NOT NULL,
+  type       text NOT NULL,
+  payload    bytea NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- No backfill: this ships before the first production sale, so every
+-- ticket is issued with its event.
+
+-- 00003_tier_day.sql
+ALTER TABLE tickets ADD COLUMN tier_day integer NOT NULL DEFAULT 0;
+
 -- +goose Down
+ALTER TABLE tickets DROP COLUMN tier_day;
+
+DROP TABLE outbox;
+ALTER TABLE tickets DROP COLUMN version;
+
 DROP TABLE tickets;

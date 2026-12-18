@@ -18,8 +18,6 @@
 <svelte:head><title>Tiket saya · Golan Event</title></svelte:head>
 
 <h1>Tiket saya</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
 <div class="metrics m3">
 	<Metric icon="ticket" label="Siap dipakai" value={ready} hint="Untuk acara yang akan datang" />

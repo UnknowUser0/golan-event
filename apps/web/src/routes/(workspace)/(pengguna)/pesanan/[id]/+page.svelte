@@ -33,7 +33,6 @@
 		<span class="badge {label.tone}" role="status">{label.text}</span>
 	</header>
 
-	{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 
 	{#if pending}
 		<div class="card stack pay">

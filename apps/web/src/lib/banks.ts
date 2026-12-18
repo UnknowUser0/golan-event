@@ -1,0 +1,28 @@
+// Bank codes for payouts. Source: Midtrans Payouts "List of supported banks"
+// (https://docs.midtrans.com/reference/list-of-supported-banks), codes are lowercase and exact.
+// Left out: virtual accounts (*_va), e-wallets (gopay, ovo), artajasa and rows that repeat another bank.
+const RAW = `aceh|Bank Aceh;aceh_syar|BPD Aceh Syariah;agris|Bank IBK Indonesia;agroniaga|Bank Raya Indonesia;aladin_syar|Bank Aladin Syariah;allo|Allo Bank Indonesia;amar|Bank Amar Indonesia;andara|Bank Andara;antar_daerah|Bank Antar Daerah;anz|Bank ANZ Indonesia;artha|Bank Artha Graha Internasional;bali|BPD Bali;bangkok|Bangkok Bank;banten|Bank Banten;barclays|Bank Barclays Indonesia;bca|Bank Central Asia (BCA);bcad|Bank Digital BCA;bca_syar|Bank BCA Syariah;bengkulu|BPD Bengkulu;bisnis|Bank Bisnis Internasional;bjb|Bank BJB;bjb_syar|Bank BJB Syariah;bni|Bank Negara Indonesia (BNI);bnp|Bank Nusantara Parahyangan;bnp_paribas|Bank BNP Paribas Indonesia;boa|Bank of America;bri|Bank Rakyat Indonesia (BRI);bsi|Bank Syariah Indonesia (BSI);btn|Bank Tabungan Negara (BTN);btn_syar|BTN Syariah;btpn|Bank SMBC Indonesia (BTPN);btpn_syar|BTPN Syariah;bukopin|Bank KB Bukopin;bukopin_syar|Bank Syariah Bukopin;bumiputera|Bank Bumiputera;bumi_artha|Bank Bumi Arta;capital|Bank Capital Indonesia;centratama|Centratama Nasional Bank;chase|JP Morgan Chase Bank;china|Bank of China;china_cons|China Construction Bank;chinatrust|Bank CTBC Indonesia;cimb|CIMB Niaga;cimb_syar|CIMB Niaga Syariah;cimb_rekening_ponsel|CIMB Niaga Rekening Ponsel;citibank|Citibank;commonwealth|Bank OCBC NISP (eks Commonwealth);danamon|Bank Danamon;danamon_syar|Danamon Syariah;dbs|Bank DBS Indonesia;deutsche|Deutsche Bank;dipo|Bank Dipo International;diy|BPD DIY;diy_syar|BPD DIY Syariah;dki|Bank DKI;dki_syar|Bank DKI Syariah;ekonomi|Bank Ekonomi Raharja;fama|Bank Fama International;ganesha|Bank Ganesha;hana|Bank KEB Hana Indonesia;hs_1906|Bank Woori Saudara 1906;hsbc|Bank HSBC Indonesia;icbc|Bank ICBC Indonesia;ina_perdana|Bank Ina Perdana;index_selindo|Bank Index Selindo;india|Bank of India Indonesia;jago|Bank Jago;jago_syar|Bank Jago Syariah;jambi|BPD Jambi;jasa_jakarta|Bank Jasa Jakarta;jateng|BPD Jawa Tengah;jateng_syar|BPD Jawa Tengah Syariah;jatim|BPD Jawa Timur;jatim_syar|BPD Jawa Timur Syariah;jtrust|Bank JTrust Indonesia;kalbar|BPD Kalimantan Barat;kalbar_syar|BPD Kalimantan Barat Syariah;kalsel|BPD Kalimantan Selatan;kalsel_syar|BPD Kalimantan Selatan Syariah;kalteng|BPD Kalimantan Tengah;kaltim|BPD Kalimantan Timur;kaltim_syar|BPD Kalimantan Timur Syariah;lampung|BPD Lampung;maluku|BPD Maluku;mandiri|Bank Mandiri;mandiri_taspen|Bank Mandiri Taspen;maspion|Bank Maspion;mayapada|Bank Mayapada;maybank|Maybank Indonesia;maybank_syar|Maybank Syariah Indonesia;maybank_uus|Maybank Indonesia Unit Usaha Syariah;mayora|Bank Mayora;mega_syar|Bank Mega Syariah;mega_tbk|Bank Mega;mestika|Bank Mestika Dharma;metro|Bank Metro Express;mitraniaga|Bank Mitraniaga;mitsubishi|Bank of Tokyo Mitsubishi UFJ;mizuho|Bank Mizuho Indonesia;mnc|Bank MNC Internasional;muamalat|Bank Muamalat Indonesia;multiarta|Bank Multi Arta Sentosa;mutiara|Bank JTrust (eks Mutiara);niaga_syar|Bank Niaga Syariah;nagari|Bank Nagari;nagari_syar|Bank Nagari Syariah;nobu|Bank Nationalnobu;ntb|BPD NTB;ntt|BPD NTT;ocbc|Bank OCBC NISP;ocbc_syar|OCBC NISP Syariah;ok|Bank Oke Indonesia;panin|Panin Bank;panin_syar|Panin Bank Syariah;papua|BPD Papua;permata|Bank Permata;permata_syar|Permata Syariah;prima_master|Prima Master Bank;pundi|Bank Pundi Indonesia;purba|Bank Purba Danarta;qnb|Bank QNB Indonesia;rabobank|Bank Rabobank International Indonesia;rbos|Royal Bank of Scotland;resona|Bank Resona Perdania;riau|BPD Riau Kepri;riau_syar|BPD Riau Kepri Syariah;sampoerna|Bank Sahabat Sampoerna;sbi|Bank SBI Indonesia;seabank|SeaBank Indonesia;shinhan|Bank Shinhan Indonesia;sinarmas|Bank Sinarmas;sinarmas_syar|Sinarmas Syariah;stanchard|Standard Chartered Bank;sulselbar|Bank Sulselbar;sulselbar_syar|Bank Sulselbar Syariah;sulteng|BPD Sulawesi Tengah;sultenggara|BPD Sulawesi Tenggara;sulut|Bank SulutGo;sumitomo|Bank Sumitomo Mitsui Indonesia;sumsel_babel|BPD Sumsel Babel;sumsel_babel_syar|BPD Sumsel Babel Syariah;sumut|Bank Sumut;sumut_syar|Bank Sumut Syariah;uob|Bank UOB Indonesia;victoria|Bank Victoria International;victoria_syar|Bank Victoria Syariah;woori|Bank Woori Saudara;yudha_bhakti|Bank Neo Commerce`;
+
+export const BANKS = RAW.split(';').map((r) => {
+	const [value, label] = r.split('|');
+	return { value, label };
+});
+
+// Account number length. bca, bri, danamon and mandiri come from Midtrans' own padding table;
+// bni, bsi, btn and cimb from public bank guides. Other banks only get the generic 5-20 digit rule.
+// shortcut: a missing bank has no length rule, add it here once the bank publishes one.
+const LENGTH: Record<string, number> = { bca: 10, bri: 15, danamon: 12, mandiri: 13, bni: 10, bsi: 10, btn: 16, cimb: 13 };
+
+export const accountMax = (bank: string) => LENGTH[bank] ?? 20;
+export const accountHint = (bank: string) => (LENGTH[bank] ? `${LENGTH[bank]} digit` : '5 sampai 20 digit');
+
+/** Digits grouped by 4 for reading ("1234 5678 90"); the form posts plain digits. */
+export const groupAccount = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+
+/** Error text for an account number, or '' when it is fine. */
+export function accountError(bank: string, digits: string): string {
+	if (!bank) return 'Pilih bank dulu.';
+	const need = LENGTH[bank];
+	if (need && digits.length !== need) return `Nomor rekening ${BANKS.find((b) => b.value === bank)?.label ?? bank} harus ${need} digit.`;
+	return digits.length < 5 ? 'Nomor rekening minimal 5 digit.' : '';
+}

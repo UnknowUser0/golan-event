@@ -3,18 +3,25 @@
 	import { page } from '$app/state';
 	import Logo from '@golan/ui/Logo.svelte';
 	import Icon from '@golan/ui/Icon.svelte';
+	import { stagger, pop as popAnim } from '@golan/ui/motion';
+	import { floating } from '@golan/ui/floating';
 	import ThemeToggle from '@golan/ui/ThemeToggle.svelte';
 	import { workspacesFor } from '#lib/workspaces.ts';
 	let { data, children } = $props();
 	let menu = $state(false);
-	afterNavigate(() => (menu = false));
+	let mainEl = $state<HTMLElement>();
+	let acct = $state(false);
+	let acctBtn = $state<HTMLButtonElement>();
+	const name = $derived(data.me?.name || data.me?.email || 'Akun saya');
+	const initial = $derived(name.trim().charAt(0).toUpperCase());
+	afterNavigate(() => { menu = false; acct = false; if (mainEl) stagger(mainEl); });
 	const here = (h: string) => (h === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(h));
 	const spaces = $derived(workspacesFor(data.me));
 </script>
 
 <header class="top">
 	<div class="bar">
-		<a class="brand" href="/" aria-label="Golan Event, beranda"><Logo size={34} /></a>
+		<a class="brand" href="/" aria-label="Golan Event, beranda"><Logo size={40} /></a>
 		<nav class="row" id="menu" class:open={menu} aria-label="Utama">
 			<a href="/cari" aria-current={here('/cari') || here('/acara') ? 'page' : undefined}><Icon name="search" size={16} /><span>Cari acara</span></a>
 			{#if data.me}
@@ -27,7 +34,11 @@
 				<Icon name={menu ? 'x' : 'menu'} size={20} />
 			</button>
 			{#if data.me}
-				<form method="POST" action="/keluar"><button class="btn ghost sm"><Icon name="log-out" size={16} />Keluar</button></form>
+				<button type="button" class="acct" bind:this={acctBtn} aria-haspopup="menu" aria-expanded={acct} aria-label="Menu akun {name}" onclick={() => (acct = !acct)}>
+					{#if data.me?.picture}<img class="av" src={data.me.picture} alt="" width="36" height="36" />{:else}<span class="av ini">{initial}</span>{/if}
+					<span class="nm">{name}</span>
+					<Icon name="chevron" size={14} />
+				</button>
 			{:else if page.url.pathname !== '/masuk'}
 				<form method="POST" action="/masuk?kembali={encodeURIComponent(page.url.pathname)}"><button class="btn sm"><Icon name="log-in" size={16} />Masuk</button></form>
 			{/if}
@@ -35,7 +46,16 @@
 	</div>
 </header>
 
-<main id="isi" class="wrap">
+{#if acct && acctBtn}
+	<div class="pop" role="menu" transition:popAnim use:floating={{ anchor: acctBtn, close: () => (acct = false) }}>
+		<a role="menuitem" href={spaces[0]?.home ?? '/mulai'}><Icon name="layout" size={18} />Workspace</a>
+		<a role="menuitem" href="/profil"><Icon name="user" size={18} />Profil</a>
+		<a role="menuitem" href="/tiket"><Icon name="ticket" size={18} />Tiket saya</a>
+		<form method="POST" action="/keluar"><button role="menuitem" type="submit"><Icon name="log-out" size={18} />Keluar</button></form>
+	</div>
+{/if}
+
+<main id="isi" class="wrap" bind:this={mainEl}>
 	{@render children()}
 </main>
 
@@ -99,6 +119,8 @@
 	@media (max-width: 860px) {
 		.bar { flex-wrap: wrap; border-radius: 28px; padding: 8px; }
 		.burger { display: grid; }
+		.nm { display: none; }
+		.acct { padding: 4px; }
 		nav.row { display: none; order: 3; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 0 4px; }
 		nav.row.open { display: flex; animation: golan-fade-up 0.3s var(--ease-out) both; }
 		nav.row a { min-height: 48px; font-size: var(--text-base); }
@@ -106,5 +128,17 @@
 		.grid3 > :first-child { grid-column: 1 / -1; }
 	}
 
-	main { padding-top: var(--space-4); flex: 1 0 auto; width: 100%; }
+	.acct { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; max-width: 14rem; padding: 4px 12px 4px 4px; border-radius: var(--radius-pill); border: 1.5px solid var(--color-border); background: var(--color-bg); color: var(--color-text); font: inherit; font-weight: var(--weight-bold); font-size: var(--text-xs); cursor: pointer; transition: border-color var(--duration-fast); }
+	.acct:hover, .acct[aria-expanded='true'] { border-color: var(--color-text); }
+	.acct:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+	.av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
+	.ini { display: grid; place-items: center; background: var(--kuning); color: var(--tinta); font-weight: 800; }
+	.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+	.acct :global(.ico) { flex: none; transition: rotate var(--duration-base) var(--ease-out); }
+	.acct[aria-expanded='true'] :global(.ico) { rotate: 180deg; }
+	.pop { position: fixed; z-index: 3000; min-width: 240px; padding: 8px; border-radius: 18px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); box-shadow: 0 14px 0 -8px rgb(14 19 48 / 0.18), 0 20px 30px -12px rgb(14 19 48 / 0.35); display: grid; gap: 2px; }
+	.pop a, .pop button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: var(--weight-bold); font-size: var(--text-sm); text-decoration: none; cursor: pointer; text-align: left; }
+	.pop a:hover, .pop button:hover { background: var(--color-primary-soft); }
+	.pop form { margin: 0; }
+	main { padding-top: var(--space-8); flex: 1 0 auto; width: 100%; }
 </style>

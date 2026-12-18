@@ -21,7 +21,6 @@
 	{:else}
 		<p>Masuk sebagai <strong>{data.email}</strong>.</p>
 		<form method="POST" use:enhance>
-			{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 			<label>
 				<span>Kode penyiapan</span>
 				<input name="setupCode" required maxlength="40" autocomplete="off" spellcheck="false" data-filter="code" />

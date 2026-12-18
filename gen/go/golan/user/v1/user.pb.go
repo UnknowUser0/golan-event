@@ -41,6 +41,11 @@ type User struct {
 	Phone         string `protobuf:"bytes,12,opt,name=phone,proto3" json:"phone,omitempty"`
 	PhoneVerified bool   `protobuf:"varint,13,opt,name=phone_verified,json=phoneVerified,proto3" json:"phone_verified,omitempty"`
 	Onboarded     bool   `protobuf:"varint,14,opt,name=onboarded,proto3" json:"onboarded,omitempty"`
+	// What the person entered at onboarding. Only filled for GetMe, never for lookups by an admin.
+	BirthDate     string `protobuf:"bytes,15,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Gender        string `protobuf:"bytes,16,opt,name=gender,proto3" json:"gender,omitempty"`
+	Country       string `protobuf:"bytes,17,opt,name=country,proto3" json:"country,omitempty"`
+	City          string `protobuf:"bytes,18,opt,name=city,proto3" json:"city,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -164,6 +169,34 @@ func (x *User) GetOnboarded() bool {
 		return x.Onboarded
 	}
 	return false
+}
+
+func (x *User) GetBirthDate() string {
+	if x != nil {
+		return x.BirthDate
+	}
+	return ""
+}
+
+func (x *User) GetGender() string {
+	if x != nil {
+		return x.Gender
+	}
+	return ""
+}
+
+func (x *User) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *User) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
 }
 
 type GetMeRequest struct {
@@ -2200,7 +2233,7 @@ var File_golan_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18golan/user/v1/user.proto\x12\rgolan.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x03\n" +
+	"\x18golan/user/v1/user.proto\x12\rgolan.user.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8a\x04\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12%\n" +
@@ -2216,7 +2249,12 @@ const file_golan_user_v1_user_proto_rawDesc = "" +
 	"\x0fbanner_media_id\x18\v \x01(\tR\rbannerMediaId\x12\x14\n" +
 	"\x05phone\x18\f \x01(\tR\x05phone\x12%\n" +
 	"\x0ephone_verified\x18\r \x01(\bR\rphoneVerified\x12\x1c\n" +
-	"\tonboarded\x18\x0e \x01(\bR\tonboardedJ\x04\b\t\x10\n" +
+	"\tonboarded\x18\x0e \x01(\bR\tonboarded\x12\x1d\n" +
+	"\n" +
+	"birth_date\x18\x0f \x01(\tR\tbirthDate\x12\x16\n" +
+	"\x06gender\x18\x10 \x01(\tR\x06gender\x12\x18\n" +
+	"\acountry\x18\x11 \x01(\tR\acountry\x12\x12\n" +
+	"\x04city\x18\x12 \x01(\tR\x04cityJ\x04\b\t\x10\n" +
 	"\"\x0e\n" +
 	"\fGetMeRequest\"8\n" +
 	"\rGetMeResponse\x12'\n" +

@@ -19,5 +19,5 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	roles: formAction(async (f, event) => {
 		await api(event, `/api/v1/admin/users/${encodeURIComponent(String(event.params.id))}/roles`, { method: 'PUT', body: { roles: f.getAll('role').map(String) } });
-	})
+	}, 'Peran disimpan.')
 };

@@ -19,7 +19,7 @@ export default defineConfig({
 					'font-src': ['self', 'data:'],
 					'style-src': ['self', 'unsafe-inline'],
 					// Event images come from imgproxy; uploads go straight to S3.
-					'img-src': ['self', 'data:', 'https:', 'http://localhost:8088'],
+					'img-src': ['self', 'data:', 'blob:', 'https:', 'http://localhost:8088'],
 					// wss: live queue progress (Centrifugo); localhost ports are dev only.
 					'connect-src': ['self', 'https:', 'wss:', 'http://localhost:8333', 'ws://localhost:8000'],
 					'frame-ancestors': ['none'],

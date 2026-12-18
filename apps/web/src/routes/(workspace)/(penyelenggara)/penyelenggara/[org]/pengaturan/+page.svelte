@@ -1,4 +1,16 @@
 <script lang="ts">
+	import Select from '@golan/ui/Select.svelte';
+	import { BANKS, accountMax, accountHint, accountError, groupAccount } from '#lib/banks.ts';
+	let bank = $state('');
+	let digits = $state('');
+	let accErr = $state('');
+	// Keep only digits, cut to the bank's length, and let groupAccount redraw the spaces.
+	const onAcc = (e: Event & { currentTarget: HTMLInputElement }) => {
+		digits = e.currentTarget.value.replace(/\D/g, '').slice(0, accountMax(bank));
+		e.currentTarget.value = groupAccount(digits);
+		accErr = '';
+	};
+	$effect(() => { digits = digits.slice(0, accountMax(bank)); });
 	import { enhance } from '$app/forms';
 	import Icon from '@golan/ui/Icon.svelte';
 	import TopicPicker from '#lib/components/TopicPicker.svelte';
@@ -20,8 +32,6 @@
 <svelte:head><title>Pengaturan — {b.org.name}</title></svelte:head>
 
 <h1>Pengaturan</h1>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">Tersimpan.</p>{/if}
 
 <div class="layout">
 	<nav class="jump" aria-label="Bagian pengaturan">
@@ -73,13 +83,19 @@
 				<p class="muted">Belum diatur.</p>
 			{/if}
 			{#if approved}
-				<form method="POST" action="?/payout" use:enhance class="form sub">
+				<form method="POST" action="?/payout" use:enhance={({ cancel }) => { accErr = accountError(bank, digits); if (accErr) cancel(); }} class="form sub">
 					<h3>{data.payout ? 'Ganti rekening' : 'Atur rekening'}</h3>
 					<div class="cols">
-						<div class="field"><label for="bankCode">Kode bank</label><input id="bankCode" name="bankCode" required data-filter="bank" maxlength="16" placeholder="bca" /></div>
-						<div class="field"><label for="accountNumber">Nomor rekening</label><input id="accountNumber" name="accountNumber" required inputmode="numeric" data-filter="digits" maxlength="20" autocomplete="off" /></div>
+						<div class="field"><label for="bankCode">Bank</label><Select id="bankCode" name="bankCode" options={BANKS} bind:value={bank} required placeholder="Pilih bank" /></div>
+						<div class="field">
+							<label for="accountNumber">Nomor rekening</label>
+							<input id="accountNumber" required inputmode="numeric" autocomplete="off" maxlength={accountMax(bank) + 6} aria-describedby="acc-hint" value={groupAccount(digits)} oninput={onAcc} />
+							<input type="hidden" name="accountNumber" value={digits} />
+							<p class="hint" id="acc-hint">{bank ? accountHint(bank) : 'Pilih bank untuk melihat panjang nomor.'}</p>
+						</div>
 						<div class="field"><label for="accountHolder">Nama pemilik</label><input id="accountHolder" name="accountHolder" required data-filter="name" maxlength="80" /></div>
 					</div>
+					{#if accErr}<p class="field-error" role="alert">{accErr}</p>{/if}
 					<div class="row"><button class="btn">Simpan rekening</button></div>
 				</form>
 			{:else}

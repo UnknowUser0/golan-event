@@ -95,17 +95,17 @@
    approved direction is light, and the OS setting must not flip it. */
 @media all {
   :root[data-theme="dark"] {
-    --color-bg: #0a0e26;
-    --color-surface: #141a42;
-    --color-text: #f4f5fb;
-    --color-text-strong: #dfe2f3;
-    --color-text-muted: #a9afcf;
-    --color-border: #262e69;
+    --color-bg: #121212;
+    --color-surface: #1c1c1e;
+    --color-text: #f5f3ee;
+    --color-text-strong: #e4e1d9;
+    --color-text-muted: #aeaaa0;
+    --color-border: #3a3a3d;
     --color-primary: var(--kuning);
     --color-on-primary: #0e1330;
     --color-link: #8fa6ff;
-    --color-primary-soft: #1d2660;
-    --color-on-primary-soft: #cdd6ff;
+    --color-primary-soft: #2e2a18;
+    --color-on-primary-soft: #ffe08a;
     --color-good-bg: #3a2f08;
     --color-good-text: #ffd96b;
     --color-urgent-bg: #4a1330;
@@ -113,10 +113,10 @@
     --color-ok-bg: #0f3a25;
     --color-ok-text: #8ff0b9;
     --color-focus: #8fa6ff;
-    --color-hero: #141a42;
-    --color-unlit: #262e69;
-    --color-dot: #1b2252;
-    --color-footer: #070a1c;
+    --color-hero: #1c1c1e;
+    --color-unlit: #3a3a3d;
+    --color-dot: #232325;
+    --color-footer: #0b0b0c;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }

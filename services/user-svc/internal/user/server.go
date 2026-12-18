@@ -77,6 +77,11 @@ func (s *Server) GetMe(ctx context.Context, _ *userv1.GetMeRequest) (*userv1.Get
 	if err != nil {
 		return nil, err
 	}
+	// Onboarding answers are the person's own; only they get them back.
+	if err := s.DB.QueryRow(ctx, `SELECT coalesce(birth_date::text, ''), gender, country, city FROM users WHERE id = $1`, c.Sub).
+		Scan(&u.BirthDate, &u.Gender, &u.Country, &u.City); err != nil {
+		return nil, err
+	}
 	return &userv1.GetMeResponse{User: u}, nil
 }
 

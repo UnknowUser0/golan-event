@@ -25,8 +25,6 @@
 		<h1>{t.eventTitle}</h1>
 		<p>{t.tierName} · atas nama {t.holderName}</p>
 	</header>
-	{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-	{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
 	{#if data.qrKey}
 		<TicketQR ticketId={t.id} qrKey={data.qrKey} code={t.code} {offsetMs} initial={data.qr} />

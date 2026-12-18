@@ -24,7 +24,6 @@
 	<p class="muted">Data ini melengkapi akun Anda. Mau menjual tiket? Buat organisasi setelah ini, di menu Penyelenggara.</p>
 
 	<form method="POST" use:enhance>
-		{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
 		<div class="field">
 			<label for="displayName">Nama</label>
 			<input id="displayName" name="displayName" required minlength="2" maxlength="60" value={form?.displayName ?? data.suggested} data-filter="name" autocomplete="name" />

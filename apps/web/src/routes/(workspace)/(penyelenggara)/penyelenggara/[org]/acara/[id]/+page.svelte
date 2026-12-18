@@ -23,8 +23,6 @@
 	<h1>{ev.title}</h1>
 	<span class="badge {live ? 'good' : draft ? '' : 'urgent'}">{live ? 'Tayang' : draft ? 'Draf' : 'Dibatalkan'}</span>
 </div>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
 {#if ev.status === 'EVENT_STATUS_HIDDEN'}
 	<p class="alert error" role="alert">
@@ -138,7 +136,7 @@
 {#snippet tierFields(t?: (typeof ev.tiers)[number])}
 	{@const k = t?.id ?? 'new'}
 	<div class="field"><label for="name-{k}">Nama</label><input id="name-{k}" name="name" required value={t?.name ?? ''} /></div>
-	<div class="field"><label for="price-{k}">Harga (Rp, 0 = gratis)</label><NumberField id="price-{k}" name="price" min={0} max={10000000} step={1000} required value={String(t?.price?.idr ?? '0')} readonly={live && !!t} /></div>
+	<div class="field"><label for="price-{k}">Harga (Rp, 0 = gratis)</label><NumberField id="price-{k}" name="price" money min={0} max={10000000} step={1000} required value={String(t?.price?.idr ?? '0')} readonly={live && !!t} /></div>
 	<div class="field"><label for="quota-{k}">Kuota</label><NumberField id="quota-{k}" name="quota" min={live && t ? Number(t.quota) : 1} required value={String(t?.quota ?? 100)} /></div>
 	<div class="field"><label for="limit-{k}">Maks. per akun (0 = bawaan)</label><NumberField id="limit-{k}" name="perAccountLimit" min={0} max={10} value={String(t?.perAccountLimit ?? 0)} /></div>
 	{#if days > 1}

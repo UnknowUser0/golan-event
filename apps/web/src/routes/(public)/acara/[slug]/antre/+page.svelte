@@ -93,7 +93,6 @@
 		<h1>Ruang tunggu</h1>
 	</header>
 
-	{#if form?.error && !form.tierId}<p class="alert error" role="alert">{form.error}</p>{/if}
 
 	<section class="card stack" aria-live="polite">
 		{#if st.state === 'QUEUE_STATE_NOT_JOINED' || st.state === 'QUEUE_STATE_EXPIRED'}
@@ -143,7 +142,6 @@
 								<Select id="qty-{t.id}" name="quantity" value="1" label="Jumlah tiket {t.name}" options={Array.from({ length: maxQty(t) }, (_, i) => ({ value: String(i + 1), label: `${i + 1} tiket` }))} />
 								<button class="btn" disabled={busy || tokenLeft <= 0}>Beli</button>
 							</div>
-							{#if form?.error && form.tierId === t.id}<p class="alert error" role="alert">{form.error}</p>{/if}
 						</form>
 					{/if}
 				</div>

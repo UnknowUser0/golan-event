@@ -48,7 +48,6 @@
 		<section class="card" aria-labelledby="h-roles">
 			<h2 id="h-roles">Peran</h2>
 			{#if data.roles}
-				{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Peran disimpan.</p>{/if}
 				<form method="POST" action="?/roles" use:enhance class="roles">
 					<p class="muted">Semua akun otomatis berperan Pengguna.</p>
 					{#each assignable as r (r.id)}

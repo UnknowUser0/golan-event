@@ -49,8 +49,8 @@ const CATALOG = [
 	['moderation.manage', 'Menyembunyikan dan menayangkan kembali acara'], ['payout.manage', 'Mengatur dan menyetujui pencairan dana'],
 	['fee.manage', 'Mengubah biaya platform'], ['media.review', 'Melihat dokumen pribadi untuk verifikasi'], ['roles.manage', 'Mengatur peran dan pemegangnya']
 ].map(([id, description]) => ({ id, description }));
-const ME: User = { id: uuid(1), email: 'dewi@example.com', name: 'Dewi Lestari', picture: '', roles: ['user'], permissions: [], onboarded: true, phoneVerified: false };
-const NEWBIE: User = { ...ME, id: uuid(5), onboarded: false };
+const ME: User = { id: uuid(1), email: 'dewi@example.com', name: 'Dewi Lestari', picture: '', roles: ['user'], permissions: [], onboarded: true, phoneVerified: false, birthDate: '1998-04-12', gender: 'female', country: 'Indonesia', city: 'Bandung' };
+const NEWBIE: User = { ...ME, id: uuid(5), onboarded: false, birthDate: '', gender: '', country: '', city: '' };
 const ORGANIZER: User = { ...ME, id: uuid(6), name: 'Raka Mahendra', email: 'raka@example.com', roles: ['user'] };
 let setupNeeded = true;
 const meOf = (r: DevRole) => (r === 'admin' ? ADMIN : r === 'baru' ? NEWBIE : r === 'penyelenggara' ? ORGANIZER : ME);
@@ -58,7 +58,6 @@ const ADMIN: User = { ...ME, id: uuid(2), email: 'admin@example.com', name: 'Adm
 type MockRole = { id: string; name: string; description: string; system: boolean; permissions: string[] };
 const ROLES: MockRole[] = [
 	{ id: 'user', name: 'Pengguna', description: 'Semua akun. Membeli tiket.', system: true, permissions: [] },
-	{ id: 'organizer', name: 'Penyelenggara', description: 'Menjual tiket. Hak per organisasi diatur di organisasinya.', system: true, permissions: [] },
 	{ id: 'admin', name: 'Admin', description: 'Mengelola platform sehari-hari.', system: true, permissions: CATALOG.filter((c) => c.id !== 'roles.manage').map((c) => c.id) },
 	{ id: 'super_admin', name: 'Super admin', description: 'Boleh semuanya, termasuk mengatur peran.', system: true, permissions: CATALOG.map((c) => c.id) }
 ];
@@ -258,7 +257,7 @@ const routes: [string, RegExp, H][] = [
 	['POST', /^\/api\/v1\/admin\/partners$/, (_, __, c) => { const p = { id: 'pt-' + (PARTNERS.length + 1) + Date.now() % 1000, name: String(c.body.name), logoMediaId: String(c.body.logoMediaId), websiteUrl: String(c.body.websiteUrl) }; PARTNERS.push(p); return { partner: p }; }],
 	['PATCH', /^\/api\/v1\/admin\/partners\/([^/]+)$/, ([id], _, c) => { const p = PARTNERS.find((x) => x.id === id); if (!p) throw E404(); Object.assign(p, { name: c.body.name, logoMediaId: c.body.logoMediaId, websiteUrl: c.body.websiteUrl }); return { partner: p }; }],
 	['DELETE', /^\/api\/v1\/admin\/partners\/([^/]+)$/, ([id]) => { const i = PARTNERS.findIndex((x) => x.id === id); if (i >= 0) PARTNERS.splice(i, 1); return {}; }],
-	['GET', /^\/api\/public\/v1\/media\/([^/]+)$/, ([id]) => ({ media: { id, status: 'MEDIA_STATUS_READY', purpose: 'cover', urls: placeholder(id) } })],
+	['GET', /^\/api\/public\/v1\/media\/([^/]+)$/, ([id]) => ({ media: { id, status: 'STATUS_READY', purpose: 'cover', urls: placeholder(id) } })],
 	['GET', /^\/api\/public\/v1\/search\/events$/, (_, q) => {
 		const term = (q.get('q') ?? '').toLowerCase();
 		let list = published().filter((e) =>
@@ -278,7 +277,7 @@ const routes: [string, RegExp, H][] = [
 	['PUT', /^\/api\/v1\/saved-events\/([^/]+)$/, ([id]) => { SAVED.add(id); return {}; }],
 	['DELETE', /^\/api\/v1\/saved-events\/([^/]+)$/, ([id]) => { SAVED.delete(id); return {}; }],
 	['GET', /^\/api\/v1\/me$/, (_, __, c) => ({ user: meOf(c.role) })],
-	['POST', /^\/api\/v1\/me\/onboarding$/, (_, __, c) => { Object.assign(NEWBIE, { name: c.body.displayName, onboarded: true }); return { user: NEWBIE }; }],
+	['POST', /^\/api\/v1\/me\/onboarding$/, (_, __, c) => { Object.assign(NEWBIE, { name: c.body.displayName, onboarded: true, birthDate: c.body.birthDate, gender: c.body.gender, country: c.body.country, city: c.body.city }); return { user: NEWBIE }; }],
 	['DELETE', /^\/api\/v1\/me$/, () => ({})],
 	['PATCH', /^\/api\/v1\/me\/profile$/, (_, __, c) => { const u = meOf(c.role); Object.assign(u, { name: c.body.displayName || u.name, avatarMediaId: c.body.avatarMediaId, bannerMediaId: c.body.bannerMediaId }); return { user: u }; }],
 	['POST', /^\/api\/v1\/me\/phone:send$/, () => ({ retryAfterSeconds: 60 })],
@@ -306,8 +305,8 @@ const routes: [string, RegExp, H][] = [
 	['POST', /^\/api\/v1\/tickets\/[^/]+(\/transfer|\/transfer\/cancel|\/accept)$/, () => ({})],
 	['GET', /^\/api\/v1\/events\/([^/]+)\/queue$/, ([id]) => ({ status: queue(id) })],
 	['POST', /^\/api\/v1\/events\/([^/]+)\/queue$/, ([id]) => { joined.set(id, Date.now()); return {}; }],
-	['POST', /^\/api\/v1\/media\/uploads$/, () => ({ media: { id: 'media-new', status: 'MEDIA_STATUS_PENDING', purpose: 'cover' }, uploadUrl: 'http://localhost/none' })],
-	['POST', /^\/api\/v1\/media\/[^/]+:complete$/, () => ({})],
+	['POST', /^\/api\/v1\/media\/uploads$/, () => ({ media: { id: 'media-new', status: 'STATUS_PENDING', purpose: 'cover' }, uploadUrl: 'mock:none' })],
+	['POST', /^\/api\/v1\/media\/([^/]+):complete$/, ([id]) => ({ media: { id, status: 'STATUS_SCANNING', purpose: 'cover' } })],
 	// organizer
 	['POST', /^\/api\/v1\/organizations$/, () => ({ organization: ORGS[1] })],
 	['GET', /^\/api\/v1\/organizations\/([^/]+)\/members$/, () => ({ members: MEMBERS })],

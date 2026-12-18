@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NumberField from '@golan/ui/NumberField.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
 	import { enhance } from '$app/forms';
 	import { bpsToPercent, feeFor, percentToBps, rupiahInput } from '#lib/admin.ts';
@@ -18,13 +19,12 @@
 
 <h1>Biaya platform</h1>
 <p class="muted">Dipotong dari bagian penyelenggara untuk setiap tiket berbayar. Pembeli tidak membayar tambahan, dan tiket gratis tidak dikenai biaya.</p>
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{:else if form?.ok}<p class="alert ok" role="status">Biaya baru berlaku untuk pesanan berikutnya (paling lambat 30 detik).</p>{/if}
 
 <section class="card">
 	<form method="POST" action="?/set" use:enhance={async ({ cancel }) => { if (!(await confirmDialog('Ubah biaya platform untuk semua pesanan baru?'))) cancel(); }}>
 		<div class="row fields">
 			<div class="field"><label for="percent">Persentase dari total (%)</label><input id="percent" name="percent" inputmode="decimal" data-filter="percent" maxlength="5" required bind:value={percent} /></div>
-			<div class="field"><label for="flat">Tambahan per tiket (Rp)</label><input id="flat" name="flat" inputmode="numeric" data-filter="money" maxlength="9" bind:value={flat} /></div>
+			<div class="field"><label for="flat">Tambahan per tiket (Rp)</label><NumberField id="flat" name="flat" money bare max={999999999} bind:value={flat} /></div>
 		</div>
 		<p class="hint" aria-live="polite">
 			{#if preview === null}Periksa isian di atas.{:else}Contoh: tiket Rp100.000 jadi biaya {formatRupiah(preview)}, penyelenggara menerima {formatRupiah(100_000 - preview)}.{/if}

@@ -431,11 +431,7 @@
 	.end h2 { font-size: clamp(2.8rem, 7.4vw, 6.4rem); max-width: 12ch; margin-bottom: var(--space-6); }
 	.end .search { border-color: var(--tinta); position: relative; }
 	/* the full-colour mark on a white sticker, so it keeps its colours on the pink */
-	.art { position: absolute; right: -50px; bottom: -60px; width: 340px; height: 340px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 3px solid var(--tinta); color: var(--tinta); pointer-events: none; rotate: 14deg; }
-	@supports (animation-timeline: view()) {
-		.spin-on-scroll { animation: golan-turn linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-		@keyframes golan-turn { from { rotate: -30deg; } to { rotate: 80deg; } }
-	}
+	.art { position: absolute; right: -50px; bottom: -60px; width: 340px; height: 340px; display: grid; place-items: center; border-radius: 50%; background: var(--color-bg); border: 3px solid var(--color-text); color: var(--color-text); pointer-events: none;  }
 	@media (max-width: 960px) { .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 860px) {
 		.hero, .org, .faq, .notes { grid-template-columns: minmax(0, 1fr); }

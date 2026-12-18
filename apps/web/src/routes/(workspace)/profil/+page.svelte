@@ -2,34 +2,98 @@
 	import { enhance } from '$app/forms';
 	import Icon from '@golan/ui/Icon.svelte';
 	import { confirmDialog } from '@golan/ui/confirm';
-	import Upload from '#lib/components/Upload.svelte';
+	import { toast } from '@golan/ui/toast';
+	import CropDialog from '#lib/components/CropDialog.svelte';
+	import { uploadImage } from '#lib/upload.ts';
+	import { tick } from 'svelte';
 	let { data, form } = $props();
 	const me = $derived(data.me!);
 	const initial = $derived((me.name || me.email || '?').trim().charAt(0).toUpperCase());
+	// Photo and banner are changed right where they are shown: pick, crop, upload, save.
+	// svelte-ignore state_referenced_locally
+	let avatarId = $state(me.avatarMediaId ?? '');
+	// svelte-ignore state_referenced_locally
+	let bannerId = $state(me.bannerMediaId ?? '');
+	// svelte-ignore state_referenced_locally
+	let avatarUrl = $state(data.avatar);
+	// svelte-ignore state_referenced_locally
+	let bannerUrl = $state(data.banner);
+	let crop = $state<{ file: File; which: 'avatar' | 'banner' } | null>(null);
+	let imgMsg = $state('');
+	let busy = $state(false);
+	let formEl = $state<HTMLFormElement>();
+	const choose = (which: 'avatar' | 'banner') => (e: Event & { currentTarget: HTMLInputElement }) => {
+		const f = e.currentTarget.files?.[0];
+		e.currentTarget.value = '';
+		if (!f) return;
+		if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast.error('Pilih gambar JPG, PNG atau WebP.'); return; }
+		imgMsg = '';
+		crop = { file: f, which };
+	};
+	async function cropped(blob: Blob) {
+		const which = crop!.which;
+		crop = null;
+		busy = true;
+		imgMsg = 'Mengunggah…';
+		try {
+			const id = await uploadImage(blob);
+			const local = URL.createObjectURL(blob);
+			if (which === 'avatar') { avatarId = id; avatarUrl = local; } else { bannerId = id; bannerUrl = local; }
+			await tick();
+			imgMsg = '';
+			formEl?.requestSubmit();
+		} catch (e) {
+			imgMsg = '';
+			toast.error((e as Error).message);
+		} finally {
+			busy = false;
+		}
+	}
+	const gender: Record<string, string> = { male: 'Laki-laki', female: 'Perempuan', undisclosed: 'Tidak disebutkan' };
+	const born = $derived(me.birthDate ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(me.birthDate + 'T00:00:00')) : '');
 	const kind = $derived(me.roles?.some((r) => r === 'admin' || r === 'super_admin') ? 'Staf platform' : 'Pengguna');
 </script>
 
 <svelte:head><title>Profil — Golan Event</title></svelte:head>
 
 <section class="card top">
-	<div class="banner" style:background-image={data.banner ? `url(${data.banner})` : undefined}></div>
+	<div class="banner" style:background-image={bannerUrl ? `url(${bannerUrl})` : undefined}>
+		<label class="chg" class:busy>
+			<Icon name="upload" size={16} /><span>{bannerUrl ? 'Ganti banner' : 'Tambah banner'}</span>
+			<input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ganti banner" disabled={busy} onchange={choose('banner')} />
+		</label>
+	</div>
 	<div class="who">
-		<span class="av">{#if data.avatar}<img src={data.avatar} alt="" />{:else}{initial}{/if}</span>
+		<label class="av" class:busy title="Ganti foto profil">
+			{#if avatarUrl}<img src={avatarUrl} alt="" />{:else}{initial}{/if}
+			<span class="cam" aria-hidden="true"><Icon name="upload" size={16} /></span>
+			<input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ganti foto profil" disabled={busy} onchange={choose('avatar')} />
+		</label>
 		<div><h1>{me.name}</h1><p class="muted">{me.email} · {kind}</p></div>
 	</div>
+	{#if imgMsg}<p class="hint msg" role="status">{imgMsg}</p>{/if}
 </section>
 
-{#if form?.error}<p class="alert error" role="alert">{form.error}</p>{/if}
-{#if form?.ok}<p class="alert ok" role="status">{form.ok}</p>{/if}
 
 <div class="split">
-<form method="POST" action="?/save" use:enhance class="card stack">
+<form method="POST" action="?/save" use:enhance={() => ({ update }) => update({ reset: false })} bind:this={formEl} class="card stack">
 	<h2>Tampilan profil</h2>
 	<label><span>Nama tampilan</span><input name="displayName" required minlength="2" maxlength="60" value={me.name} data-filter="name" /></label>
-	<Upload name="avatarMediaId" label="Foto profil" value={me.avatarMediaId ?? ''} preview={data.avatar} />
-	<Upload name="bannerMediaId" label="Banner" value={me.bannerMediaId ?? ''} preview={data.banner} />
+	<input type="hidden" name="avatarMediaId" value={avatarId} />
+	<input type="hidden" name="bannerMediaId" value={bannerId} />
 	<div><button class="btn primary">Simpan</button></div>
 </form>
+
+<section class="card stack">
+	<h2>Data diri</h2>
+	<dl class="facts">
+		<div><dt>Tanggal lahir</dt><dd>{born || 'Belum diisi'}</dd></div>
+		<div><dt>Jenis kelamin</dt><dd>{gender[me.gender ?? ''] ?? 'Belum diisi'}</dd></div>
+		<div><dt>Kota</dt><dd>{me.city || 'Belum diisi'}</dd></div>
+		<div><dt>Negara</dt><dd>{me.country || 'Belum diisi'}</dd></div>
+	</dl>
+	<p class="hint">Diisi saat pertama kali masuk. Dipakai untuk rekomendasi acara dan tidak ditampilkan ke orang lain.</p>
+</section>
 
 <section class="card stack">
 	<h2>Nomor WhatsApp</h2>
@@ -60,12 +124,28 @@
 </section>
 </div>
 
+{#if crop}
+	<CropDialog file={crop.file} aspect={crop.which === 'avatar' ? 1 : 4} outWidth={crop.which === 'avatar' ? 512 : 1600} round={crop.which === 'avatar'} title={crop.which === 'avatar' ? 'Atur foto profil' : 'Atur banner'} onDone={cropped} onCancel={() => (crop = null)} />
+{/if}
+
 <style>
 	.acts { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 	.top { padding: 0; overflow: hidden; }
-	.banner { height: 160px; background: var(--color-blue, #1538d6) center / cover; }
-	.who { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); margin-top: -40px; }
-	.av { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex: none; font: 700 2rem var(--font-display, inherit); background: var(--color-sun, #f5b700); color: #0e1330; border: 4px solid var(--color-surface); }
+	.banner { position: relative; height: 160px; background: var(--color-blue, #1538d6) center / cover; }
+	.chg { position: absolute; right: var(--space-3); top: var(--space-3); display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: 999px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-bold); cursor: pointer; }
+	.chg:hover, .chg:focus-within { background: var(--kuning); color: var(--tinta); }
+	.chg:focus-within, .av:focus-within { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+	.busy { opacity: 0.6; cursor: progress; }
+	.msg { padding: 0 var(--space-4) var(--space-3); margin: 0; }
+	.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin: 0; }
+	.facts dt { color: var(--color-text-muted); font-size: var(--text-xs); }
+	.facts dd { margin: 0; font-weight: var(--weight-bold); overflow-wrap: anywhere; }
+	.who { display: flex; gap: var(--space-4); align-items: flex-end; padding: 0 var(--space-4) var(--space-4); }
+	.who > div { padding-bottom: var(--space-1); min-width: 0; }
+	.who h1 { margin: 0; overflow-wrap: anywhere; }
+	.av { position: relative; cursor: pointer; margin-top: -44px; width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex: none; font: 700 2rem var(--font-display, inherit); background: var(--color-sun, #f5b700); color: #0e1330; border: 4px solid var(--color-surface); }
+	.cam { position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); }
+	.av:hover .cam { background: var(--kuning); }
 	.av img { width: 100%; height: 100%; object-fit: cover; }
 	.stack { display: grid; gap: var(--space-3); }
 	label { display: grid; gap: var(--space-2); }
