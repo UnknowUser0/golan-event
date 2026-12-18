@@ -39,12 +39,6 @@ const act = (fn: (f: FormData, org: string, event: Parameters<Actions[string]>[0
 	}) satisfies Actions[string];
 
 export const actions: Actions = {
-	addMember: act((f, org, ev) =>
-		api(ev, `/api/v1/organizations/${org}/members`, { method: 'POST', body: { email: f.get('email'), role: f.get('role') } })
-	),
-	removeMember: act((f, org, ev) =>
-		api(ev, `/api/v1/organizations/${org}/members/${encodeURIComponent(String(f.get('userId')))}`, { method: 'DELETE' })
-	),
 	submitKyc: act((f, org, ev) =>
 		api(ev, `/api/v1/organizations/${org}/kyc`, { method: 'POST', body: { legalName: f.get('legalName'), documentMediaId: f.get('documentMediaId') } })
 	),

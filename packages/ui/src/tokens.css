@@ -1,5 +1,6 @@
 /*
- * Golan Event design tokens — direction "Ledakan" (docs/design/directions-v3.html).
+ * Golan Event design tokens — direction "Tempel" (docs/design/directions-v7.html):
+ * a scrapbook wall of polaroids, stickers and sticky notes on dotted paper.
  * Brand source: "Logo Golan Event - Logo final.pdf". The logo's round bars are the
  * visual language: pill buttons, pill tiers, and a ring of bars for the waiting
  * room and the rotating ticket QR.
@@ -44,9 +45,13 @@
   --color-on-hero: #ffffff;
   --color-on-hero-muted: #b6bcdc;
   --color-unlit: #e4e7f2;
+  --color-dot: #c3c7dc;
+  --color-footer: var(--tinta);
 
-  /* type: Syne ExtraBold for names, titles and numbers; Plus Jakarta Sans for text */
-  --font-display: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
+  /* type: Bricolage Grotesque ExtraBold for names, titles and numbers; Plus Jakarta Sans
+     for text; Caveat only for the handwritten notes on polaroids and sticky notes */
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", cursive;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -110,6 +115,8 @@
     --color-focus: #8fa6ff;
     --color-hero: #141a42;
     --color-unlit: #262e69;
+    --color-dot: #1b2252;
+    --color-footer: #070a1c;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }

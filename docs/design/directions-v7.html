@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golan Event: tiga arah beranda untuk Gen Z dan Milenial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F5FA;--ink:#0E1330;--blue:#1538D6;--pink:#FF2E7E;--orange:#FF5A1F;--yellow:#F5B700;--mute:#4A5070;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html,body{overflow-x:clip}
+body{font:400 16px/1.55 "Manrope",system-ui,sans-serif;background:#E6E8F1;color:var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- document chrome ---- */
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 0}
+.top h1{font:800 34px/1.1 Manrope;letter-spacing:-.02em;text-wrap:balance}
+.top p{color:var(--mute);max-width:72ch;margin-top:8px}
+.tabs{position:sticky;top:0;z-index:50;background:#E6E8F1;padding:12px 20px}
+.tabs div{max-width:1180px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:700 15px Manrope;padding:10px 18px;min-height:44px;border-radius:99px;border:1px solid #9aa0bb;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dir{display:none}.dir.on{display:block}
+.note{max-width:1180px;margin:0 auto 16px;padding:0 20px;display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.note>div{background:#fff;border-radius:14px;padding:18px 20px;font-size:15px}
+.note h2{font:800 24px/1.1 Manrope;letter-spacing:-.02em;margin-bottom:8px}
+.note dl{display:grid;gap:8px}.note dt{font-weight:700}.note dd{color:var(--mute)}
+.frame{max-width:1440px;margin:0 auto 40px;background:#fff;box-shadow:0 24px 60px -30px #000a}
+@media(max-width:900px){.note{grid-template-columns:1fr}}
+
+/* ---- shared ---- */
+.wx{max-width:1120px;margin-inline:auto;padding-inline:clamp(20px,4vw,64px)}
+.pg{position:relative;overflow-x:clip}
+.pg h1,.pg h2,.pg h3{text-wrap:balance;overflow-wrap:break-word;min-width:0}
+.pg p{text-wrap:pretty}
+.pg .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:99px;font:800 17px var(--f);cursor:pointer;text-decoration:none;transition:transform .25s var(--ease)}
+.pg .btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.pg .find{display:flex;gap:6px;padding:6px;background:#fff;border:2px solid var(--ink);border-radius:99px;max-width:540px;color:var(--ink)}
+.pg .find label{flex:1;display:flex;align-items:center;gap:10px;padding-left:16px;min-width:0;color:var(--mute)}
+.pg .find input{flex:1;min-width:0;border:0;background:transparent;font:500 17px var(--f);color:var(--ink);outline:0;height:48px}
+.pg .find input::placeholder{color:var(--mute)}
+.pg .find:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.pg nav ul{list-style:none;padding:0;display:flex;gap:4px}
+.pg .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;white-space:nowrap}
+.pg .bar{display:flex;align-items:center;gap:28px;padding-block:20px}
+.pg .bar nav{margin-left:auto}
+.pg .bar nav a{display:block;padding:8px 14px;border-radius:99px;text-decoration:none;font-weight:700}
+.pg .bar .o{padding:11px 22px;border-radius:99px;font-weight:800;text-decoration:none}
+.faqx details{border-top:2px solid var(--line,#C9CCDD);padding:20px 0}
+.faqx details:last-child{border-bottom:2px solid var(--line,#C9CCDD)}
+.faqx summary{display:flex;justify-content:space-between;gap:24px;align-items:center;cursor:pointer;list-style:none;font-weight:800;font-size:19px}
+.faqx summary::-webkit-details-marker{display:none}
+.faqx summary .i{transition:transform .3s var(--ease)}
+.faqx details[open] summary .i{transform:rotate(45deg)}
+.faqx details p{margin-top:10px;opacity:.78;max-width:56ch}
+.pg .ftx{padding-block:72px 32px;background:var(--ink);color:#fff}
+.pg .ftx .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+.pg .ftx p{margin-top:14px;max-width:26ch;opacity:.75}
+.pg .ftx h3{font-size:15px;font-weight:700;opacity:.7;margin-bottom:12px;line-height:1.3;letter-spacing:0}
+.pg .ftx ul{list-style:none;padding:0;display:grid;gap:8px}
+.pg .ftx a{text-decoration:none}.pg .ftx a:hover{text-decoration:underline}
+.pg .ftx .brand{white-space:nowrap}
+.pg .ftx .fine{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,255,.22);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:14px;opacity:.8}
+.pg section.s{padding-block:clamp(64px,8vw,104px)}
+@media(max-width:900px){.pg .ftx .cols{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ================= E  TEMPEL (kolase stiker) ================= */
+.e{--f:"Bricolage Grotesque";font:500 17px/1.5 var(--f);background:var(--paper) radial-gradient(#C3C7DC 1.2px,transparent 1.3px) 0 0/24px 24px;color:var(--ink)}
+.e h1,.e h2,.e h3{font-weight:800;letter-spacing:-.04em;line-height:.95}
+.e .btn{background:var(--ink);color:#fff}
+.e .bar .o{background:var(--yellow);color:var(--ink);border:2px solid var(--ink)}
+.e .hero{padding:24px 0 72px}
+.e .hero .wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.e .hero h1{font-size:clamp(60px,7.8vw,112px);margin-bottom:22px}
+.e .hero .lede{font-size:20px;margin-bottom:26px;max-width:26ch}
+.e .col{position:relative;height:560px}
+.e .pol{position:absolute;background:#fff;padding:12px 12px 14px;box-shadow:0 18px 30px -18px rgba(14,19,48,.55),0 0 0 1px rgba(14,19,48,.06);transition:transform .5s var(--ease)}
+.e .pol img{width:100%;height:100%;object-fit:cover}
+.e .pol .cap{font:700 26px/1 Caveat,cursive;padding-top:10px;text-align:center}
+.e .pol:before{content:"";position:absolute;top:-14px;left:50%;width:84px;height:28px;margin-left:-42px;background:rgba(245,183,0,.75);transform:rotate(-3deg)}
+.e .p1{width:290px;height:340px;left:0;top:30px;transform:rotate(-6deg)}.e .p1 img{height:250px}
+.e .p2{width:300px;height:350px;right:10px;top:0;transform:rotate(5deg)}.e .p2 img{height:260px}
+.e .p3{width:270px;height:320px;left:130px;bottom:0;transform:rotate(-2deg)}.e .p3 img{height:230px}
+.e .col:hover .pol{transform:rotate(0) translateY(-4px)}
+.e .stk{position:absolute;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1.05;letter-spacing:-.02em;box-shadow:0 8px 14px -8px rgba(14,19,48,.5);border:3px solid #fff}
+.e .s1{width:128px;height:128px;border-radius:50%;background:var(--pink);right:0;bottom:70px;transform:rotate(10deg);font-size:20px;padding:12px}
+.e .s2{padding:10px 18px;border-radius:99px;background:var(--yellow);left:0;bottom:120px;transform:rotate(-8deg);font-size:18px}
+.e .s3{width:84px;height:84px;border-radius:50%;background:#fff;right:150px;top:-24px;transform:rotate(-12deg)}
+.e h2{font-size:clamp(44px,5.4vw,72px)}
+.e .hd{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:44px}
+.e .hd .hand{font:700 30px/1 Caveat,cursive;transform:rotate(-3deg);color:var(--blue)}
+.e .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.e .card{display:block;text-decoration:none;background:#fff;padding:12px 12px 18px;box-shadow:0 16px 26px -18px rgba(14,19,48,.6),0 0 0 1px rgba(14,19,48,.06);transition:transform .45s var(--ease);position:relative}
+.e .card:nth-child(1){transform:rotate(-2deg)}.e .card:nth-child(2){transform:rotate(1.5deg) translateY(16px)}.e .card:nth-child(3){transform:rotate(-1deg)}.e .card:nth-child(4){transform:rotate(2deg) translateY(10px)}
+.e .card:hover{transform:rotate(0) translateY(-6px)}
+.e .card img{width:100%;aspect-ratio:1;object-fit:cover}
+.e .card h3{font-size:22px;margin:14px 4px 6px}
+.e .card p{margin:0 4px;color:var(--mute);font-size:15px}
+.e .card .tag{position:absolute;right:-8px;top:-12px;padding:6px 12px;border-radius:99px;font-weight:800;font-size:14px;border:2px solid #fff;background:var(--c);color:var(--on,var(--ink));transform:rotate(6deg)}
+.e .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:8px}
+.e .note3{position:relative;padding:36px 28px 32px;background:var(--c);color:var(--on,var(--ink));box-shadow:0 18px 26px -20px rgba(14,19,48,.7);min-height:300px}
+.e .note3:nth-child(1){transform:rotate(-2deg)}.e .note3:nth-child(2){transform:rotate(1.5deg)}.e .note3:nth-child(3){transform:rotate(-1deg)}
+.e .note3:before{content:"";position:absolute;top:-12px;left:50%;width:76px;height:26px;margin-left:-38px;background:rgba(255,255,255,.55);transform:rotate(2deg)}
+.e .note3 .n{font:700 28px Caveat,cursive;opacity:.8}
+.e .note3 h3{font-size:44px;margin:6px 0 10px}
+.e .note3 p{max-width:26ch}
+.e .note3 .live{font:700 40px/1 Caveat,cursive;margin-top:18px}
+.e .org .box{background:var(--ink);color:#fff;border-radius:32px;padding:clamp(32px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;position:relative}
+.e .org .box:after{content:"Gratis daftar";position:absolute;right:36px;top:-22px;padding:10px 18px;border-radius:99px;background:var(--pink);color:var(--ink);font-weight:800;transform:rotate(5deg);border:3px solid var(--paper)}
+.e .org .btn{background:var(--yellow);color:var(--ink)}
+.e .org .lede{font-size:20px;margin:18px 0 26px;opacity:.9;max-width:26ch}
+.e .org dl{display:grid;gap:20px}
+.e .org dt{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.e .org dd{opacity:.8;max-width:38ch}
+.e .faq .wx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.e .end .box{background:var(--pink);border-radius:36px;padding:clamp(36px,6vw,88px);position:relative;overflow:hidden;border:3px solid var(--ink)}
+.e .end h2{font-size:clamp(52px,7.4vw,104px);max-width:12ch;margin-bottom:28px}
+.e .end svg.big{position:absolute;right:-60px;bottom:-60px;width:380px;height:380px;opacity:.95;transform:rotate(14deg);color:var(--ink)}
+@media(max-width:900px){.e .hero .wx,.e .org .box,.e .faq .wx,.e .notes{grid-template-columns:minmax(0,1fr)}.e .wall{grid-template-columns:repeat(2,minmax(0,1fr))}.e .bar nav{display:none}.e .col{height:480px}}
+
+/* ================= F  LINEUP (poster festival) ================= */
+.f{--f:"Manrope";--line:var(--ink);font:500 17px/1.5 var(--f);background:var(--paper);color:var(--ink)}
+.f .big{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:-.005em;line-height:.88}
+.f .hero{background:var(--yellow);padding-bottom:0}
+.f .wxx{padding-inline:clamp(20px,3vw,40px)}
+.f .bar .o{background:var(--ink);color:#fff}
+.f .hero h1{font-size:clamp(100px,17vw,250px);padding-block:8px 28px}
+.f .hero .row{display:flex;justify-content:space-between;align-items:end;gap:32px;padding-bottom:44px}
+.f .hero .lede{font-size:21px;font-weight:700;max-width:22ch}
+.f .btn{background:var(--ink);color:#fff}
+.f .mq{background:var(--ink);color:#fff;overflow:hidden;white-space:nowrap}
+.f .mq div{display:inline-block;padding:14px 0;animation:mq 30s linear infinite}
+.f .mq span{font:400 28px Anton,sans-serif;text-transform:uppercase;margin-right:40px}
+.f .mq span:nth-child(3n+1){color:var(--pink)}.f .mq span:nth-child(3n+2){color:var(--yellow)}.f .mq span:nth-child(3n){color:#fff}
+@keyframes mq{to{transform:translateX(-50%)}}
+.f .lineup .hd{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+.f .lineup h2{font-size:clamp(56px,8vw,120px)}
+.f .lineup .hd p{max-width:26ch;font-weight:700}
+.f .lr{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:28px;align-items:center;padding:12px 8px;border-top:3px solid var(--ink);text-decoration:none;transition:background .3s,padding .4s var(--ease)}
+.f .lr:last-child{border-bottom:3px solid var(--ink)}
+.f .lr .d{font-weight:800;line-height:1.15}
+.f .lr .d small{display:block;font-weight:500;color:var(--mute)}
+.f .lr h3{font:400 clamp(44px,7vw,104px)/.9 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.005em}
+.f .lr .pr{font-weight:800;font-size:19px;text-align:right}
+.f .lr img{position:absolute;right:16%;top:50%;width:190px;height:130px;object-fit:cover;border:4px solid #fff;box-shadow:0 14px 24px -12px rgba(0,0,0,.6);opacity:0;transform:translateY(-40%) rotate(-5deg) scale(.9);transition:opacity .3s,transform .5s var(--ease);pointer-events:none;z-index:2}
+.f .lr:hover,.f .lr:focus-visible{background:var(--c);padding-left:20px}
+.f .lr:hover img,.f .lr:focus-visible img{opacity:1;transform:translateY(-50%) rotate(-5deg) scale(1)}
+.f .three{background:var(--ink);color:#fff}
+.f .st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 190px;gap:32px;align-items:center;padding:22px 0;border-top:2px solid rgba(255,255,255,.25)}
+.f .st:last-child{border-bottom:2px solid rgba(255,255,255,.25)}
+.f .st h3{font:400 clamp(72px,11vw,170px)/.9 Anton,sans-serif;text-transform:uppercase;color:var(--c)}
+.f .st p{opacity:.85;max-width:34ch;font-size:19px}
+.f .st .live{font:400 56px/1 Anton,sans-serif;text-align:right;color:var(--c)}
+.f .three h2{font-size:clamp(40px,5vw,64px);margin-bottom:28px;max-width:16ch}
+.f .org{background:var(--pink)}
+.f .org h2{font-size:clamp(64px,11vw,170px);margin-bottom:28px}
+.f .org .lede{font-size:21px;font-weight:700;max-width:26ch;margin-bottom:28px}
+.f .org .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:56px;border-top:3px solid var(--ink)}
+.f .org .four div{padding:22px 24px 0 0}
+.f .org .four div+div{padding-left:24px;border-left:3px solid var(--ink)}
+.f .org dt{font-weight:800;font-size:20px;letter-spacing:-.02em;margin-bottom:6px}
+.f .org dd{max-width:24ch}
+.f .faq .wx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.f .faq h2{font-size:clamp(52px,6vw,88px)}
+.f .end{background:var(--blue);color:#fff}
+.f .end h2{font-size:clamp(80px,13vw,200px);margin-bottom:32px}
+.f .end .btn{background:var(--yellow);color:var(--ink)}
+.f .end .find{border-color:#fff}
+@media(max-width:900px){.f .faq .wx,.f .st{grid-template-columns:minmax(0,1fr)}.f .org .four{grid-template-columns:1fr 1fr}.f .lr{grid-template-columns:70px minmax(0,1fr)}.f .lr .pr,.f .lr img{display:none}.f .hero .row{flex-direction:column;align-items:flex-start}.f .bar nav{display:none}.f .st .live{text-align:left}}
+
+/* ================= G  WAR (antrean + chat) ================= */
+.g{--f:"Manrope";--line:#2B3260;--mute:#A9AECB;font:500 17px/1.55 var(--f);background:#0A0E24;color:#F3F4FA}
+.g h1,.g h2,.g h3,.g .uh{font-family:Unbounded,"Manrope",sans-serif;font-weight:700;letter-spacing:-.04em;line-height:1.02}
+.g .bar .o{background:var(--pink);color:var(--ink)}
+.g .btn{background:var(--pink);color:var(--ink)}
+.g .hero{padding:28px 0 88px}
+.g .hero .wx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center}
+.g .hero h1{font-size:clamp(44px,5.6vw,80px);margin-bottom:22px}
+.g .hero .lede{font-size:20px;margin-bottom:26px;max-width:30ch;color:#DADDF0}
+.g .find{border-color:#fff}
+.g .ph{width:340px;max-width:100%;margin-inline:auto;background:#151A3A;border:2px solid #2B3260;border-radius:40px;padding:22px;box-shadow:0 40px 60px -40px rgba(255,46,126,.5)}
+.g .ph .top2{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.g .ph .top2 img{width:52px;height:52px;border-radius:14px;object-fit:cover}
+.g .ph .top2 b{display:block;font-size:17px;line-height:1.2}
+.g .ph .top2 small{color:var(--mute)}
+.g .ph .lab{color:var(--mute);font-size:15px}
+.g .ph .no{font:700 64px/1 Unbounded,sans-serif;letter-spacing:-.05em;margin:4px 0 16px}
+.g .ph .pb{height:10px;border-radius:99px;background:#2B3260;overflow:hidden}
+.g .ph .pb i{display:block;height:100%;background:var(--pink);transform-origin:left;transform:scaleX(.08);border-radius:99px}
+.g .ph .est{margin:14px 0 18px;font-weight:700}
+.g .ph .row{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px;margin-bottom:18px}
+.g .ph .av{display:flex}.g .ph .av span{width:30px;height:30px;border-radius:50%;border:2px solid #151A3A;margin-left:-8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--ink)}
+.g .ph .av span:first-child{margin-left:0}
+.g .ph button{width:100%;min-height:50px;border-radius:99px;border:2px solid #fff;background:transparent;color:#fff;font:800 16px var(--f);cursor:pointer}
+.g .ph button:hover{background:#fff;color:var(--ink)}
+.g .ph.go .no{color:var(--yellow);font-size:40px;line-height:64px;margin-bottom:4px}
+.g h2{font-size:clamp(34px,4.4vw,58px)}
+.g .hd{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px}
+.g .hd p{color:var(--mute);max-width:28ch}
+.g .rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px clamp(20px,4vw,64px) 28px;scrollbar-width:thin;scrollbar-color:#2B3260 transparent}
+.g .rail::-webkit-scrollbar{height:8px}.g .rail::-webkit-scrollbar-thumb{background:#2B3260;border-radius:99px}
+.g .st{flex:none;scroll-snap-align:start;position:relative;width:260px;height:420px;border-radius:28px;overflow:hidden;text-decoration:none;color:#fff;transition:transform .45s var(--ease)}
+.g .st:hover{transform:translateY(-8px) rotate(-1deg)}
+.g .st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g .st:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,36,.0) 38%,rgba(10,14,36,.92))}
+.g .st .in{position:absolute;z-index:1;left:18px;right:18px;bottom:18px}
+.g .st .chip{position:absolute;z-index:1;left:14px;top:14px;padding:7px 14px;border-radius:99px;background:var(--c);color:var(--on,var(--ink));font-weight:800;font-size:14px}
+.g .st h3{font-size:22px;margin-bottom:8px;letter-spacing:-.03em}
+.g .st p{font-size:14px;color:#DADDF0}
+.g .st b{display:block;margin-top:10px;font-size:16px}
+.g .chat .wx{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.g .chat .sticky{position:sticky;top:90px}
+.g .chat .sticky p{margin-top:16px;color:var(--mute);max-width:28ch;font-size:19px}
+.g .bubs{display:grid;gap:14px}
+.g .bub{max-width:82%;padding:14px 18px;border-radius:22px;font-weight:500}
+.g .bub small{display:block;font-weight:800;font-size:13px;margin-bottom:2px;opacity:.7}
+.g .me{justify-self:end;background:var(--pink);color:var(--ink);border-bottom-right-radius:6px}
+.g .bot{background:#1B2150;border-bottom-left-radius:6px}
+.g .bot .big2{font:700 30px/1.1 Unbounded,sans-serif;letter-spacing:-.04em;display:block;margin:6px 0 4px;color:var(--yellow)}
+.g .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(190px,auto);gap:16px}
+.g .bt{border-radius:28px;padding:28px;color:var(--ink);background:var(--c)}
+.g .bt h3{font-size:22px;margin-bottom:8px;letter-spacing:-.03em}
+.g .bt p{max-width:28ch}
+.g .bt.main{grid-column:span 3;grid-row:span 2;background:var(--blue);color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.g .bt.main h2{font-size:clamp(34px,4vw,52px)}
+.g .bt.main .btn{background:var(--yellow);color:var(--ink);align-self:flex-start;margin-top:24px}
+.g .bt.s3{grid-column:span 3}
+.g .bt.s2{grid-column:span 3}
+.g .faq .wx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.g .end .box{background:var(--yellow);color:var(--ink);border-radius:44px;padding:clamp(36px,6vw,88px)}
+.g .end h2{font-size:clamp(40px,6vw,88px);max-width:12ch;margin-bottom:28px}
+.g .end .btn{background:var(--ink);color:#fff}
+@media(max-width:900px){.g .hero .wx,.g .chat .wx,.g .faq .wx{grid-template-columns:minmax(0,1fr)}.g .bento{grid-template-columns:1fr}.g .bt.main,.g .bt.s3,.g .bt.s2{grid-column:auto;grid-row:auto}.g .bar nav{display:none}.g .chat .sticky{position:static}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="logo" viewBox="40 40 840 840"><g stroke-width="66" stroke-linecap="round" fill="none">
+  <path d="M305 95 385 285" stroke="#FF2E7E"/><path d="M455 145v125" stroke="#F5B700"/><path d="M582 583l90 89" stroke="#FF5A1F"/><path d="M622 525l195 80" stroke="#1538D6"/><path d="M555 455h255" stroke="currentColor"/><path d="M525 622l80 193" stroke="#FF2E7E"/><path d="M455 632v133" stroke="#F5B700"/><path d="M305 815l80-193" stroke="#1538D6"/><path d="M237 672l90-89" stroke="#FF5A1F"/><path d="M93 605l194-80" stroke="#FF2E7E"/><path d="M145 455h130" stroke="#F5B700"/><path d="M93 305l194 80" stroke="#1538D6"/><path d="M237 235l90 90" stroke="#FF5A1F"/>
+  <circle cx="455" cy="455" r="50" fill="#FF2E7E" stroke="none"/></g></symbol>
+ <symbol id="s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="top">
+ <h1>Tiga arah beranda untuk Gen Z dan Milenial</h1>
+ <p>Dibuat ulang dari nol dengan sudut yang lebih berani: kolase ala jurnal, poster lineup festival, dan antrean "war tiket" yang bisa dicoba. Masing-masing satu halaman penuh dari navbar sampai footer. Bahasanya santai dan tetap jelas. Data acara hanyalah contoh.</p>
+</div>
+<div class="tabs"><div role="group" aria-label="Pilih arah">
+ <button aria-pressed="true" data-t="e">1 Tempel</button>
+ <button aria-pressed="false" data-t="f">2 Lineup</button>
+ <button aria-pressed="false" data-t="g">3 War</button>
+</div></div>
+
+<!-- ============ E ============ -->
+<section class="dir on" id="t-e">
+ <div class="note"><div><h2>1 Tempel</h2><p>Halaman terasa seperti dinding kamar atau jurnal: foto sebagai polaroid yang dilem miring, stiker, kertas tempel dengan tulisan tangan. Ini bahasa visual yang akrab dari Pinterest, Instagram, dan scrapbook digital. Terang, ramai, ramah. Hal yang paling diingat: polaroid dan stiker yang meluruskan diri saat disentuh.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Kamu ingin kesan hangat, personal, dan dekat dengan budaya "ajak geng, foto bareng".</dd><dt>Risiko</dt><dd>Mudah terlalu ramai. Dasbor penyelenggara harus jauh lebih rapi dan tidak ikut dimiringkan.</dd></dl></div></div>
+ <div class="frame"><div class="pg e">
+  <header class="wx"><div class="bar"><a class="brand" href="#"><svg width="34" height="34" aria-hidden="true"><use href="#logo"/></svg>Golan Event</a><nav aria-label="Utama"><ul><li><a href="#">Jelajah</a></li><li><a href="#">Kota</a></li><li><a href="#">Penyelenggara</a></li><li><a href="#">Bantuan</a></li></ul></nav><a class="o" href="#">Masuk</a></div></header>
+  <section class="hero"><div class="wx">
+   <div><h1>Cari acara. Ajak geng. Gas.</h1><p class="lede">Tiket aman anti calo, QR-nya berganti tiap 30 detik.</p>
+    <form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div>
+   <div class="col" aria-hidden="true">
+    <div class="pol p1"><img src="../../packages/ui/src/img/festival-sm.jpg" alt=""><div class="cap">akhir tahun wajib</div></div>
+    <div class="pol p2"><img src="../../packages/ui/src/img/konser-sm.jpg" alt=""><div class="cap">teriak sampai serak</div></div>
+    <div class="pol p3"><img src="../../packages/ui/src/img/jazz-sm.jpg" alt=""><div class="cap">healing sore</div></div>
+    <div class="stk s1">Tiket aman, anti calo</div><div class="stk s2">Sisa 12 tiket</div><div class="stk s3"><svg width="56" height="56"><use href="#logo"/></svg></div>
+   </div></div></section>
+  <section class="s"><div class="wx"><div class="hd"><h2>Lagi rame pekan ini</h2><span class="hand">tempel di tembok kamar</span></div>
+   <div class="wall">
+    <a class="card" href="#"><span class="tag" style="--c:var(--pink)">Rp350.000</span><img src="../../packages/ui/src/img/konser-sm.jpg" alt=""><h3>Senandika Malam: Live in Jakarta</h3><p>Sen 1 Mar, Jakarta</p></a>
+    <a class="card" href="#"><span class="tag" style="--c:var(--yellow)">Gratis</span><img src="../../packages/ui/src/img/jazz-sm.jpg" alt=""><h3>Jazz di Taman Kota</h3><p>Rab 3 Mar, Yogyakarta</p></a>
+    <a class="card" href="#"><span class="tag" style="--c:var(--orange)">Rp50.000</span><img src="../../packages/ui/src/img/kuliner-sm.jpg" alt=""><h3>Festival Jajanan Malam</h3><p>Kam 4 Mar, Surabaya</p></a>
+    <a class="card" href="#"><span class="tag" style="--c:var(--blue);--on:#fff">Rp250.000</span><img src="../../packages/ui/src/img/workshop-sm.jpg" alt=""><h3>Konferensi Pengembang Nusantara</h3><p>Jum 5 Mar, Jakarta</p></a>
+   </div></div></section>
+  <section class="s"><div class="wx"><div class="hd"><h2>Tiga langkah, tanpa drama</h2></div>
+   <div class="notes">
+    <div class="note3" style="--c:var(--yellow)"><span class="n">langkah 1</span><h3>Antre</h3><p>Urutan diundi saat penjualan dibuka, jadi tidak perlu adu cepat atau refresh.</p><div class="live">antreanmu: 1.284</div></div>
+    <div class="note3" style="--c:var(--pink)"><span class="n">langkah 2</span><h3>Bayar</h3><p>Kursimu ditahan selama hitungan mundur. Bayar pakai QRIS dari aplikasi mana pun.</p><div class="live">sisa waktu: 14:32</div></div>
+    <div class="note3" style="--c:var(--blue);--on:#fff"><span class="n">langkah 3</span><h3>Masuk</h3><p>Tunjukkan QR yang berganti tiap 30 detik. Tangkapan layar dan salinan ditolak.</p><div class="live">berganti tiap 30 dtk</div></div>
+   </div></div></section>
+  <section class="s org"><div class="wx"><div class="box"><div><h2>Punya acara? Jual tiketnya di sini.</h2><p class="lede">Buka halaman acara, atur tiket dan harga, lalu tayangkan.</p><a class="btn" href="#">Mulai jual tiket</a></div>
+   <dl><div><dt>Dasbor penjualan langsung</dt><dd>Pesanan masuk terlihat saat itu juga, lengkap dengan sisa kuota.</dd></div><div><dt>Check in tanpa sinyal</dt><dd>Pemindai tetap bekerja offline dan menyinkron saat tersambung.</dd></div><div><dt>Pencairan jelas jadwalnya</dt><dd>Tanggal, batas pengajuan, dan saldo ada di satu halaman.</dd></div><div><dt>Tim dengan peran</dt><dd>Pemilik, keuangan, dan staf check in hanya melihat yang perlu.</dd></div></dl></div></div></section>
+  <section class="s faq"><div class="wx"><h2>Yang sering ditanyakan</h2><div class="faqx"></div></div></section>
+  <section class="s end"><div class="wx"><div class="box"><h2>Acara berikutnya menunggumu.</h2><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form><svg class="big" aria-hidden="true"><use href="#logo"/></svg></div></div></section>
+  <footer class="ftx"><div class="wx"></div></footer>
+ </div></div>
+</section>
+
+<!-- ============ F ============ -->
+<section class="dir" id="t-f">
+ <div class="note"><div><h2>2 Lineup</h2><p>Beranda dibuat seperti poster lineup festival: huruf Anton raksasa, kuning terik, nama acara sebesar mungkin. Arahkan kursor ke sebuah baris, fotonya terlempar keluar miring seperti stiker. Cepat dibaca, cepat dibagikan di story. Hal yang paling diingat: judul "Malam ini ada apa?" yang memenuhi layar.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Kamu ingin identitas paling berani dan mudah dikenali, cocok dengan budaya festival dan konser.</dd><dt>Risiko</dt><dd>Huruf kapital raksasa melelahkan jika dipakai di seluruh aplikasi. Pakai hanya di beranda dan kampanye, bukan di dasbor.</dd></dl></div></div>
+ <div class="frame"><div class="pg f">
+  <section class="hero"><div class="wx wxx" style="max-width:1280px">
+   <header class="bar"><a class="brand" href="#"><svg width="34" height="34" aria-hidden="true"><use href="#logo"/></svg>Golan Event</a><nav aria-label="Utama"><ul><li><a href="#">Jelajah</a></li><li><a href="#">Kota</a></li><li><a href="#">Penyelenggara</a></li><li><a href="#">Bantuan</a></li></ul></nav><a class="o" href="#">Masuk</a></header>
+   <h1 class="big">Malam ini ada apa?</h1>
+   <div class="row"><p class="lede">Cari acara, antre adil, tiket langsung di ponsel.</p><form class="find" role="search" action="#" style="flex:1;max-width:520px"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div>
+  </div>
+  <div class="mq" aria-hidden="true"><div></div></div></section>
+  <section class="s lineup"><div class="wx wxx" style="max-width:1280px"><div class="hd"><h2 class="big">Lineup pekan ini</h2><p>Arahkan kursor ke baris untuk melihat fotonya.</p></div>
+   <div>
+    <a class="lr" href="#" style="--c:var(--pink)"><div class="d">Sen 1 Mar<small>Jakarta</small></div><h3>Senandika Malam</h3><span class="pr">Rp350.000</span><img src="../../packages/ui/src/img/konser-sm.jpg" alt=""></a>
+    <a class="lr" href="#" style="--c:var(--yellow)"><div class="d">Rab 3 Mar<small>Yogyakarta</small></div><h3>Jazz di Taman Kota</h3><span class="pr">Gratis</span><img src="../../packages/ui/src/img/jazz-sm.jpg" alt=""></a>
+    <a class="lr" href="#" style="--c:var(--orange)"><div class="d">Kam 4 Mar<small>Surabaya</small></div><h3>Festival Jajanan Malam</h3><span class="pr">Rp50.000</span><img src="../../packages/ui/src/img/kuliner-sm.jpg" alt=""></a>
+    <a class="lr" href="#" style="--c:var(--blue)"><div class="d">Jum 5 Mar<small>Jakarta</small></div><h3>Dev Nusantara</h3><span class="pr">Rp250.000</span><img src="../../packages/ui/src/img/workshop-sm.jpg" alt=""></a>
+    <a class="lr" href="#" style="--c:var(--pink)"><div class="d">Sab 6 Mar<small>Denpasar</small></div><h3>Pesta Rakyat</h3><span class="pr">Rp200.000</span><img src="../../packages/ui/src/img/festival-sm.jpg" alt=""></a>
+   </div></div></section>
+  <section class="s three"><div class="wx wxx" style="max-width:1280px"><h2 class="big">Dari antre sampai pintu</h2>
+   <div>
+    <div class="st" style="--c:var(--pink)"><h3>Antre</h3><p>Urutan diundi saat penjualan dibuka. Halaman maju sendiri, tanpa refresh.</p><div class="live">1.284</div></div>
+    <div class="st" style="--c:var(--orange)"><h3>Bayar</h3><p>Kursimu ditahan selama hitungan mundur. Bayar pakai QRIS dari aplikasi mana pun.</p><div class="live">14:32</div></div>
+    <div class="st" style="--c:var(--yellow)"><h3>Masuk</h3><p>QR berganti tiap 30 detik. Tangkapan layar dan salinan ditolak di pintu.</p><div class="live">30 dtk</div></div>
+   </div></div></section>
+  <section class="s org"><div class="wx wxx" style="max-width:1280px"><h2 class="big">Punya acara?</h2><p class="lede">Atur tiketnya sendiri, tayang dalam hitungan menit.</p><a class="btn" href="#">Mulai jual tiket</a>
+   <dl class="four"><div><dt>Dasbor langsung</dt><dd>Pesanan dan sisa kuota terlihat saat itu juga.</dd></div><div><dt>Check in offline</dt><dd>Pemindai jalan terus saat sinyal hilang.</dd></div><div><dt>Pencairan jelas</dt><dd>Tanggal dan saldo ada di satu halaman.</dd></div><div><dt>Tim dengan peran</dt><dd>Pemilik, keuangan, staf check in.</dd></div></dl></div></section>
+  <section class="s faq"><div class="wx"><h2 class="big">Yang sering ditanyakan</h2><div class="faqx"></div></div></section>
+  <section class="s end"><div class="wx wxx" style="max-width:1280px"><h2 class="big">Gas cari acara.</h2><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div></section>
+  <footer class="ftx"><div class="wx"></div></footer>
+ </div></div>
+</section>
+
+<!-- ============ G ============ -->
+<section class="dir" id="t-g">
+ <div class="note"><div><h2>3 War</h2><p>Satu-satunya aplikasi tiket yang menjadikan antrean sebagai hiburan, bukan penderitaan. Hero-nya adalah ruang tunggu yang bisa kamu coba (tekan "Coba simulasi antrean"). Gelap, huruf Unbounded yang lebar, pink terang, kartu cerita yang bisa digeser, dan penjelasan cara kerja berupa percakapan chat. Hal yang paling diingat: kamu langsung merasakan produknya sebelum membeli apa pun.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Kamu ingin menonjolkan keunggulan sebenarnya (ruang tunggu yang adil) dan bahasa yang akrab bagi pemburu tiket konser.</dd><dt>Risiko</dt><dd>Simulasi harus jujur: jelas bahwa itu contoh. Dasbor tetap terang dan tenang.</dd></dl></div></div>
+ <div class="frame"><div class="pg g">
+  <header class="wx"><div class="bar"><a class="brand" href="#"><svg width="34" height="34" aria-hidden="true" style="color:#fff"><use href="#logo"/></svg>Golan Event</a><nav aria-label="Utama"><ul><li><a href="#">Jelajah</a></li><li><a href="#">Kota</a></li><li><a href="#">Penyelenggara</a></li><li><a href="#">Bantuan</a></li></ul></nav><a class="o" href="#">Masuk</a></div></header>
+  <section class="hero"><div class="wx">
+   <div><h1>War tiket tanpa panik.</h1><p class="lede">Antrean diundi adil, tidak ada yang menyerobot. Kamu tinggal tunggu giliran.</p>
+    <form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div>
+   <div class="ph" id="ph" aria-label="Simulasi ruang tunggu">
+    <div class="top2"><img src="../../packages/ui/src/img/konser-sm.jpg" alt=""><div><b>Senandika Malam</b><small>Contoh ruang tunggu</small></div></div>
+    <div class="lab" id="phl">Posisimu di antrean</div><div class="no" id="phn">1.284</div>
+    <div class="pb"><i id="phb"></i></div><div class="est" id="phe">Perkiraan masuk sekitar 3 menit</div>
+    <div class="row"><div class="av"><span style="background:var(--pink)">R</span><span style="background:var(--yellow)">D</span><span style="background:var(--orange)">P</span></div>Teman sekelompokmu ikut antre</div>
+    <button id="phbtn" type="button">Coba simulasi antrean</button>
+   </div></div></section>
+  <section class="s" style="padding-top:0"><div class="wx"><div class="hd"><h2>Lagi rame</h2><p>Geser untuk lihat acara lainnya.</p></div></div>
+   <div class="rail" tabindex="0" aria-label="Acara pekan ini">
+    <a class="st" href="#"><img src="../../packages/ui/src/img/konser-sm.jpg" alt=""><span class="chip" style="--c:var(--pink)">Sen 1 Mar</span><div class="in"><h3>Senandika Malam</h3><p>Istora Senayan, Jakarta</p><b>Rp350.000</b></div></a>
+    <a class="st" href="#"><img src="../../packages/ui/src/img/jazz-sm.jpg" alt=""><span class="chip" style="--c:var(--yellow)">Rab 3 Mar</span><div class="in"><h3>Jazz di Taman Kota</h3><p>Taman Menteng, Yogyakarta</p><b>Gratis</b></div></a>
+    <a class="st" href="#"><img src="../../packages/ui/src/img/kuliner-sm.jpg" alt=""><span class="chip" style="--c:var(--orange)">Kam 4 Mar</span><div class="in"><h3>Festival Jajanan Malam</h3><p>Blok M, Surabaya</p><b>Rp50.000</b></div></a>
+    <a class="st" href="#"><img src="../../packages/ui/src/img/workshop-sm.jpg" alt=""><span class="chip" style="--c:#fff">Jum 5 Mar</span><div class="in"><h3>Dev Nusantara</h3><p>JCC Senayan, Jakarta</p><b>Rp250.000</b></div></a>
+    <a class="st" href="#"><img src="../../packages/ui/src/img/festival-sm.jpg" alt=""><span class="chip" style="--c:var(--pink)">Sab 6 Mar</span><div class="in"><h3>Pesta Rakyat</h3><p>Lapangan Renon, Denpasar</p><b>Rp200.000</b></div></a>
+   </div></section>
+  <section class="s chat"><div class="wx"><div class="sticky"><h2>Gimana cara kerjanya?</h2><p>Kurang lebih seperti ini obrolannya.</p></div>
+   <div class="bubs">
+    <div class="bub me"><small>Kamu</small>Penjualan sudah dibuka. Aku langsung masuk.</div>
+    <div class="bub bot"><small>Golan</small>Kamu di antrean ke<span class="big2">1.284</span>Urutan diundi, jadi tidak perlu refresh.</div>
+    <div class="bub me"><small>Kamu</small>Terus bayarnya?</div>
+    <div class="bub bot"><small>Golan</small>Pas giliranmu tiba, kursi ditahan selama<span class="big2">14:32</span>Bayar pakai QRIS dari aplikasi mana pun.</div>
+    <div class="bub me"><small>Kamu</small>Kalau di pintu masuk?</div>
+    <div class="bub bot"><small>Golan</small>Tunjukkan QR yang berganti tiap<span class="big2">30 dtk</span>Tangkapan layar tidak laku.</div>
+   </div></div></section>
+  <section class="s" style="padding-top:0"><div class="wx"><div class="bento">
+   <div class="bt main"><div><h2>Punya acara? Jual tiketnya di sini.</h2><p style="margin-top:14px;max-width:28ch;opacity:.9">Buka halaman acara, atur tiket dan harga, lalu tayangkan.</p></div><a class="btn" href="#">Mulai jual tiket</a></div>
+    <div class="bt s3" style="--c:var(--pink)"><h3>Dasbor penjualan langsung</h3><p>Pesanan masuk terlihat saat itu juga, lengkap dengan sisa kuota.</p></div>
+    <div class="bt s2" style="--c:var(--yellow)"><h3>Check in tanpa sinyal</h3><p>Pemindai tetap bekerja offline dan menyinkron saat tersambung.</p></div>
+    <div class="bt s2" style="--c:var(--orange)"><h3>Pencairan jelas jadwalnya</h3><p>Tanggal, batas pengajuan, dan saldo di satu halaman.</p></div>
+    <div class="bt s3" style="--c:#fff"><h3>Tim dengan peran</h3><p>Pemilik, keuangan, dan staf check in hanya melihat yang perlu.</p></div>
+   </div></div></section>
+  <section class="s faq"><div class="wx"><h2>Yang sering ditanyakan</h2><div class="faqx"></div></div></section>
+  <section class="s end" style="padding-top:0"><div class="wx"><div class="box"><h2>Acara berikutnya menunggumu.</h2><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div></div></section>
+  <footer class="ftx"><div class="wx"></div></footer>
+ </div></div>
+</section>
+
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('.dir').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));
+});
+const faq=[['Apa itu ruang tunggu?','Untuk acara yang sangat diminati, semua pembeli masuk antrean lebih dulu dan urutannya diundi. Biarkan halaman terbuka, ia maju sendiri.'],['Berapa lama saya punya waktu untuk membayar?','Hitungan mundur tampil di halaman pembayaran. Selama belum habis, kursimu ditahan. Setelahnya pesanan dibatalkan dan kursi dijual lagi.'],['Saya sudah membayar tapi tiket belum muncul.','Halaman pesanan memeriksa status tiap beberapa detik. Tunggu sebentar dan biarkan terbuka. Jika kuota ternyata habis saat pembayaranmu masuk, dananya dikembalikan.'],['Bisakah saya mengirim tiket ke teman?','Bisa. Buka tiketnya, pilih kirim ke teman, dan tulis email Google temannya. Setelah dia menerima, kodemu tidak berlaku lagi.'],['Bagaimana kalau ponsel saya mati di pintu masuk?','QR dibuat di ponselmu tanpa internet, tetapi baterai tetap dibutuhkan. Bawa power bank dan naikkan kecerahan layar.']];
+document.querySelectorAll('.faqx').forEach(el=>el.innerHTML=faq.map((f,i)=>`<details${i?'':' open'}><summary>${f[0]}<svg class="i"><use href="#plus"/></svg></summary><p>${f[1]}</p></details>`).join(''));
+document.querySelectorAll('.ftx .wx').forEach(el=>el.innerHTML=`<div class="cols"><div><a class="brand" href="#"><svg width="40" height="40" aria-hidden="true" style="color:#fff"><use href="#logo"/></svg>Golan Event</a><p>Tiket acara tanpa drama.</p></div><nav aria-label="Jelajah"><h3>Jelajah</h3><ul><li><a href="#">Semua acara</a></li><li><a href="#">Musik</a></li><li><a href="#">Workshop</a></li><li><a href="#">Kuliner</a></li><li><a href="#">Festival</a></li></ul></nav><nav aria-label="Penyelenggara"><h3>Penyelenggara</h3><ul><li><a href="#">Mulai jual tiket</a></li><li><a href="#">Masuk ke dasbor</a></li><li><a href="#">Panduan check in</a></li></ul></nav><nav aria-label="Golan Event"><h3>Golan Event</h3><ul><li><a href="#">Tentang</a></li><li><a href="#">Bantuan</a></li><li><a href="#">Syarat layanan</a></li><li><a href="#">Kebijakan privasi</a></li></ul></nav></div><div class="fine"><span>© 2026 Golan Event</span><span>Foto: Pierre Goiffon, Marcel Strauss, Priyanka Chechi, Allen Boguslavsky, Nathan Dumlao di Unsplash</span></div>`);
+// F marquee
+(()=>{const c=['Jakarta','Bandung','Surabaya','Yogyakarta','Denpasar','Medan','Makassar','Malang','Semarang'];const h=c.map(x=>`<span>${x}</span>`).join('');document.querySelector('#t-f .mq div').innerHTML=h+h+h+h;})();
+// G queue simulation
+(()=>{const ph=document.getElementById('ph'),n=document.getElementById('phn'),b=document.getElementById('phb'),l=document.getElementById('phl'),e=document.getElementById('phe'),btn=document.getElementById('phbtn');
+ const fmt=v=>Math.round(v).toLocaleString('id-ID');let raf;
+ const reset=()=>{ph.classList.remove('go');n.textContent='1.284';b.style.transform='scaleX(.08)';l.textContent='Posisimu di antrean';e.textContent='Perkiraan masuk sekitar 3 menit';btn.textContent='Coba simulasi antrean';};
+ const done=()=>{ph.classList.add('go');n.textContent='Giliranmu';b.style.transform='scaleX(1)';l.textContent='Kursimu ditahan';e.textContent='Bayar dalam 14:59 sebelum kursi dilepas';btn.textContent='Ulangi simulasi';};
+ btn.onclick=()=>{cancelAnimationFrame(raf);reset();if(matchMedia('(prefers-reduced-motion:reduce)').matches){done();return;}
+  btn.textContent='Menunggu giliran';const t0=performance.now(),D=7000;
+  const step=t=>{const p=Math.min(1,(t-t0)/D),q=1-Math.pow(1-p,2.2);n.textContent=fmt(1284*(1-q));b.style.transform=`scaleX(${.08+.92*q})`;e.textContent=p<1?`Perkiraan masuk sekitar ${Math.max(1,Math.ceil(3*(1-p)))} menit`:e.textContent;if(p<1)raf=requestAnimationFrame(step);else done();};
+  raf=requestAnimationFrame(step);};})();
+</script>
+</body>
+</html>

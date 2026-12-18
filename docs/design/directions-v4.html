@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golan Event — redesain dari nol (v4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1538D6;--orange:#FF5A1F;--pink:#FF2E7E;--yellow:#F5B700;--ink:#0E1330}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.55 "Hanken Grotesk",system-ui,sans-serif;background:#E9EAF1;color:var(--ink);padding:24px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:400 44px/1.05 "Instrument Serif",serif;letter-spacing:-.01em}
+h1 em{font-style:italic}
+.lead{color:#444a68;max-width:74ch;margin:10px 0 0;font-size:17px}
+.box{background:#fff;border-radius:16px;padding:20px 22px;margin-top:18px}
+.box h2{font:700 13px "Hanken Grotesk";letter-spacing:.1em;text-transform:uppercase;color:#4a5070;margin-bottom:10px}
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.diag div{border-left:3px solid var(--pink);padding-left:12px;font-size:15px}
+.diag b{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#E9EAF1;padding:14px 0;z-index:10;margin-top:8px}
+.tabs button{font:700 15px "Hanken Grotesk";padding:10px 18px;min-height:44px;border-radius:99px;border:1px solid #9aa0bb;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+section.dir{display:none}section.dir.on{display:block}
+.why{background:#fff;border-radius:16px;padding:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.why h2{font:400 34px/1.1 "Instrument Serif",serif;margin-bottom:6px}
+.why p{margin:8px 0;color:#2c3250}
+.why ul{margin:8px 0 0 18px;color:#2c3250}.why li{margin:3px 0}
+.rec{display:inline-block;background:var(--yellow);color:var(--ink);font:700 12px "Hanken Grotesk";padding:3px 10px;border-radius:99px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}
+.spec{display:grid;gap:10px;align-content:start;font-size:14px}
+.spec .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:30px;height:30px;border-radius:8px;border:1px solid #0002}
+.spec dt{font:700 12px "Hanken Grotesk";letter-spacing:.08em;text-transform:uppercase;color:#5a6080}
+.spec dd{margin:2px 0 0}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.good,.bad{font-size:14px;border-radius:12px;padding:12px 14px}
+.good{background:#E8F5EC}.bad{background:#FDEEE8}
+.cap{font:700 12px "Hanken Grotesk";letter-spacing:.1em;text-transform:uppercase;color:#4a5070;margin:22px 0 8px}
+.stage{background:#D9DBE7;border-radius:16px;padding:18px;overflow:hidden}
+.fitbox{overflow:hidden;border-radius:6px;box-shadow:0 20px 50px -24px #000a}
+.fit{width:1120px;transform-origin:top left}
+.phones{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;background:#D9DBE7;border-radius:16px;padding:22px}
+.pf{width:312px;height:632px;border-radius:30px;overflow:hidden;box-shadow:0 20px 40px -22px #000a}
+.pf>.ph{zoom:.8}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #E4E7F2;vertical-align:top}
+th{font:700 12px "Hanken Grotesk";letter-spacing:.08em;text-transform:uppercase;color:#5a6080}
+.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.15em}
+.lg{display:block;flex:none}
+@media (max-width:860px){.why{grid-template-columns:1fr}.cols2{grid-template-columns:1fr}}
+
+/* ======================= A  MAJALAH ======================= */
+.d-a{--bg:#FBFAF7;--fg:#14172E;--mut:#565B76;--line:#E2DED3;--acc:#1538D6;background:var(--bg);color:var(--fg);font:400 16px/1.5 "Hanken Grotesk"}
+.d-a .nav{display:flex;align-items:center;gap:32px;padding:22px 48px;border-bottom:1px solid var(--line)}
+.d-a .brand{display:flex;gap:10px;align-items:center;font:400 28px "Instrument Serif"}
+.d-a .nav ul{display:flex;gap:26px;margin-left:20px;list-style:none;padding:0;font-size:15px;color:var(--mut)}
+.d-a .nav .r{margin-left:auto;display:flex;gap:20px;align-items:center;font-weight:600;font-size:15px}
+.d-a .o{border:1px solid var(--fg);padding:10px 18px;border-radius:4px}
+.d-a .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;padding:52px 48px 44px;align-items:center}
+.d-a .kick{font:600 13px "Hanken Grotesk";letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:16px}
+.d-a h2{font:400 88px/.93 "Instrument Serif";letter-spacing:-.015em}
+.d-a h2 em{color:var(--acc)}
+.d-a .sub{color:var(--mut);font-size:19px;margin:20px 0 28px;max-width:30em}
+.d-a .search{display:grid;grid-template-columns:1fr 1fr 1fr auto;border:1px solid var(--fg);border-radius:6px;background:#fff;overflow:hidden}
+.d-a .search label{padding:12px 18px;border-right:1px solid var(--line);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.d-a .search label span{display:block;font:500 16px "Hanken Grotesk";text-transform:none;letter-spacing:0;color:var(--fg);margin-top:2px}
+.d-a .search b{background:var(--acc);color:#fff;display:flex;align-items:center;gap:8px;padding:0 28px;font-weight:700}
+.d-a .cats{display:flex;gap:22px;margin-top:22px;font-size:15px;color:var(--mut);list-style:none;padding:0}
+.d-a .cats li:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px}
+.d-a figure img{width:100%;height:470px;object-fit:cover;border-radius:4px;display:block}
+.d-a figcaption{font-size:13px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+.d-a .row{padding:8px 48px 56px}
+.d-a .row h3{font:400 38px "Instrument Serif";display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--fg);padding-top:14px;margin-bottom:22px}
+.d-a .row h3 a{font:600 14px "Hanken Grotesk";color:var(--acc)}
+.d-a .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.d-a .card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block}
+.d-a .card small{display:block;margin:14px 0 4px;font:600 12px "Hanken Grotesk";letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.d-a .card small:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px}
+.d-a .card h4{font:400 28px/1.1 "Instrument Serif"}
+.d-a .card p{color:var(--mut);font-size:15px;margin-top:6px}
+.d-a .card b{display:block;margin-top:8px}
+
+/* ======================= B  TIKET SOBEK ======================= */
+.d-b{--bg:#F3EDE0;--fg:#14142B;--card:#FFFBF2;--acc:#FF5A1F;background:var(--bg);color:var(--fg);font:500 16px/1.5 "Space Grotesk"}
+.d-b .mono,.d-b .nav ul,.d-b .strip{font-family:"JetBrains Mono";font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.d-b .nav{display:flex;align-items:center;gap:28px;padding:18px 40px;border-bottom:2px solid var(--fg)}
+.d-b .brand{display:flex;gap:10px;align-items:center;font:700 22px "Space Grotesk"}
+.d-b .nav ul{display:flex;gap:24px;list-style:none;padding:0;margin-left:16px}
+.d-b .nav .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+.d-b .btn{background:var(--acc);color:var(--fg);border:2px solid var(--fg);border-radius:8px;padding:10px 18px;font-weight:700;box-shadow:3px 3px 0 var(--fg);display:inline-flex;gap:8px;align-items:center}
+.d-b .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;padding:52px 40px 56px;align-items:center}
+.d-b h2{font:700 80px/.93 "Space Grotesk";letter-spacing:-.04em}
+.d-b h2 mark{background:var(--yellow);color:var(--fg);padding:0 .12em;border-radius:6px}
+.d-b .sub{margin:20px 0 28px;font-size:19px;max-width:28em;color:#3a3a55}
+.d-b .search{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--fg);border-radius:10px;padding:8px 8px 8px 18px;box-shadow:5px 5px 0 var(--fg)}
+.d-b .search span{flex:1;color:#55556f}.d-b .search .btn{flex:none}
+.d-b .tick{position:relative;background:var(--card);border:2px solid var(--fg);border-radius:16px;box-shadow:8px 8px 0 var(--fg);transform:rotate(1.6deg)}
+.d-b .tick img{width:100%;height:230px;object-fit:cover;display:block;border-radius:14px 14px 0 0;border-bottom:2px solid var(--fg)}
+.d-b .tick .tb{padding:18px 22px}
+.d-b .tick h3{font:700 26px/1.1 "Space Grotesk";letter-spacing:-.02em;margin:6px 0 10px}
+.d-b .tick .perf{position:relative;border-top:2px dashed var(--fg);margin:0 14px}
+.d-b .tick .perf:before,.d-b .tick .perf:after{content:"";position:absolute;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2px solid var(--fg)}
+.d-b .tick .perf:before{left:-28px;clip-path:inset(0 0 0 50%)}
+.d-b .tick .perf:after{right:-28px;clip-path:inset(0 50% 0 0)}
+.d-b .tick .stub{display:flex;align-items:center;gap:16px;padding:16px 22px}
+.d-b .tick .stub svg{width:68px;height:68px}
+.d-b .strip{background:var(--fg);color:var(--yellow);padding:12px 0;display:flex;gap:36px;white-space:nowrap;overflow:hidden;border-block:2px solid var(--fg)}
+.d-b .list{padding:44px 40px 56px}
+.d-b .list h3{font:700 34px "Space Grotesk";letter-spacing:-.03em;margin-bottom:20px}
+.d-b .tk3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.d-b .tk{display:grid;grid-template-columns:92px 1fr;background:var(--card);border:2px solid var(--fg);border-radius:12px;box-shadow:5px 5px 0 var(--fg);position:relative}
+.d-b .tk .dt{background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px dashed var(--fg);border-radius:10px 0 0 10px;padding:14px 0}
+.d-b .tk .dt b{font:700 40px/1 "Space Grotesk"}
+.d-b .tk:before,.d-b .tk:after{content:"";position:absolute;left:79px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:2px solid var(--fg)}
+.d-b .tk:before{top:-14px;clip-path:inset(50% 0 0 0)}.d-b .tk:after{bottom:-14px;clip-path:inset(0 0 50% 0)}
+.d-b .tk .in{padding:16px 16px 16px 20px}
+.d-b .tk h4{font:700 19px/1.2 "Space Grotesk";letter-spacing:-.02em;margin:4px 0 8px}
+.d-b .tk p{font-size:14px;color:#4a4a66;display:flex;gap:6px;align-items:center}
+
+/* ======================= C  SINEMA GELAP ======================= */
+.d-c{--bg:#0B0E1F;--fg:#F2F3FA;--mut:#A6ABC9;--line:#272C50;--acc:#F5B700;background:var(--bg);color:var(--fg);font:400 16px/1.5 Inter}
+.d-c .hero{position:relative;height:700px;overflow:hidden}
+.d-c .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d-c .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,31,.45),rgba(11,14,31,.05) 35%,rgba(11,14,31,.55) 70%,var(--bg))}
+.d-c .nav{position:absolute;z-index:2;top:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:30px;padding:8px 10px 8px 22px;border-radius:99px;background:rgba(18,22,50,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);font-size:14px;white-space:nowrap}
+.d-c .nav .brand{display:flex;gap:8px;align-items:center;font:600 16px "Inter Tight"}
+.d-c .nav ul{display:flex;gap:22px;list-style:none;padding:0;color:#D8DBEE}
+.d-c .nav .cta{background:var(--fg);color:#0B0E1F;border-radius:99px;padding:9px 18px;font-weight:600}
+.d-c .txt{position:absolute;z-index:2;left:56px;bottom:62px;max-width:700px}
+.d-c .lab{font:500 13px "Inter";letter-spacing:.14em;text-transform:uppercase;color:#E7E9F7;display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.d-c .lab:before{content:"";width:28px;height:1px;background:var(--acc)}
+.d-c h2{font:600 96px/.92 "Inter Tight";letter-spacing:-.045em}
+.d-c h2 em{font:400 italic 1.06em "Instrument Serif";letter-spacing:-.01em;color:var(--acc)}
+.d-c .txt p{color:#CDD0E6;font-size:18px;margin:20px 0 28px;max-width:30em}
+.d-c .bt{display:flex;gap:12px}
+.d-c .bt span{padding:14px 26px;border-radius:99px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.d-c .bt .p{background:var(--acc);color:#0E1330}
+.d-c .bt .g{border:1px solid rgba(255,255,255,.35)}
+.d-c .glass{position:absolute;z-index:2;right:56px;bottom:62px;width:290px;padding:18px;border-radius:18px;background:rgba(18,22,50,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16)}
+.d-c .glass small{color:var(--mut);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.d-c .glass b{display:block;font:600 20px/1.2 "Inter Tight";margin:6px 0 12px;letter-spacing:-.02em}
+.d-c .glass div{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut)}
+.d-c .sec{padding:30px 56px 64px;position:relative}
+.d-c .sec h3{font:600 14px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:6px}
+.d-c .rw{display:grid;grid-template-columns:56px 1fr 150px 150px 28px;gap:16px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
+.d-c .rw:last-child{border-bottom:1px solid var(--line)}
+.d-c .rw .n{color:var(--mut);font:500 14px "Inter"}
+.d-c .rw h4{font:600 32px/1.1 "Inter Tight";letter-spacing:-.03em}
+.d-c .rw span{color:var(--mut);font-size:15px}
+.d-c .rw b{font-weight:500;text-align:right}
+
+/* ======================= D  BLOK WARNA ======================= */
+.d-d{--bg:#F5F6FB;color:var(--ink);background:var(--bg);font:400 16px/1.5 "DM Sans";padding:20px 24px 44px}
+.d-d .nav{display:flex;align-items:center;gap:30px;padding:6px 10px 22px}
+.d-d .brand{display:flex;gap:10px;align-items:center;font:800 24px "Bricolage Grotesque";letter-spacing:-.02em}
+.d-d .nav ul{display:flex;gap:6px;list-style:none;padding:0;margin-left:10px}
+.d-d .nav li{padding:8px 16px;border-radius:99px;font-weight:500}
+.d-d .nav li.on{background:var(--ink);color:#fff}
+.d-d .nav .r{margin-left:auto;display:flex;gap:10px}
+.d-d .pill{padding:11px 20px;border-radius:99px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.d-d .bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:128px;gap:16px}
+.d-d .t{border-radius:30px;padding:28px;position:relative;overflow:hidden}
+.d-d .t1{grid-column:span 7;grid-row:span 3;background:var(--blue);color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.d-d .t1 h2{font:800 66px/.98 "Bricolage Grotesque";letter-spacing:-.035em;position:relative}
+.d-d .t1 p{opacity:.9;margin:12px 0 22px;max-width:28em;position:relative;font-size:18px}
+.d-d .t1 .sr{background:#fff;color:#4a5070;border-radius:99px;padding:8px 8px 8px 22px;display:flex;align-items:center;gap:10px;position:relative}
+.d-d .t1 .sr span{flex:1}
+.d-d .t1 .wm{position:absolute;right:-70px;top:-70px;color:#fff;opacity:.18}
+.d-d .t2{grid-column:span 5;grid-row:span 3;padding:0;background:#000}
+.d-d .t2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d-d .t2:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(14,19,48,.85))}
+.d-d .t2 div{position:absolute;z-index:1;left:24px;right:24px;bottom:22px;color:#fff}
+.d-d .t2 b{font:800 26px/1.1 "Bricolage Grotesque";display:block;margin-top:8px;letter-spacing:-.02em}
+.d-d .t3,.d-d .t4,.d-d .t5,.d-d .t6{grid-column:span 3;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
+.d-d .t3{background:var(--yellow)}.d-d .t4{background:var(--pink)}.d-d .t5{background:var(--orange)}.d-d .t6{background:var(--ink);color:#fff}
+.d-d .t h3{font:800 24px/1.1 "Bricolage Grotesque";letter-spacing:-.02em}
+.d-d .t p{font-size:15px;margin-top:6px}
+.d-d .t .big{font:800 64px/.9 "Bricolage Grotesque";letter-spacing:-.04em}
+.d-d .ico{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:22px}
+.d-d .t6 .ico{background:#fff;color:var(--ink)}
+.d-d .sec h3{font:800 34px "Bricolage Grotesque";letter-spacing:-.03em;margin:44px 6px 18px}
+.d-d .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.d-d .card{background:#fff;border-radius:30px;padding:12px;position:relative}
+.d-d .card img{width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:22px;display:block}
+.d-d .card .pr{position:absolute;left:26px;top:26px;background:var(--c);color:var(--ink);font-weight:700;font-size:14px;padding:6px 14px;border-radius:99px}
+.d-d .card h4{font:800 22px/1.15 "Bricolage Grotesque";letter-spacing:-.02em;margin:14px 10px 6px}
+.d-d .card p{margin:0 10px 8px;color:#4a5070;font-size:15px;display:flex;gap:6px;align-items:center}
+
+/* ======================= PHONES (themed by vars) ======================= */
+.ph{width:390px;height:790px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--fb);display:flex;flex-direction:column}
+.ph .cov{position:relative;height:250px;flex:none}
+.ph .cov img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .bk{position:absolute;left:16px;top:18px;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--fg);display:grid;place-items:center;border:var(--bw) solid var(--bc)}
+.ph .tag{position:absolute;left:16px;bottom:14px;background:var(--acc);color:var(--onacc);font:700 12px var(--fb);padding:5px 12px;border-radius:99px;letter-spacing:.02em}
+.ph .bd{padding:20px 20px 0;flex:1;overflow:hidden}
+.ph .ttl{font:var(--fdw) 28px/1.08 var(--fd);letter-spacing:var(--ls)}
+.ph .meta{display:flex;gap:10px;align-items:center;color:var(--mut);margin-top:10px;font-size:15px}
+.ph .meta .i{color:var(--fg)}
+.ph .desc{margin:14px 0 16px;color:var(--mut);font-size:15px;line-height:1.5}
+.ph .tier{display:flex;align-items:center;gap:12px;padding:14px 16px;border:var(--bw) solid var(--bc);border-radius:var(--r);background:var(--card);margin-bottom:10px}
+.ph .tier .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--fg);flex:none}
+.ph .tier.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.ph .tier.on .rd{background:var(--acc);box-shadow:inset 0 0 0 4px var(--card);border-color:var(--acc)}
+.ph .tier div{flex:1;font-weight:600}.ph .tier small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ph .tier b{font-weight:700}
+.ph .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 26px;border-top:var(--bw) solid var(--bc);background:var(--card)}
+.ph .bar small{display:block;color:var(--mut);font-size:12px}.ph .bar b{font:var(--fdw) 22px var(--fd)}
+.ph .bar button{background:var(--acc);color:var(--onacc);border:var(--bw) solid var(--bc);border-radius:var(--rb);padding:0 26px;min-height:52px;font:700 16px var(--fb);box-shadow:var(--sh)}
+.ph.tk{padding:22px 20px}
+.ph .hd{display:flex;justify-content:space-between;align-items:center;font:var(--fdw) 24px var(--fd)}
+.ph .hd span{font:700 12px var(--fb);background:var(--acc);color:var(--onacc);padding:5px 12px;border-radius:99px}
+.ph .tcard{margin-top:18px;background:var(--card);border:var(--bw) solid var(--bc);border-radius:var(--rt);box-shadow:var(--sh);padding:20px;position:relative}
+.ph .tcard h4{font:var(--fdw) 22px/1.15 var(--fd);letter-spacing:var(--ls)}
+.ph .tcard p{color:var(--mut);font-size:14px;margin-top:4px}
+.ph .qrw{position:relative;width:250px;height:250px;margin:20px auto 16px;display:grid;place-items:center}
+.ph .qrw svg.ring{position:absolute;inset:0}
+.ph .qrw svg.qr{width:176px;height:176px;background:#fff;padding:8px;border-radius:12px;position:relative}
+.ph .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;border-top:1px dashed var(--bc);padding-top:14px}
+.ph .row3 small{display:block;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.ph .row3 b{font-size:15px}
+.ph .hint{text-align:center;margin-top:16px;color:var(--mut);font-size:14px;display:flex;gap:8px;justify-content:center;align-items:center}
+.s-a{--bg:#FBFAF7;--fg:#14172E;--mut:#565B76;--card:#fff;--bc:#E2DED3;--bw:1px;--acc:#1538D6;--onacc:#fff;--r:6px;--rb:6px;--rt:6px;--fd:"Instrument Serif";--fb:"Hanken Grotesk";--fdw:400;--ls:-.005em;--sh:none}
+.s-a .ttl{font-size:34px}
+.s-b{--bg:#F3EDE0;--fg:#14142B;--mut:#4a4a66;--card:#FFFBF2;--bc:#14142B;--bw:2px;--acc:#FF5A1F;--onacc:#14142B;--r:10px;--rb:10px;--rt:16px;--fd:"Space Grotesk";--fb:"Space Grotesk";--fdw:700;--ls:-.03em;--sh:4px 4px 0 #14142B}
+.s-c{--bg:#0B0E1F;--fg:#F2F3FA;--mut:#A6ABC9;--card:#141836;--bc:#272C50;--bw:1px;--acc:#F5B700;--onacc:#0E1330;--r:14px;--rb:99px;--rt:22px;--fd:"Inter Tight";--fb:Inter;--fdw:600;--ls:-.035em;--sh:none}
+.s-d{--bg:#F5F6FB;--fg:#0E1330;--mut:#4a5070;--card:#fff;--bc:transparent;--bw:0px;--acc:#1538D6;--onacc:#fff;--r:20px;--rb:99px;--rt:30px;--fd:"Bricolage Grotesque";--fb:"DM Sans";--fdw:800;--ls:-.025em;--sh:none}
+.s-d .cov{margin:14px 14px 0;height:236px;border-radius:26px;overflow:hidden}
+.s-d .bk{left:14px}.s-d .tag{background:var(--yellow);color:var(--ink)}
+.s-d .tier.on{background:#EAF0FF}
+.s-d.tk{background:var(--blue);--fg:#fff;--mut:#d6defa}
+.s-d.tk .tcard{--fg:#0E1330;--mut:#4a5070;color:var(--fg)}
+.s-d.tk .hd span{background:var(--yellow);color:var(--ink)}
+.s-c .cov:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--bg))}
+.s-c .tag{z-index:2}
+.s-b .tcard:before,.s-b .tcard:after{content:"";position:absolute;top:auto;bottom:122px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2px solid var(--bc)}
+.s-b .tcard:before{left:-15px;clip-path:inset(0 0 0 50%)}.s-b .tcard:after{right:-15px;clip-path:inset(0 50% 0 0)}
+.s-c .qrw svg.qr{background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+ <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="logo" viewBox="40 40 840 840"><g stroke-width="66" stroke-linecap="round" fill="none">
+  <path d="M305 95 385 285" stroke="#FF2E7E"/><path d="M455 145v125" stroke="#F5B700"/><path d="M582 583l90 89" stroke="#FF5A1F"/><path d="M622 525l195 80" stroke="#1538D6"/><path d="M555 455h255" stroke="currentColor"/><path d="M525 622l80 193" stroke="#FF2E7E"/><path d="M455 632v133" stroke="#F5B700"/><path d="M305 815l80-193" stroke="#1538D6"/><path d="M237 672l90-89" stroke="#FF5A1F"/><path d="M93 605l194-80" stroke="#FF2E7E"/><path d="M145 455h130" stroke="#F5B700"/><path d="M93 305l194 80" stroke="#1538D6"/><path d="M237 235l90 90" stroke="#FF5A1F"/>
+  <circle cx="455" cy="455" r="50" fill="#FF2E7E" stroke="none"/></g></symbol>
+</svg>
+
+<div class="wrap">
+<h1>Redesain dari nol: <em>empat arah</em> yang berbeda</h1>
+<p class="lead">Semua arah memakai logo dan warna merek yang sama, foto stok, ikon (tanpa emoji), dan aturan yang sudah kamu tetapkan: animasi tenang, tema terang/gelap, dan input yang dibatasi. Yang berbeda adalah <b>karakter</b>: tipografi, tata letak, dan cara tiket ditampilkan. Setiap arah diperlihatkan sebagai halaman beranda desktop dan dua layar ponsel (detail acara dan tiket).</p>
+
+<div class="box">
+<h2>Yang menurut saya salah pada desain sekarang</h2>
+<div class="diag">
+<div><b>Tipografi terlalu berat.</b>Syne 800 sangat lebar, judul pecah jadi tiga baris dan semua halaman terasa berteriak.</div>
+<div><b>Hero berebut perhatian.</b>Logo berputar terpotong di tepi, foto digelapkan, dan kolom pencarian bersaing dalam satu bidang.</div>
+<div><b>Tiga referensi dicampur.</b>Pil melayang, huruf serif miring, marquee, dan tab muncul bersamaan tanpa hierarki.</div>
+<div><b>Landing dan dasbor seperti dua produk.</b>Halaman penyelenggara masih tabel dan formulir biasa, tidak sebangsa dengan beranda.</div>
+<div><b>Gelap sebagai tampilan awal.</b>Foto acara jadi keruh. Mode terang belum saya uji ketat, ponsel juga belum.</div>
+</div>
+</div>
+
+<div class="tabs" role="group" aria-label="Pilih arah">
+<button aria-pressed="true" data-t="a">A · Majalah</button>
+<button aria-pressed="false" data-t="b">B · Tiket Sobek</button>
+<button aria-pressed="false" data-t="c">C · Sinema Gelap</button>
+<button aria-pressed="false" data-t="d">D · Blok Warna</button>
+<button aria-pressed="false" data-t="z">Perbandingan</button>
+</div>
+
+<!-- ================= A ================= -->
+<section class="dir on" id="t-a">
+<div class="why">
+<div>
+<h2>A · Majalah <span class="rec">Rekomendasi saya</span></h2>
+<p>Terang, tenang, dan editorial. Foto acara jadi bintangnya; huruf serif besar memberi karakter; warna merek hanya muncul sebagai titik kecil kategori dan satu tombol biru. Terasa seperti majalah kota yang memuat acara bagus, bukan toko tiket.</p>
+<p><b>Referensi:</b> Eventbrite versi berkelas, Resident Advisor, majalah kota. Bidang kosong yang lega dan garis tipis memisahkan bagian.</p>
+<div class="cols2" style="margin-top:12px">
+<div class="good"><b>Kelebihan</b><ul><li>Paling mudah dibaca dan paling cepat dipahami</li><li>Dasbor penyelenggara dan admin bisa memakai bahasa yang sama</li><li>Foto stok tampil jujur, tidak tertutup efek</li></ul></div>
+<div class="bad"><b>Risiko</b><ul><li>Paling "aman": karakter datang dari tipografi dan foto</li><li>Butuh foto yang bagus; foto buruk langsung terlihat</li></ul></div>
+</div>
+</div>
+<dl class="spec">
+<div><dt>Tipografi</dt><dd>Instrument Serif (judul) + Hanken Grotesk (teks)</dd></div>
+<div><dt>Warna</dt><dd class="row"><i class="sw" style="background:#FBFAF7"></i><i class="sw" style="background:#14172E"></i><i class="sw" style="background:#1538D6"></i><i class="sw" style="background:#FF5A1F"></i><i class="sw" style="background:#FF2E7E"></i><i class="sw" style="background:#F5B700"></i></dd></div>
+<div><dt>Bentuk</dt><dd>Sudut tegas (4–6 px), garis 1 px, tanpa bayangan</dd></div>
+<div><dt>Gerak</dt><dd>Judul muncul per baris, foto masuk perlahan, tema terang/gelap dengan lingkaran membesar</dd></div>
+<div><dt>Mode gelap</dt><dd>Tinta biru-hitam, serif tetap, aksen kuning</dd></div>
+</dl>
+</div>
+<p class="cap">Beranda desktop</p>
+<div class="stage"><div class="fitbox"><div class="fit d-a">
+<div class="nav"><div class="brand"><svg class="lg" width="30" height="30"><use href="#logo"/></svg>Golan Event</div>
+<ul><li>Jelajah</li><li>Musik</li><li>Workshop</li><li>Kuliner</li></ul>
+<div class="r"><span>Masuk</span><span class="o">Jual tiket</span></div></div>
+<div class="hero"><div>
+<p class="kick">Tiket acara tanpa drama</p>
+<h2>Acara yang layak <em>kamu datangi.</em></h2>
+<p class="sub">Antre adil, bayar dengan QRIS, tiket langsung di ponsel. Tanpa berebut dan tanpa tebak-tebakan.</p>
+<div class="search"><label>Apa<span>Konser, workshop</span></label><label>Di mana<span>Jakarta</span></label><label>Kapan<span>Pekan ini</span></label><b><svg class="i"><use href="#i-search"/></svg>Cari</b></div>
+<ul class="cats"><li style="--c:#FF2E7E">Musik</li><li style="--c:#F5B700">Workshop</li><li style="--c:#FF5A1F">Kuliner</li><li style="--c:#1538D6">Festival</li></ul>
+</div>
+<figure><img src="../../packages/ui/src/img/konser.jpg" alt=""><figcaption><span>Senandika Malam: Live in Jakarta</span><span>1 Mar 2027</span></figcaption></figure></div>
+<div class="row"><h3>Pekan ini di Jakarta <a href="#">Lihat semua</a></h3>
+<div class="cards">
+<div class="card"><img src="../../packages/ui/src/img/jazz-sm.jpg" alt=""><small style="--c:#FF2E7E">Musik</small><h4>Jazz di Taman Kota</h4><p>Sabtu, 3 Mar · Taman Menteng</p><b>Gratis</b></div>
+<div class="card"><img src="../../packages/ui/src/img/kuliner-sm.jpg" alt=""><small style="--c:#FF5A1F">Kuliner</small><h4>Festival Jajanan Malam</h4><p>Minggu, 4 Mar · Blok M</p><b>Mulai Rp50.000</b></div>
+<div class="card"><img src="../../packages/ui/src/img/workshop-sm.jpg" alt=""><small style="--c:#F5B700">Workshop</small><h4>Konferensi Pengembang Nusantara</h4><p>Senin, 5 Mar · JCC Senayan</p><b>Mulai Rp250.000</b></div>
+</div></div>
+</div></div></div>
+<p class="cap">Ponsel: detail acara dan tiket</p>
+<div class="phones" data-skin="s-a"></div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="dir" id="t-b">
+<div class="why">
+<div>
+<h2>B · Tiket Sobek</h2>
+<p>Seluruh antarmuka dibangun dari metafora tiket: kartu bergerigi, garis putus-putus, nomor dan kode bermonospace. Krem seperti kertas tiket, tinta tebal, dan satu warna pukulan jingga. Berani dan mudah diingat, jadi merek punya wajah yang tidak bisa tertukar.</p>
+<p><b>Referensi:</b> tiket kertas dan stub bioskop, gaya neo-brutalis yang dilunakkan (bayangan keras, garis 2 px), katalog zine.</p>
+<div class="cols2" style="margin-top:12px">
+<div class="good"><b>Kelebihan</b><ul><li>Paling khas dan relevan dengan produk</li><li>Kartu acara otomatis terbaca sebagai "tiket"</li><li>Halaman tiket dan beranda terasa satu keluarga</li></ul></div>
+<div class="bad"><b>Risiko</b><ul><li>Bisa terasa ramai jika dipakai di tabel dan dasbor</li><li>Takik dan bayangan perlu dibuat dengan hati-hati di mode gelap</li></ul></div>
+</div>
+</div>
+<dl class="spec">
+<div><dt>Tipografi</dt><dd>Space Grotesk (judul dan teks) + JetBrains Mono (label, kode)</dd></div>
+<div><dt>Warna</dt><dd class="row"><i class="sw" style="background:#F3EDE0"></i><i class="sw" style="background:#14142B"></i><i class="sw" style="background:#FF5A1F"></i><i class="sw" style="background:#F5B700"></i><i class="sw" style="background:#FF2E7E"></i><i class="sw" style="background:#1538D6"></i></dd></div>
+<div><dt>Bentuk</dt><dd>Garis 2 px, sudut 8–16 px, bayangan keras tanpa blur, takik di tepi kartu</dd></div>
+<div><dt>Gerak</dt><dd>Kartu "tercabut" naik saat disorot, QR berubah dengan cincin menyusut</dd></div>
+<div><dt>Mode gelap</dt><dd>Kertas jadi tinta; garis dan bayangan jadi krem</dd></div>
+</dl>
+</div>
+<p class="cap">Beranda desktop</p>
+<div class="stage"><div class="fitbox"><div class="fit d-b">
+<div class="nav"><div class="brand"><svg class="lg" width="30" height="30"><use href="#logo"/></svg>Golan Event</div>
+<ul><li>Jelajah</li><li>Musik</li><li>Workshop</li><li>Kuliner</li></ul>
+<div class="r"><span class="mono">Masuk</span><span class="btn">Jual tiket <svg class="i"><use href="#i-arrow"/></svg></span></div></div>
+<div class="hero"><div>
+<h2>Beli tiketnya. <mark>Lupakan</mark> dramanya.</h2>
+<p class="sub">Antre diundi adil, bayar dengan QRIS, dan tiketmu langsung ada di ponsel.</p>
+<div class="search"><svg class="i"><use href="#i-search"/></svg><span>Cari konser, workshop, atau kota</span><span class="btn">Cari</span></div></div>
+<div class="tick"><img src="../../packages/ui/src/img/konser-sm.jpg" alt="">
+<div class="tb"><span class="mono">Sabtu · 1 Mar 2027 · 19.00</span><h3>Senandika Malam: Live in Jakarta</h3><span style="display:flex;gap:6px;align-items:center"><svg class="i"><use href="#i-pin"/></svg>Istora Senayan, Jakarta</span></div>
+<div class="perf"></div>
+<div class="stub"><svg viewBox="0 0 21 21" class="qrm"></svg><div><span class="mono">Kode tiket</span><br><b style="font:700 22px 'JetBrains Mono'">GLN-7F3K</b></div></div></div></div>
+<div class="strip"><span>Musik</span><span>/</span><span>Workshop</span><span>/</span><span>Kuliner</span><span>/</span><span>Festival</span><span>/</span><span>Jazz</span><span>/</span><span>Seminar</span><span>/</span><span>Musik</span><span>/</span><span>Workshop</span><span>/</span><span>Kuliner</span><span>/</span><span>Festival</span></div>
+<div class="list"><h3>Pekan ini</h3><div class="tk3">
+<div class="tk" style="--c:#FF2E7E"><div class="dt"><span class="mono">Mar</span><b>03</b></div><div class="in"><span class="mono">Musik</span><h4>Jazz di Taman Kota</h4><p><svg class="i"><use href="#i-pin"/></svg>Taman Menteng</p><p><b>Gratis</b></p></div></div>
+<div class="tk" style="--c:#FF5A1F"><div class="dt"><span class="mono">Mar</span><b>04</b></div><div class="in"><span class="mono">Kuliner</span><h4>Festival Jajanan Malam</h4><p><svg class="i"><use href="#i-pin"/></svg>Blok M</p><p><b>Mulai Rp50.000</b></p></div></div>
+<div class="tk" style="--c:#F5B700"><div class="dt"><span class="mono">Mar</span><b>05</b></div><div class="in"><span class="mono">Workshop</span><h4>Konferensi Pengembang Nusantara</h4><p><svg class="i"><use href="#i-pin"/></svg>JCC Senayan</p><p><b>Mulai Rp250.000</b></p></div></div>
+</div></div>
+</div></div></div>
+<p class="cap">Ponsel: detail acara dan tiket</p>
+<div class="phones" data-skin="s-b"></div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="dir" id="t-c">
+<div class="why">
+<div>
+<h2>C · Sinema Gelap</h2>
+<p>Satu foto acara memenuhi layar, judul besar dengan satu kata serif miring, dan sisanya daftar bergaris tipis yang bersih. Gelap, tapi dipakai sebagai panggung bagi foto, bukan sebagai warna dasar semua halaman. Ini arah paling dekat dengan Arpeggio dan Undertone yang kamu suka.</p>
+<p><b>Referensi:</b> arpeggio.framer.website (foto penuh, daftar bernomor), undertone.framer.website (pil kaca, serif miring), Luma.</p>
+<div class="cols2" style="margin-top:12px">
+<div class="good"><b>Kelebihan</b><ul><li>Dampak visual terbesar, terasa premium</li><li>Daftar bernomor sangat cepat dipindai</li><li>Gelap cocok untuk acara malam dan musik</li></ul></div>
+<div class="bad"><b>Risiko</b><ul><li>Paling bergantung pada foto berkualitas tinggi</li><li>Dasbor penyelenggara tetap perlu versi terang yang terpisah</li><li>Teks kecil di atas foto butuh perhatian kontras</li></ul></div>
+</div>
+</div>
+<dl class="spec">
+<div><dt>Tipografi</dt><dd>Inter Tight 600 (judul) + Inter (teks) + Instrument Serif miring (satu kata aksen)</dd></div>
+<div><dt>Warna</dt><dd class="row"><i class="sw" style="background:#0B0E1F"></i><i class="sw" style="background:#F2F3FA"></i><i class="sw" style="background:#F5B700"></i><i class="sw" style="background:#272C50"></i></dd></div>
+<div><dt>Bentuk</dt><dd>Pil kaca buram, kartu 14–22 px, garis 1 px</dd></div>
+<div><dt>Gerak</dt><dd>Foto mengecil sedikit saat gulir, judul masuk per kata, baris daftar bergeser saat disorot</dd></div>
+<div><dt>Mode terang</dt><dd>Bagian foto tetap gelap; daftar dan dasbor menjadi putih</dd></div>
+</dl>
+</div>
+<p class="cap">Beranda desktop</p>
+<div class="stage"><div class="fitbox"><div class="fit d-c">
+<div class="hero"><img src="../../packages/ui/src/img/konser.jpg" alt="">
+<div class="nav"><div class="brand"><svg class="lg" width="24" height="24" style="color:#fff"><use href="#logo"/></svg>Golan</div><ul><li>Jelajah</li><li>Musik</li><li>Workshop</li><li>Kuliner</li></ul><span class="cta">Masuk</span></div>
+<div class="txt"><div class="lab">Jakarta · 1 Mar 2027</div>
+<h2>Malam yang kamu <em>tunggu.</em></h2>
+<p>Senandika Malam kembali dengan formasi lengkap. Antre diundi adil, tiket langsung di ponsel.</p>
+<div class="bt"><span class="p"><svg class="i"><use href="#i-ticket"/></svg>Beli tiket</span><span class="g">Lihat semua acara</span></div></div>
+<div class="glass"><small>Berikutnya</small><b>Jazz di Taman Kota</b><div><span><svg class="i"><use href="#i-cal"/></svg> 3 Mar</span><span>Gratis</span></div></div></div>
+<div class="sec"><h3><span>Pekan ini</span><span>4 acara</span></h3>
+<div class="rw"><span class="n">01</span><h4>Senandika Malam: Live in Jakarta</h4><span>Jakarta</span><b>Rp350.000</b><svg class="i"><use href="#i-arrow"/></svg></div>
+<div class="rw"><span class="n">02</span><h4>Jazz di Taman Kota</h4><span>Yogyakarta</span><b>Gratis</b><svg class="i"><use href="#i-arrow"/></svg></div>
+<div class="rw"><span class="n">03</span><h4>Festival Jajanan Malam</h4><span>Surabaya</span><b>Rp50.000</b><svg class="i"><use href="#i-arrow"/></svg></div>
+<div class="rw"><span class="n">04</span><h4>Konferensi Pengembang Nusantara</h4><span>Jakarta</span><b>Rp250.000</b><svg class="i"><use href="#i-arrow"/></svg></div>
+</div>
+</div></div></div>
+<p class="cap">Ponsel: detail acara dan tiket</p>
+<div class="phones" data-skin="s-c"></div>
+</section>
+
+<!-- ================= D ================= -->
+<section class="dir" id="t-d">
+<div class="why">
+<div>
+<h2>D · Blok Warna</h2>
+<p>Halaman disusun sebagai kisi bento: blok besar berwarna merek, foto, dan blok kecil yang masing-masing menjelaskan satu keunggulan (antre adil, QR berganti, bayar QRIS). Ceria dan modern, dan logo (batang warna-warni) menjadi motif grafis di mana-mana.</p>
+<p><b>Referensi:</b> bento grid ala Apple dan Linear, Pitch, Bricolage Grotesque yang hangat. Paling dekat dengan identitas logo yang berwarna.</p>
+<div class="cols2" style="margin-top:12px">
+<div class="good"><b>Kelebihan</b><ul><li>Paling hidup dan ramah untuk anak muda</li><li>Warna merek benar-benar dipakai</li><li>Mudah disusun ulang di ponsel</li></ul></div>
+<div class="bad"><b>Risiko</b><ul><li>Warna jenuh harus diatur ketat agar tidak norak</li><li>Teks di atas oranye, merah muda, dan kuning harus tinta (bukan putih)</li><li>Terasa "startup" dan kurang cocok untuk acara formal</li></ul></div>
+</div>
+</div>
+<dl class="spec">
+<div><dt>Tipografi</dt><dd>Bricolage Grotesque 800 (judul) + DM Sans (teks)</dd></div>
+<div><dt>Warna</dt><dd class="row"><i class="sw" style="background:#F5F6FB"></i><i class="sw" style="background:#1538D6"></i><i class="sw" style="background:#FF5A1F"></i><i class="sw" style="background:#FF2E7E"></i><i class="sw" style="background:#F5B700"></i><i class="sw" style="background:#0E1330"></i></dd></div>
+<div><dt>Bentuk</dt><dd>Sudut sangat bulat (20–30 px), tanpa garis, bidang warna datar</dd></div>
+<div><dt>Gerak</dt><dd>Blok muncul bergantian, blok membesar sedikit saat disorot, angka menghitung naik</dd></div>
+<div><dt>Mode gelap</dt><dd>Latar tinta, blok tetap berwarna, kartu putih jadi biru tua</dd></div>
+</dl>
+</div>
+<p class="cap">Beranda desktop</p>
+<div class="stage"><div class="fitbox"><div class="fit d-d">
+<div class="nav"><div class="brand"><svg class="lg" width="34" height="34"><use href="#logo"/></svg>Golan Event</div><ul><li class="on">Jelajah</li><li>Cari</li><li>Penyelenggara</li><li>Bantuan</li></ul><div class="r"><span class="pill" style="background:#fff">Masuk</span><span class="pill" style="background:var(--yellow)">Jual tiket</span></div></div>
+<div class="bento">
+<div class="t t1"><svg class="wm lg" width="420" height="420"><use href="#logo"/></svg><h2>Semua acara seru, satu tempat.</h2><p>Antre diundi adil, bayar QRIS, tiket langsung di ponsel.</p><div class="sr"><svg class="i"><use href="#i-search"/></svg><span>Cari konser, workshop, kota</span><span class="pill" style="flex:none;background:var(--yellow);color:var(--ink)">Cari</span></div></div>
+<div class="t t2"><img src="../../packages/ui/src/img/festival.jpg" alt=""><div><span class="pill" style="background:var(--pink);color:var(--ink);padding:5px 14px;font-size:13px">Festival</span><b>Pesta Rakyat Akhir Tahun</b><span style="font-size:14px;opacity:.9">6 Mar · Denpasar · Rp200.000</span></div></div>
+<div class="t t3"><div class="ico"><svg class="i"><use href="#i-users"/></svg></div><div><h3>Antre yang adil</h3><p>Urutan diundi, bukan siapa cepat.</p></div></div>
+<div class="t t4"><div class="big">30<small style="font-size:22px;letter-spacing:0"> dtk</small></div><div><h3>QR berganti terus</h3><p>Tangkapan layar tidak berguna.</p></div></div>
+<div class="t t5"><div class="ico"><svg class="i"><use href="#i-qr"/></svg></div><div><h3>Bayar dengan QRIS</h3><p>Status berubah sendiri.</p></div></div>
+<div class="t t6"><div class="ico"><svg class="i"><use href="#i-ticket"/></svg></div><div><h3>Punya acara? Jual tiketnya.</h3><p style="opacity:.8">Mulai jadi penyelenggara</p></div></div>
+</div>
+<div class="sec"><h3>Terbaru</h3><div class="cards">
+<div class="card"><img src="../../packages/ui/src/img/jazz-sm.jpg" alt=""><span class="pr" style="--c:#F5B700">Gratis</span><h4>Jazz di Taman Kota</h4><p><svg class="i"><use href="#i-cal"/></svg>3 Mar · Yogyakarta</p></div>
+<div class="card"><img src="../../packages/ui/src/img/kuliner-sm.jpg" alt=""><span class="pr" style="--c:#FF5A1F">Rp50.000</span><h4>Festival Jajanan Malam</h4><p><svg class="i"><use href="#i-cal"/></svg>4 Mar · Surabaya</p></div>
+<div class="card"><img src="../../packages/ui/src/img/workshop-sm.jpg" alt=""><span class="pr" style="--c:#FF2E7E">Rp250.000</span><h4>Konferensi Pengembang Nusantara</h4><p><svg class="i"><use href="#i-cal"/></svg>5 Mar · Jakarta</p></div>
+</div></div>
+</div></div></div>
+<p class="cap">Ponsel: detail acara dan tiket</p>
+<div class="phones" data-skin="s-d"></div>
+</section>
+
+<!-- ================= PERBANDINGAN ================= -->
+<section class="dir" id="t-z">
+<div class="box" style="margin-top:0">
+<h2>Perbandingan</h2>
+<table>
+<tr><th></th><th>A · Majalah</th><th>B · Tiket Sobek</th><th>C · Sinema Gelap</th><th>D · Blok Warna</th></tr>
+<tr><td><b>Karakter</b></td><td>Tenang, tepercaya</td><td>Berani, unik</td><td>Premium, dramatis</td><td>Ceria, modern</td></tr>
+<tr><td><b>Keterbacaan</b></td><td>Sangat tinggi</td><td>Tinggi</td><td>Tinggi (di atas foto, sedang)</td><td>Tinggi</td></tr>
+<tr><td><b>Cocok untuk dasbor</b></td><td>Sangat cocok</td><td>Cukup (perlu versi tenang)</td><td>Kurang (perlu versi terang)</td><td>Cukup</td></tr>
+<tr><td><b>Bergantung pada foto</b></td><td>Tinggi</td><td>Rendah (kartu sudah kuat)</td><td>Sangat tinggi</td><td>Sedang</td></tr>
+<tr><td><b>Memakai warna logo</b></td><td>Hemat (aksen)</td><td>Sedang</td><td>Hemat (kuning)</td><td>Penuh</td></tr>
+<tr><td><b>Usaha membangun</b></td><td>Rendah-sedang</td><td>Sedang (takik, bayangan)</td><td>Sedang (foto penuh, kaca)</td><td>Sedang (kisi bento)</td></tr>
+<tr><td><b>Risiko "terlihat generik"</b></td><td>Sedang</td><td>Rendah</td><td>Sedang</td><td>Sedang</td></tr>
+</table>
+</div>
+<div class="box">
+<h2>Saran saya</h2>
+<p><b>Pilih A sebagai dasar</b> untuk seluruh aplikasi (beranda, cari, detail, pesanan, dasbor, admin), karena paling jelas dan paling tahan lama. <b>Pinjam dari B</b> untuk halaman tiket (takik dan garis putus-putus), karena di situlah metafora tiket paling bermakna. <b>Pinjam dari C</b> hanya untuk satu hero foto penuh di beranda dan halaman acara. Kalau kamu ingin identitas yang paling berbeda dari kompetitor, pilih B murni.</p>
+<p>Setelah kamu memilih, saya bangun ulang dari nol: token dan komponen dasar lebih dulu, lalu beranda dan detail acara, baru halaman lain. Saya sebaiknya tidak lagi menimpa gaya lama sedikit demi sedikit seperti yang terjadi pada v1, v2, dan v3.</p>
+</div>
+</section>
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('section.dir').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));
+  fit();
+});
+// Scale desktop frames to the available width
+function fit(){document.querySelectorAll('.fitbox').forEach(b=>{const f=b.firstElementChild;const w=b.parentElement.clientWidth-36;const z=Math.min(1,w/1120);f.style.zoom=z;});}
+addEventListener('resize',fit);
+// Deterministic fake QR (decor only: not a real code)
+function qr(seed,n=21){let s=seed,o='';const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+  const fp=(x,y)=>[[0,0],[n-7,0],[0,n-7]].some(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let on;
+    if(fp(x,y)){const [a,b]=[[0,0],[n-7,0],[0,n-7]].find(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);const dx=x-a,dy=y-b;on=dx==0||dx==6||dy==0||dy==6||(dx>=2&&dx<=4&&dy>=2&&dy<=4);}
+    else on=r()>.52;
+    if(on)o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;}
+  return o;}
+document.querySelectorAll('.qrm').forEach(s=>s.innerHTML=qr(7));
+const ic=(n)=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+// Phones
+document.querySelectorAll('.phones').forEach(p=>{const k=p.dataset.skin;
+ p.innerHTML=`
+ <div class="pf"><div class="ph ${k}">
+  <div class="cov"><img src="../../packages/ui/src/img/konser.jpg" alt=""><span class="bk">${ic('back')}</span><span class="tag">Konser</span></div>
+  <div class="bd"><h3 class="ttl">Senandika Malam: Live in Jakarta</h3>
+   <div class="meta">${ic('cal')} Sabtu, 1 Mar 2027 · 19.00 WIB</div>
+   <div class="meta">${ic('pin')} Istora Senayan, Jakarta</div>
+   <p class="desc">Satu malam, formasi lengkap, dan set akustik di akhir acara. Pintu dibuka pukul 17.30.</p>
+   <div class="tier on"><span class="rd"></span><div>Reguler<small>Sisa 214 tiket</small></div><b>Rp350.000</b></div>
+   <div class="tier"><span class="rd"></span><div>VIP<small>Sisa 38 tiket</small></div><b>Rp900.000</b></div></div>
+  <div class="bar"><div><small>Total</small><b>Rp350.000</b></div><button>Beli tiket</button></div>
+ </div></div>
+ <div class="pf"><div class="ph ${k} tk">
+  <div class="hd">Tiket saya<span>Aktif</span></div>
+  <div class="tcard"><h4>Senandika Malam: Live in Jakarta</h4><p>Sabtu, 1 Mar 2027 · Istora Senayan</p>
+   <div class="qrw"><svg class="ring" viewBox="0 0 250 250"><circle cx="125" cy="125" r="118" fill="none" stroke="var(--bc)" stroke-width="6" opacity=".5"/><circle cx="125" cy="125" r="118" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="742" stroke-dashoffset="260" transform="rotate(-90 125 125)"/></svg>
+    <svg class="qr" viewBox="0 0 21 21" fill="#0E1330">${qr(11)}</svg></div>
+   <div class="row3"><div><small>Pemegang</small><b>Rani A.</b></div><div><small>Tiket</small><b>Reguler</b></div><div><small>Kode</small><b>GLN-7F3K</b></div></div></div>
+  <p class="hint">${ic('clock')} Kode berganti dalam 18 dtk</p>
+ </div></div>`;});
+fit();
+</script>
+</body>
+</html>

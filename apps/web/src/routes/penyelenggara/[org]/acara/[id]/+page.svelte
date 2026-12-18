@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import EventFields from '#lib/components/EventFields.svelte';
+	import Icon from '@golan/ui/Icon.svelte';
 	import { formatPrice, formatRupiah, formatShort, isoToLocal, orderLabel } from '@golan/ui/format';
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
@@ -26,7 +27,8 @@
 
 <div class="row">
 	<a class="btn ghost" href="/acara/{ev.slug}">Lihat halaman publik</a>
-	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/checkin">Check-in</a>
+	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/checkin"><Icon name="scan" size={18} /> Check-in</a>
+	<a class="btn ghost" href="/penyelenggara/{ev.organizationId}/acara/{ev.id}/peserta"><Icon name="users" size={18} /> Peserta</a>
 	{#if draft}
 		<form method="POST" action="?/publish" use:enhance><button class="btn">Tayangkan</button></form>
 	{/if}
@@ -61,7 +63,7 @@
 					</tbody>
 				</table>
 			</div>
-			{#if data.sales.nextPageToken}<a href="?halaman={encodeURIComponent(data.sales.nextPageToken)}">Pesanan sebelumnya →</a>{/if}
+			{#if data.sales.nextPageToken}<a href="?halaman={encodeURIComponent(data.sales.nextPageToken)}">Pesanan sebelumnya <Icon name="arrow-right" size={16} /></a>{/if}
 		{:else}
 			<p class="muted">Belum ada pesanan.</p>
 		{/if}

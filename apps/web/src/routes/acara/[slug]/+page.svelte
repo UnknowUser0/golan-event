@@ -5,7 +5,8 @@
 	import Icon from '@golan/ui/Icon.svelte';
 	import Words from '@golan/ui/Words.svelte';
 	import { reveal } from '@golan/ui/motion';
-	import { placeholderCover, burst3d } from '@golan/ui/images';
+	import { placeholderCover } from '@golan/ui/images';
+	import Logo from '@golan/ui/Logo.svelte';
 	const tones = ['biru', 'pink', 'sun', 'oranye'];
 	let { data, form } = $props();
 	const ev = $derived(data.ev);
@@ -39,10 +40,10 @@
 			<img class="cover" src={data.cover} alt="" width="1600" height="900" />
 		{:else}
 			<img class="cover" src={placeholderCover(ev.category, ev.id)} alt="" width="1600" height="900" />
-			<img class="art parallax" src={burst3d} alt="" width="900" height="900" />
+			<div class="art parallax" aria-hidden="true"><Logo size={240} word={false} /></div>
 		{/if}
 		<div class="title">
-			<p class="chip org">{data.org.name}</p>
+			<a class="chip org" href="/o/{data.org.id}">{data.org.name}</a>
 			<h1><Words text={ev.title} /></h1>
 			<p class="muted">{ev.summary}</p>
 		</div>
@@ -60,6 +61,26 @@
 					<p class="fact"><span class="fi"><Icon name="pin" size={20} /></span><span><strong>{ev.venue?.name}</strong><br />{ev.venue?.address}<br />{ev.venue?.city}</span></p>
 				{/if}
 			</section>
+			{#if ev.speakers?.length}
+				<section class="card" use:reveal>
+					<h2>Pengisi acara</h2>
+					<ul class="people">
+						{#each ev.speakers as s}
+							<li><span class="av" aria-hidden="true"><Icon name="mic" size={20} /></span><div><strong>{s.name}</strong>{#if s.title}<span class="muted"> · {s.title}</span>{/if}{#if s.bio}<p class="muted">{s.bio}</p>{/if}</div></li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+			{#if ev.rundown?.length}
+				<section class="card" use:reveal>
+					<h2>Rundown</h2>
+					<ol class="run">
+						{#each ev.rundown as r}
+							<li><time>{formatTime(r.startsAt, tz)}</time><div><strong>{r.title}</strong>{#if r.description}<p class="muted">{r.description}</p>{/if}</div></li>
+						{/each}
+					</ol>
+				</section>
+			{/if}
 			{#if ev.description}
 				<section class="card desc" use:reveal>
 					<h2>Tentang acara</h2>
@@ -131,15 +152,22 @@
 
 <style>
 	.head-hero { padding: 0; min-height: 220px; display: flex; align-items: flex-end; }
-	.head-hero .art { position: absolute; right: -60px; top: -50px; width: 300px; pointer-events: none; z-index: 1; opacity: 0.9; }
+	.head-hero .art { position: absolute; right: -60px; top: -50px; color: #fff; pointer-events: none; z-index: 1; opacity: 0.95; }
 	.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }
 	.head-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(14 19 48 / 0.92), rgb(14 19 48 / 0.2) 70%); }
 	.title { z-index: 1; }
 	.title { position: relative; padding: var(--space-8) var(--space-6) var(--space-6); max-width: 46rem; }
 	.title h1 { color: var(--color-on-hero); font-size: clamp(1.9rem, 6vw, 3rem); }
+	.people, .run { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+	.people li { display: flex; gap: var(--space-3); }
+	.av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--merah-muda); color: var(--tinta); }
+	.run li { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--space-3); border-left: 3px solid var(--kuning); padding-left: var(--space-3); }
+	.run time { font-family: var(--font-display); font-weight: 800; }
+	.people p, .run p { margin: 2px 0 0; }
 	.fact { display: flex; gap: var(--space-3); align-items: flex-start; }
 	.fi { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
 	.side { position: sticky; top: 84px; }
+	a.org { text-decoration: none; }
 	.org { background: var(--kuning); color: var(--tinta); border: 0; margin-bottom: var(--space-3); }
 	.go { width: 100%; margin-bottom: var(--space-4); }
 	.status { margin: var(--space-1) 0 0 var(--space-4); }

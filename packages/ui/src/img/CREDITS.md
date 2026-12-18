@@ -8,4 +8,4 @@ Photos are from Unsplash, free under the [Unsplash License](https://unsplash.com
 - `workshop`: "People gathered in a modern cafe with concrete floors", Allen Boguslavsky (https://unsplash.com/photos/XM_qzmWSz-Q)
 - `kuliner`: "Group of people standing in front of food stall counter", Nathan Dumlao (https://unsplash.com/photos/66RxrYlPShI)
 
-`burst3d.png` is rendered in Blender from the logo geometry (own work).
+(The earlier Blender 3D render of the logo was dropped: the logo stays flat.)

@@ -43,6 +43,8 @@ export type GolanEvent = {
 	status: EventStatus;
 	tiers: Tier[];
 	waitingRoom: boolean;
+	rundown?: { startsAt: string; endsAt: string; title: string; description: string }[];
+	speakers?: { name: string; title: string; bio: string; photoMediaId: string }[];
 	/** Set by a super admin when the event is hidden. */
 	moderationReason?: string;
 };

@@ -5,6 +5,9 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
 	margin: 0;
+	/* dotted paper: one static gradient tile, no repaint on scroll */
+	background-image: radial-gradient(var(--color-dot) 1.2px, transparent 1.3px);
+	background-size: 24px 24px;
 	font-family: var(--font-sans);
 	font-size: var(--text-base);
 	line-height: var(--leading-normal);
@@ -13,7 +16,7 @@ body {
 }
 img { max-width: 100%; display: block; }
 a { color: var(--color-link); }
-h1, h2, h3 { line-height: var(--leading-tight); margin: 0 0 var(--space-3); font-family: var(--font-display); letter-spacing: -0.01em; }
+h1, h2, h3 { line-height: var(--leading-tight); margin: 0 0 var(--space-3); font-family: var(--font-display); letter-spacing: -0.03em; }
 h1 { font-size: var(--text-xl); font-weight: var(--weight-extrabold); }
 h2 { font-size: var(--text-lg); font-weight: var(--weight-extrabold); }
 h3 { font-size: var(--text-base); font-weight: var(--weight-extrabold); }
@@ -32,6 +35,11 @@ p { margin: 0 0 var(--space-3); }
 	padding: var(--space-4);
 }
 .grid > div { display: flex; }
+/* polaroid tilt: each card in a grid leans a little differently (read by EventCard) */
+.grid > div:nth-child(4n+1) { --tilt: -1.6deg; --lift: 0px; }
+.grid > div:nth-child(4n+2) { --tilt: 1.2deg; --lift: 14px; }
+.grid > div:nth-child(4n+3) { --tilt: -0.8deg; --lift: 0px; }
+.grid > div:nth-child(4n+4) { --tilt: 1.8deg; --lift: 8px; }
 .grid > div > a.card { flex: 1; }
 .stack > * + * { margin-top: var(--space-4); }
 .grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -45,7 +53,7 @@ p { margin: 0 0 var(--space-3); }
 	font: inherit; font-weight: var(--weight-extrabold); text-decoration: none; cursor: pointer;
 	transition: filter var(--duration-fast) var(--ease-out);
 }
-.btn:hover { filter: brightness(1.15); }
+.btn:hover { filter: brightness(1.12); transform: translateY(-2px) rotate(-1deg); }
 .btn.pink { background: var(--merah-muda); color: var(--tinta); }
 .btn.sun { background: var(--kuning); color: var(--tinta); }
 .btn.big { min-height: 56px; padding: 0 var(--space-6); font-size: var(--text-lg); }
@@ -113,7 +121,8 @@ th, td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var
 	border-radius: var(--radius-pill); background: var(--color-surface); border: 1px solid var(--color-border);
 	font-weight: var(--weight-bold); font-size: var(--text-xs);
 }
-.display { font-family: var(--font-display); font-weight: var(--weight-extrabold); letter-spacing: -0.02em; }
+.display { font-family: var(--font-display); font-weight: var(--weight-extrabold); letter-spacing: -0.035em; }
+.hand { font-family: var(--font-hand); font-weight: 700; letter-spacing: 0; line-height: 1; }
 .live::before {
 	content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
 	background: var(--merah-muda); margin-right: var(--space-2); animation: golan-pulse 1.6s infinite;
@@ -180,7 +189,7 @@ a { text-underline-offset: 3px; }
 [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease-out) var(--d, 0ms), transform 0.7s var(--ease-out) var(--d, 0ms); }
 [data-reveal].in { opacity: 1; transform: none; }
 .btn, .pill, .chip { transition: transform var(--duration-base) var(--ease-out), filter var(--duration-fast), box-shadow var(--duration-base) var(--ease-out), background var(--duration-fast); }
-.btn:active, .pill:active { transform: scale(0.97); }
+.btn:active, .pill:active { transform: scale(0.97); rotate: 0deg; }
 a.pill:hover, button.pill:hover { transform: translateY(-2px); }
 .btn .ico { transition: transform var(--duration-base) var(--ease-out); }
 .btn:hover .ico { transform: translateX(3px); }

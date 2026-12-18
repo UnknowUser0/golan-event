@@ -5,8 +5,9 @@ import festivalSm from './img/festival-sm.jpg';
 import jazzSm from './img/jazz-sm.jpg';
 import workshopSm from './img/workshop-sm.jpg';
 import kulinerSm from './img/kuliner-sm.jpg';
-export { default as burst3d } from './img/burst3d.png';
 export const heroPhoto = konser;
+/** The three photos pinned on the home hero. */
+export const collage = { festival: festivalSm, konser: konserSm, jazz: jazzSm };
 const BY_CATEGORY: [RegExp, string][] = [
 	[/musik|konser|band|pop|rock|dj/i, konserSm],
 	[/jazz|akustik|orkestra/i, jazzSm],

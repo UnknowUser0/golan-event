@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Upload from '#lib/components/Upload.svelte';
+	import Icon from '@golan/ui/Icon.svelte';
 	import { formatRupiah, formatShort } from '@golan/ui/format';
 	let { data, form } = $props();
 	const owner = $derived(data.role === 'ROLE_OWNER');
@@ -10,7 +11,6 @@
 		KYC_STATUS_APPROVED: ['Terverifikasi', 'good'],
 		KYC_STATUS_REJECTED: ['Ditolak, ajukan ulang', 'urgent']
 	};
-	const roleName: Record<string, string> = { ROLE_OWNER: 'Pemilik', ROLE_STAFF_CHECKIN: 'Staf check-in', ROLE_FINANCE: 'Keuangan' };
 	const statusName: Record<string, string> = { EVENT_STATUS_DRAFT: 'Draf', EVENT_STATUS_PUBLISHED: 'Tayang', EVENT_STATUS_CANCELLED: 'Dibatalkan' };
 	const k = $derived(kyc[data.org.kycStatus] ?? ['', '']);
 </script>
@@ -91,41 +91,9 @@
 	</section>
 {/if}
 
-<section class="card">
-	<h2>Tim</h2>
-	<table>
-		<thead><tr><th>Nama</th><th>Peran</th><th><span class="sr-only">Aksi</span></th></tr></thead>
-		<tbody>
-			{#each data.members as m (m.userId)}
-				<tr>
-					<td>{m.name || m.email}<br /><span class="muted">{m.email}</span></td>
-					<td>{roleName[m.role]}</td>
-					<td>
-						{#if owner}
-							<form method="POST" action="?/removeMember" use:enhance>
-								<input type="hidden" name="userId" value={m.userId} />
-								<button class="btn danger" aria-label="Keluarkan {m.name || m.email}">Keluarkan</button>
-							</form>
-						{/if}
-					</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
-	{#if owner}
-		<form method="POST" action="?/addMember" use:enhance class="cols">
-			<div class="field"><label for="email">Email (sudah pernah masuk)</label><input id="email" name="email" type="email" required maxlength="254" /></div>
-			<div class="field">
-				<label for="role">Peran</label>
-				<select id="role" name="role">
-					<option value="ROLE_STAFF_CHECKIN">Staf check-in</option>
-					<option value="ROLE_FINANCE">Keuangan</option>
-					<option value="ROLE_OWNER">Pemilik</option>
-				</select>
-			</div>
-			<button class="btn soft">Tambah anggota</button>
-		</form>
-	{/if}
+<section class="card row spread">
+	<div><h2>Tim</h2><p class="muted">{data.members.length} anggota. Atur peran dan undang staf check-in.</p></div>
+	<a class="btn soft" href="/penyelenggara/{data.org.id}/tim">Kelola tim <Icon name="arrow-right" size={18} /></a>
 </section>
 
 <style>
@@ -137,5 +105,4 @@
 	section { margin-top: var(--space-4); }
 	.cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-top: var(--space-4); }
 	.cols .field { margin: 0; }
-	td form { margin: 0; }
 </style>

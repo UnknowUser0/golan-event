@@ -12,8 +12,9 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
+		"@fontsource/bricolage-grotesque": "^5.3.2",
+		"@fontsource/caveat": "^5.3.1",
 		"@fontsource/plus-jakarta-sans": "^5.3.1",
-		"@fontsource/syne": "^5.3.1",
 		"@logto/sveltekit": "^1.1.2",
 		"@sentry/node": "^11.28.0",
 		"centrifuge": "^5.8.0",

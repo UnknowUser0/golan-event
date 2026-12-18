@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golan Event: empat arah beranda, satu halaman penuh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Geist:wght@400;500;600&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F5FA;--ink:#0E1330;--blue:#1538D6;--pink:#FF2E7E;--orange:#FF5A1F;--yellow:#F5B700;--white:#fff;--mute:#4A5070;--on-ink-mute:#B9BEDB;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html,body{overflow-x:clip}
+body{font:400 16px/1.55 "Manrope",system-ui,sans-serif;background:#E6E8F1;color:var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- document chrome ---------- */
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 0}
+.top h1{font:800 34px/1.1 Manrope;letter-spacing:-.02em;text-wrap:balance}
+.top p{color:var(--mute);max-width:72ch;margin-top:8px}
+.tabs{position:sticky;top:0;z-index:50;background:#E6E8F1;padding:12px 20px}
+.tabs div{max-width:1180px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:700 15px Manrope;padding:10px 18px;min-height:44px;border-radius:99px;border:1px solid #9aa0bb;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dir{display:none}.dir.on{display:block}
+.note{max-width:1180px;margin:0 auto 16px;padding:0 20px;display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.note>div{background:#fff;border-radius:14px;padding:18px 20px;font-size:15px}
+.note h2{font:800 24px/1.1 Manrope;letter-spacing:-.02em;margin-bottom:8px}
+.note b{font-weight:700}
+.note ul{margin:6px 0 0 18px}
+.note dl{display:grid;gap:8px}.note dt{font-weight:700}.note dd{color:var(--mute)}
+.frame{max-width:1440px;margin:0 auto 40px;background:#fff;box-shadow:0 24px 60px -30px #000a}
+iframe{display:block;width:100%;border:0;background:var(--paper)}
+@media(max-width:900px){.note{grid-template-columns:1fr}}
+
+/* ---------- shared bits inside previews ---------- */
+.wx{max-width:1120px;margin-inline:auto;padding-inline:clamp(20px,4vw,64px)}
+.pg{position:relative;overflow-x:clip}
+.pg h1,.pg h2,.pg h3{text-wrap:balance;overflow-wrap:break-word;min-width:0}
+.pg p{text-wrap:pretty}
+.pg .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:10px;font:700 17px var(--f);cursor:pointer;text-decoration:none;transition:transform .2s var(--ease)}
+.pg .btn:hover{transform:translateY(-2px)}
+.pg .find{display:flex;gap:8px;padding:6px;background:#fff;border:2px solid var(--ink);border-radius:16px;max-width:540px;color:var(--ink)}
+.pg .find label{flex:1;display:flex;align-items:center;gap:10px;padding-left:12px;min-width:0;color:var(--mute)}
+.pg .find input{flex:1;min-width:0;border:0;background:transparent;font:500 17px var(--f);color:var(--ink);outline:0;height:48px}
+.pg .find input::placeholder{color:var(--mute)}
+.pg .find:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.pg nav ul{list-style:none;padding:0;display:flex;gap:4px}
+.pg .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
+.faqx details{border-top:1px solid var(--line,#C9CCDD);padding:20px 0}
+.faqx details:last-child{border-bottom:1px solid var(--line,#C9CCDD)}
+.faqx summary{display:flex;justify-content:space-between;gap:24px;align-items:center;cursor:pointer;list-style:none;font-weight:700;font-size:19px}
+.faqx summary::-webkit-details-marker{display:none}
+.faqx summary .i{transition:transform .3s var(--ease)}
+.faqx details[open] summary .i{transform:rotate(45deg)}
+.faqx details p{margin-top:10px;color:var(--mute);max-width:56ch}
+.ftx{padding-block:72px 32px}
+.ftx .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+.ftx p{margin-top:14px;max-width:26ch;opacity:.75}
+.ftx h3{font-size:15px;font-weight:600;opacity:.7;margin-bottom:12px;line-height:1.3;letter-spacing:0}
+.pg .ftx ul{list-style:none;padding:0;display:grid;gap:8px}
+.ftx .brand{white-space:nowrap}
+.ftx a{text-decoration:none}.ftx a:hover{text-decoration:underline}
+.ftx .fine{margin-top:56px;padding-top:24px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:14px;opacity:.8}
+@media(max-width:900px){.ftx .cols{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* =================== B  LOKET =================== */
+.b{--f:"Space Grotesk";--line:#C9CCDD;font:500 17px/1.5 var(--f);color:var(--ink);background:var(--paper)}
+.b h1,.b h2,.b h3{font-weight:700;letter-spacing:-.035em;line-height:.95}
+.b .mono{font-family:"JetBrains Mono",monospace;font-weight:700}
+.b .nav{position:absolute;z-index:5;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:28px;padding:8px 8px 8px 20px;border-radius:99px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);white-space:nowrap;font-size:15px}
+.b .nav a.o{padding:10px 20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.b .nav li a{display:block;padding:8px 14px;border-radius:99px;text-decoration:none}
+.b .btn{background:var(--ink);color:#fff}
+.b .hero{background:var(--orange);padding:120px 0 80px;min-height:800px;display:flex;align-items:center}
+.b .hero .wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;width:100%}
+.b .hero h1{font-size:clamp(56px,7.6vw,108px)}
+.b .hero .lede{margin:24px 0 28px;font-size:20px;max-width:28ch}
+.b .tk{position:relative;background:#fff;border-radius:20px;transform:rotate(-3deg);box-shadow:0 36px 60px -36px rgba(14,19,48,.7);max-width:430px;margin-inline:auto}
+.b .tk .pic{height:230px;border-radius:20px 20px 0 0;overflow:hidden}
+.b .tk .pic img{width:100%;height:100%;object-fit:cover}
+.b .tk .bd{padding:20px 26px 22px}
+.b .tk h3{font-size:34px;margin-bottom:14px}
+.b .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px;color:var(--mute)}
+.b .facts b{display:block;font-size:17px;color:var(--ink)}
+.b .perf{position:relative;margin:0 22px;border-top:3px dashed var(--line)}
+.b .perf:before,.b .perf:after{content:"";position:absolute;top:-21px;width:40px;height:40px;border-radius:50%;background:var(--orange)}
+.b .perf:before{left:-42px}.b .perf:after{right:-42px}
+.b .stub{display:flex;gap:20px;align-items:center;padding:20px 26px 24px}
+.b .stub svg{width:84px;height:84px;fill:var(--ink)}
+.b .stub small{display:block;font-size:13px;color:var(--mute)}
+.b .stub .sn{font-size:26px;letter-spacing:.02em}
+.b section.s{padding-block:clamp(64px,8vw,104px)}
+.b h2{font-size:clamp(44px,5.6vw,76px)}
+.b .hd{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px}
+.b .hd a{font-weight:700;padding-bottom:6px}
+.b .rows{display:grid;gap:16px}
+.b .row{position:relative;display:grid;grid-template-columns:130px minmax(0,1fr) 170px;align-items:center;background:#fff;border-radius:16px;text-decoration:none;transition:transform .3s var(--ease)}
+.b .row:hover{transform:translateX(6px)}
+.b .row .dt{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);color:var(--on,var(--ink));border-radius:16px 0 0 16px;padding:16px 0}
+.b .row .dt b{font-size:56px;line-height:1;letter-spacing:-.04em}
+.b .row .dt span{font-size:15px;font-weight:700}
+.b .row .in{padding:20px 28px}
+.b .row h3{font-size:34px;margin-bottom:6px}
+.b .row .in p{color:var(--mute)}
+.b .row .pr{align-self:stretch;display:flex;align-items:center;justify-content:center;border-left:3px dashed var(--line);font-size:19px;text-align:center;padding:0 12px}
+.b .row:before,.b .row:after{content:"";position:absolute;left:109px;width:42px;height:42px;border-radius:50%;background:var(--paper)}
+.b .row:before{top:-22px}.b .row:after{bottom:-22px}
+.b .row .pr:before{content:none}
+.b .steps{background:var(--blue);color:#fff}
+.b .steps h2{margin-bottom:40px;max-width:14ch}
+.b .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.b .t3{position:relative;background:#fff;color:var(--ink);border-radius:18px;padding:28px 28px 32px}
+.b .t3:before,.b .t3:after{content:"";position:absolute;top:92px;width:34px;height:34px;border-radius:50%;background:var(--blue)}
+.b .t3:before{left:-17px}.b .t3:after{right:-17px}
+.b .t3 .v{font-size:clamp(52px,6vw,76px);line-height:1;letter-spacing:-.03em;margin-bottom:26px;padding-bottom:22px;border-bottom:3px dashed var(--line)}
+.b .t3 h3{font-size:30px;margin-bottom:6px}
+.b .t3 p{color:var(--mute)}
+.b .org{background:var(--yellow)}
+.b .org .wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start}
+.b .org .lede{font-size:20px;margin:20px 0 28px;max-width:30ch}
+.b .org dl{display:grid;gap:24px}
+.b .org dt{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.b .org dd{margin-top:2px;max-width:40ch}
+.b .faq .wx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.b .faq{--line:var(--ink)}
+.b .end{background:var(--orange)}
+.b .end h2{font-size:clamp(56px,8.4vw,120px);max-width:12ch;margin-bottom:32px}
+.b .ftx{background:var(--ink);color:#fff}
+@media(max-width:900px){.b .hero .wx,.b .org .wx,.b .faq .wx,.b .tri{grid-template-columns:minmax(0,1fr)}.b .nav ul{display:none}.b .row{grid-template-columns:90px minmax(0,1fr)}.b .row .pr{display:none}.b .row:before,.b .row:after{left:69px}}
+
+/* =================== C  SINEMA =================== */
+.c{--f:"Geist";--line:#2A3058;--mute:#A9AECB;font:400 17px/1.55 var(--f);background:#0B0F24;color:#F3F4FA}
+.c h1,.c h2,.c h3{font-weight:600;letter-spacing:-.045em;line-height:.94}
+.c .btn{background:var(--yellow);color:var(--ink)}
+.c .hero{position:relative;height:min(100vh,860px);min-height:720px;overflow:hidden}
+.c .hero .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--ease)}
+.c .hero .bgp.on{opacity:1}
+.c .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,36,.55),rgba(11,15,36,.05) 30%,rgba(11,15,36,.6) 68%,#0B0F24)}
+.c .nav{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:28px;padding:8px 8px 8px 20px;border-radius:99px;background:rgba(20,26,58,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);font-size:15px;white-space:nowrap}
+.c .nav li a{display:block;padding:8px 14px;border-radius:99px;text-decoration:none;color:#DADDF0}
+.c .nav a.o{padding:10px 20px;border-radius:99px;background:#F3F4FA;color:var(--ink);font-weight:600;text-decoration:none}
+.c .hero .txt{position:absolute;z-index:2;left:0;right:0;bottom:64px}
+.c .hero h1{font-size:clamp(76px,10vw,140px);max-width:9ch}
+.c .hero .lede{margin:22px 0 28px;font-size:20px;max-width:32ch;color:#DADDF0}
+.c .hero .act{display:flex;gap:20px;align-items:center}
+.c .hero .act a.g{font-weight:600;text-decoration:underline;text-underline-offset:6px}
+.c .glass{position:absolute;z-index:2;right:clamp(20px,4vw,64px);bottom:64px;width:300px;padding:20px;border-radius:18px;background:rgba(20,26,58,.6);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16)}
+.c .glass small{color:var(--mute);font-size:14px}
+.c .glass b{display:block;font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:6px 0 12px}
+.c .glass div{display:flex;justify-content:space-between;font-size:15px;color:#DADDF0}
+.c section.s{padding-block:clamp(64px,8vw,104px)}
+.c h2{font-size:clamp(44px,5.6vw,76px)}
+.c .hd{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px;gap:24px}
+.c .hd p{color:var(--mute);max-width:34ch}
+.c .rw{display:grid;grid-template-columns:96px minmax(0,1fr) 170px 150px;gap:20px;align-items:center;padding:26px 0;border-top:1px solid var(--line);text-decoration:none;transition:padding .35s var(--ease),background .35s}
+.c .rw:last-child{border-bottom:1px solid var(--line)}
+.c .rw:hover,.c .rw:focus-visible{padding-left:16px;background:rgba(255,255,255,.04)}
+.c .rw .d{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.c .rw .d small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:4px}
+.c .rw h3{font-size:clamp(30px,3.6vw,48px)}
+.c .rw span.kt{color:var(--mute)}
+.c .rw b{text-align:right;font-weight:500}
+.c .num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.c .num>div{padding:40px 32px 40px 0;border-right:1px solid var(--line)}
+.c .num>div+div{padding-left:32px}
+.c .num>div:last-child{border-right:0}
+.c .num .v{font-size:clamp(64px,8vw,112px);font-weight:600;letter-spacing:-.05em;line-height:.9;margin-bottom:20px}
+.c .num h3{font-size:28px;margin-bottom:8px}
+.c .num p{color:var(--mute);max-width:30ch}
+.c .org{position:relative;overflow:hidden}
+.c .org img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.8)}
+.c .org:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0B0F24 12%,rgba(11,15,36,.55) 60%,rgba(11,15,36,.2))}
+.c .org .wx{position:relative;z-index:1;padding-block:clamp(88px,10vw,150px)}
+.c .org h2{max-width:12ch;margin-bottom:20px}
+.c .org .lede{font-size:20px;max-width:32ch;margin-bottom:28px;color:#DADDF0}
+.c .org ul{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:10px;max-width:42ch}
+.c .org li{padding-left:22px;position:relative}
+.c .org li:before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--yellow)}
+.c .faq .wx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.c .end h2{font-size:clamp(56px,8.4vw,120px);max-width:12ch;margin-bottom:32px}
+.c .ftx{background:#070A19;color:#F3F4FA}
+@media(max-width:900px){.c .faq .wx{grid-template-columns:1fr}.c .num{grid-template-columns:1fr}.c .nav ul,.c .glass{display:none}.c .rw{grid-template-columns:70px minmax(0,1fr)}.c .rw .kt,.c .rw b{display:none}}
+
+/* =================== D  KALENDER =================== */
+.k{--f:"Manrope";--line:#D5D8E8;font:500 17px/1.55 var(--f);background:#fff;color:var(--ink)}
+.k h1,.k h2,.k h3{font-weight:800;letter-spacing:-.04em;line-height:.96}
+.k .btn{background:var(--ink);color:#fff}
+.k .nav{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:22px 0}
+.k .nav ul{margin-left:auto}
+.k .nav li a{display:block;padding:8px 14px;border-radius:99px;text-decoration:none;font-weight:600}
+.k .nav a.o{padding:10px 20px;border-radius:99px;background:var(--yellow);color:var(--ink);font-weight:800;text-decoration:none}
+.k .hero{padding:48px 0 48px}
+.k .hero .wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end}
+.k .hero h1{font-size:clamp(52px,6.4vw,92px)}
+.k .hero .lede{font-size:20px;color:var(--mute);margin-bottom:24px;max-width:28ch}
+.k .cal{padding-bottom:48px}
+.k .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.k .calh h2{font-size:clamp(36px,4vw,52px)}
+.k .calh .nv{display:flex;gap:8px}
+.k .calh button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.k .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.k .wd{padding:10px 12px;font-weight:700;font-size:14px;color:var(--mute);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper)}
+.k .day{min-height:112px;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.k .day>i{font-style:normal;font-weight:700;font-size:14px;color:var(--mute)}
+.k .day.out{background:var(--paper)}
+.k .ev{display:block;text-align:left;border:0;border-radius:8px;padding:7px 9px;background:var(--c);color:var(--on,var(--ink));font:700 13px/1.2 var(--f);cursor:pointer;transition:transform .25s var(--ease)}
+.k .ev:hover{transform:translateY(-2px)}
+.k .ev[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.k .pick{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:28px;align-items:center;margin-top:24px;padding:16px;border:2px solid var(--ink);border-radius:20px}
+.k .pick img{width:200px;height:132px;object-fit:cover;border-radius:12px}
+.k .pick h3{font-size:clamp(28px,3vw,40px);margin-bottom:6px}
+.k .pick p{color:var(--mute)}
+.k .pick .pr{font-weight:800;font-size:22px;margin-right:12px}
+.k section.s{padding-block:clamp(64px,8vw,104px)}
+.k h2{font-size:clamp(44px,5.4vw,72px)}
+.k .tl{list-style:none;padding:0;margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.k .tl li{border-top:4px solid var(--c);padding-top:20px}
+.k .tl .n{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--c);color:var(--on,var(--ink));font-weight:800;margin-bottom:16px}
+.k .tl h3{font-size:34px;margin-bottom:8px}
+.k .tl p{color:var(--mute);max-width:30ch;min-height:4.7em}
+.k .tl .live{font-weight:800;font-size:26px;margin-top:16px;letter-spacing:-.03em}
+.k .orgbox{background:var(--blue);color:#fff;border-radius:32px;padding:clamp(32px,5vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.k .orgbox .btn{background:var(--yellow);color:var(--ink)}
+.k .orgbox h2{margin-bottom:20px}
+.k .orgbox .lede{font-size:20px;margin-bottom:28px;opacity:.9;max-width:28ch}
+.k .orgbox dl{display:grid;gap:22px}
+.k .orgbox dt{font-weight:800;font-size:21px;letter-spacing:-.02em}
+.k .orgbox dd{opacity:.85;max-width:38ch}
+.k .faq .wx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.k .end h2{font-size:clamp(56px,8.4vw,120px);max-width:12ch;margin-bottom:32px}
+.k .ftx{background:var(--paper)}
+@media(max-width:900px){.k .hero .wx,.k .orgbox,.k .faq .wx,.k .tl{grid-template-columns:minmax(0,1fr)}.k .pick{grid-template-columns:1fr}.k .nav ul{display:none}.k .day{min-height:80px}.k .ev{font-size:11px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="logo" viewBox="40 40 840 840"><g stroke-width="66" stroke-linecap="round" fill="none">
+  <path d="M305 95 385 285" stroke="#FF2E7E"/><path d="M455 145v125" stroke="#F5B700"/><path d="M582 583l90 89" stroke="#FF5A1F"/><path d="M622 525l195 80" stroke="#1538D6"/><path d="M555 455h255" stroke="currentColor"/><path d="M525 622l80 193" stroke="#FF2E7E"/><path d="M455 632v133" stroke="#F5B700"/><path d="M305 815l80-193" stroke="#1538D6"/><path d="M237 672l90-89" stroke="#FF5A1F"/><path d="M93 605l194-80" stroke="#FF2E7E"/><path d="M145 455h130" stroke="#F5B700"/><path d="M93 305l194 80" stroke="#1538D6"/><path d="M237 235l90 90" stroke="#FF5A1F"/>
+  <circle cx="455" cy="455" r="50" fill="#FF2E7E" stroke="none"/></g></symbol>
+ <symbol id="s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+ <symbol id="r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="top">
+ <h1>Empat arah beranda, masing-masing satu halaman penuh</h1>
+ <p>Setiap pratinjau di bawah adalah beranda desktop utuh dari navbar sampai footer, bisa digulir dan diklik. Semuanya ditulis menurut aturan hallmark, frontend-design, dan landing-page-design: tanpa eyebrow, tanpa label kapital, tanpa satu kata berwarna di judul, tanpa angka karangan, satu tombol utama, hero muat di 1280×800. Data acara hanyalah contoh.</p>
+</div>
+<div class="tabs"><div role="group" aria-label="Pilih arah">
+ <button aria-pressed="true" data-t="a">1 Dinding Poster</button>
+ <button aria-pressed="false" data-t="b">2 Loket</button>
+ <button aria-pressed="false" data-t="c">3 Sinema</button>
+ <button aria-pressed="false" data-t="d">4 Kalender</button>
+</div></div>
+
+<!-- ============ 1 ============ -->
+<section class="dir on" id="t-a">
+ <div class="note"><div><h2>1 Dinding Poster</h2><p>Foto acara diberi duotone warna merek dan ditempel seperti poster di tembok kota. Satu hal yang paling diingat: tiket hidup di hero, QR berganti tiap 30 detik sementara cincin dari 12 batang logo padam satu per satu. Sisanya sengaja tenang: satu huruf (Archivo), satu tombol kuning.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Kamu ingin identitas yang paling dekat ke logo berwarna, dan foto acara jadi pusat perhatian.</dd><dt>Risiko</dt><dd>Warna jenuh perlu dijaga; teks di atas pink, oranye, dan kuning harus selalu tinta.</dd></dl></div></div>
+ <div class="frame"><iframe id="fa" src="beranda-v5.html" title="Pratinjau 1 Dinding Poster" scrolling="no"></iframe></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="dir" id="t-b">
+ <div class="note"><div><h2>2 Loket</h2><p>Seluruh halaman dibuat dari karcis: tiket putih bergerigi di atas latar jingga, kode dan harga dalam huruf mesin cetak (monospace dipakai karena memang bahan karcis). Hal yang paling diingat: satu tiket raksasa miring di hero lengkap dengan garis sobek dan stub QR. Daftar acara, langkah, dan semuanya berupa karcis dengan takik.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Kamu ingin merek yang tidak bisa tertukar dan langsung terbaca sebagai "tiket".</dd><dt>Risiko</dt><dd>Takik dan garis putus harus dijaga di semua latar, termasuk mode gelap. Dasbor perlu versi yang lebih tenang.</dd></dl></div></div>
+ <div class="frame"><div class="pg b">
+  <header class="nav"><a class="brand" href="#"><svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>Golan Event</a><nav aria-label="Utama"><ul><li><a href="#">Jelajah</a></li><li><a href="#">Kota</a></li><li><a href="#">Penyelenggara</a></li><li><a href="#">Bantuan</a></li></ul></nav><a class="o" href="#">Masuk</a></header>
+  <section class="hero"><div class="wx">
+   <div><h1>Satu tiket. Satu pintu.</h1><p class="lede">QR tiketmu berganti tiap 30 detik, jadi tangkapan layar tidak berguna.</p>
+    <form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div>
+   <div class="tk" aria-label="Contoh tiket">
+    <div class="pic"><img src="../../packages/ui/src/img/konser-sm.jpg" alt=""></div>
+    <div class="bd"><h3>Senandika Malam: Live in Jakarta</h3><div class="facts"><div>Tanggal<b>Sen 1 Mar</b></div><div>Pintu dibuka<b>17.30</b></div><div>Tiket<b>Reguler</b></div></div></div>
+    <div class="perf"></div>
+    <div class="stub"><svg viewBox="0 0 21 21" class="qrs" aria-hidden="true"></svg><div><small>Kode tiket</small><div class="mono sn">GLN-7F3K</div><small>Berganti tiap 30 detik</small></div></div>
+   </div></div></section>
+  <section class="s"><div class="wx"><div class="hd"><h2>Pekan ini</h2><a href="#">Lihat semua acara</a></div>
+   <div class="rows">
+    <a class="row" href="#" style="--c:var(--pink)"><div class="dt"><b class="mono">01</b><span>Mar, Sen</span></div><div class="in"><h3>Senandika Malam: Live in Jakarta</h3><p>Istora Senayan, Jakarta</p></div><div class="pr mono">Rp350.000</div></a>
+    <a class="row" href="#" style="--c:var(--blue);--on:#fff"><div class="dt"><b class="mono">03</b><span>Mar, Rab</span></div><div class="in"><h3>Jazz di Taman Kota</h3><p>Taman Menteng, Yogyakarta</p></div><div class="pr mono">Gratis</div></a>
+    <a class="row" href="#" style="--c:var(--orange)"><div class="dt"><b class="mono">04</b><span>Mar, Kam</span></div><div class="in"><h3>Festival Jajanan Malam</h3><p>Blok M, Surabaya</p></div><div class="pr mono">Rp50.000</div></a>
+    <a class="row" href="#" style="--c:var(--yellow)"><div class="dt"><b class="mono">05</b><span>Mar, Jum</span></div><div class="in"><h3>Konferensi Pengembang Nusantara</h3><p>JCC Senayan, Jakarta</p></div><div class="pr mono">Rp250.000</div></a>
+    <a class="row" href="#" style="--c:var(--pink)"><div class="dt"><b class="mono">06</b><span>Mar, Sab</span></div><div class="in"><h3>Pesta Rakyat Akhir Tahun</h3><p>Lapangan Renon, Denpasar</p></div><div class="pr mono">Rp200.000</div></a>
+   </div></div></section>
+  <section class="s steps"><div class="wx"><h2>Dari antre sampai pintu</h2>
+   <div class="tri">
+    <div class="t3"><div class="v mono">1.284</div><h3>Antre</h3><p>Nomor antreanmu. Urutan diundi saat penjualan dibuka, jadi memuat ulang halaman tidak membantu.</p></div>
+    <div class="t3"><div class="v mono">14:32</div><h3>Bayar</h3><p>Kursimu ditahan selama hitungan mundur. Bayar dengan QRIS dari aplikasi mana pun.</p></div>
+    <div class="t3"><div class="v mono">30 dtk</div><h3>Masuk</h3><p>Petugas memindai QR yang masih hidup. Kode lama dan tangkapan layar ditolak.</p></div>
+   </div></div></section>
+  <section class="s org"><div class="wx"><div><h2>Punya acara? Kami yang menjual tiketnya.</h2><p class="lede">Buka halaman acara, atur tiket dan harganya, lalu tayangkan.</p><a class="btn" href="#">Mulai jual tiket</a></div>
+   <dl><div><dt>Dasbor penjualan langsung</dt><dd>Pesanan masuk muncul saat itu juga, lengkap dengan sisa kuota.</dd></div><div><dt>Check in tanpa sinyal</dt><dd>Pemindai tetap bekerja offline dan menyinkron saat tersambung.</dd></div><div><dt>Pencairan yang jadwalnya jelas</dt><dd>Tanggal, batas pengajuan, dan saldo tertera di satu halaman.</dd></div><div><dt>Tim dengan peran</dt><dd>Pemilik, keuangan, dan staf check in hanya melihat yang perlu.</dd></div></dl></div></section>
+  <section class="s faq"><div class="wx"><h2>Yang sering ditanyakan</h2><div class="faqx"></div></div></section>
+  <section class="s end"><div class="wx"><h2>Acara berikutnya menunggumu.</h2><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div></section>
+  <footer class="ftx"><div class="wx"></div></footer>
+ </div></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="dir" id="t-c">
+ <div class="note"><div><h2>3 Sinema</h2><p>Foto acara memenuhi layar pertama dan berganti saat kamu menyorot baris di daftar "Pekan ini" (coba arahkan kursor ke bawah). Gelap, tenang, huruf Geist yang rapat, hanya satu warna aksen (kuning). Hal yang paling diingat: halaman yang berubah mengikuti acara yang kamu lirik.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Kamu ingin kesan premium dan dramatis, dekat dengan Arpeggio dan Undertone.</dd><dt>Risiko</dt><dd>Sangat bergantung pada kualitas foto. Dasbor tetap butuh versi terang yang terpisah.</dd></dl></div></div>
+ <div class="frame"><div class="pg c">
+  <section class="hero">
+   <img class="bgp on" id="bg1" src="../../packages/ui/src/img/konser.jpg" alt=""><img class="bgp" id="bg2" src="" alt="">
+   <header class="nav"><a class="brand" href="#"><svg width="28" height="28" aria-hidden="true" style="color:#fff"><use href="#logo"/></svg>Golan Event</a><nav aria-label="Utama"><ul><li><a href="#">Jelajah</a></li><li><a href="#">Kota</a></li><li><a href="#">Penyelenggara</a></li><li><a href="#">Bantuan</a></li></ul></nav><a class="o" href="#">Masuk</a></header>
+   <div class="txt"><div class="wx"><h1>Malam yang kamu tunggu.</h1><p class="lede">Antre diundi adil, bayar dengan QRIS, tiket langsung di ponsel.</p><div class="act"><a class="btn" href="#">Beli tiket</a><a class="g" href="#pekan">Lihat semua acara</a></div></div></div>
+   <div class="glass"><small>Sedang disorot</small><b id="gt">Senandika Malam: Live in Jakarta</b><div><span id="gd">Sen 1 Mar, Jakarta</span><span id="gp">Rp350.000</span></div></div>
+  </section>
+  <section class="s" id="pekan"><div class="wx"><div class="hd"><h2>Pekan ini</h2><p>Arahkan kursor ke sebuah acara untuk melihat fotonya.</p></div>
+   <div class="list">
+    <a class="rw" href="#" data-img="konser" data-t="Senandika Malam: Live in Jakarta" data-d="Sen 1 Mar, Jakarta" data-p="Rp350.000"><div class="d">01<small>Sen, Mar</small></div><h3>Senandika Malam: Live in Jakarta</h3><span class="kt">Jakarta</span><b>Rp350.000</b></a>
+    <a class="rw" href="#" data-img="jazz" data-t="Jazz di Taman Kota" data-d="Rab 3 Mar, Yogyakarta" data-p="Gratis"><div class="d">03<small>Rab, Mar</small></div><h3>Jazz di Taman Kota</h3><span class="kt">Yogyakarta</span><b>Gratis</b></a>
+    <a class="rw" href="#" data-img="kuliner" data-t="Festival Jajanan Malam" data-d="Kam 4 Mar, Surabaya" data-p="Rp50.000"><div class="d">04<small>Kam, Mar</small></div><h3>Festival Jajanan Malam</h3><span class="kt">Surabaya</span><b>Rp50.000</b></a>
+    <a class="rw" href="#" data-img="workshop" data-t="Konferensi Pengembang Nusantara" data-d="Jum 5 Mar, Jakarta" data-p="Rp250.000"><div class="d">05<small>Jum, Mar</small></div><h3>Konferensi Pengembang Nusantara</h3><span class="kt">Jakarta</span><b>Rp250.000</b></a>
+    <a class="rw" href="#" data-img="festival" data-t="Pesta Rakyat Akhir Tahun" data-d="Sab 6 Mar, Denpasar" data-p="Rp200.000"><div class="d">06<small>Sab, Mar</small></div><h3>Pesta Rakyat Akhir Tahun</h3><span class="kt">Denpasar</span><b>Rp200.000</b></a>
+   </div></div></section>
+  <section class="s"><div class="wx"><div class="hd"><h2>Dari antre sampai pintu</h2></div>
+   <div class="num"><div><div class="v">1.284</div><h3>Antre</h3><p>Nomor antreanmu. Urutan diundi saat penjualan dibuka, bukan siapa cepat.</p></div><div><div class="v">14:32</div><h3>Bayar</h3><p>Kursimu ditahan selama hitungan mundur. Bayar dengan QRIS dari aplikasi mana pun.</p></div><div><div class="v">30 dtk</div><h3>Masuk</h3><p>QR berganti terus. Kode lama dan tangkapan layar ditolak di pintu.</p></div></div></div></section>
+  <section class="org"><img src="../../packages/ui/src/img/workshop.jpg" alt=""><div class="wx"><h2>Punya acara? Kami yang menjual tiketnya.</h2><p class="lede">Buka halaman acara, atur tiket dan harganya, lalu tayangkan.</p><ul><li>Dasbor penjualan langsung dengan sisa kuota tiap jenis tiket</li><li>Check in yang tetap jalan saat sinyal hilang</li><li>Pencairan dengan tanggal dan batas pengajuan yang jelas</li><li>Tim dengan peran: pemilik, keuangan, staf check in</li></ul><a class="btn" href="#">Mulai jual tiket</a></div></section>
+  <section class="s faq"><div class="wx"><h2>Yang sering ditanyakan</h2><div class="faqx"></div></div></section>
+  <section class="s end"><div class="wx"><h2>Acara berikutnya menunggumu.</h2><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div></section>
+  <footer class="ftx"><div class="wx"></div></footer>
+ </div></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="dir" id="t-d">
+ <div class="note"><div><h2>4 Kalender</h2><p>Sumbu utama beranda adalah tanggal, bukan kategori: kalender bulan ini dengan acara tertempel di harinya. Klik sebuah acara di kalender untuk melihat ringkasan dan tombol belinya. Terang, putih, huruf Manrope yang tegas, empat warna kategori. Hal yang paling diingat: kalender yang bisa dipakai langsung, bukan gambar.</p></div>
+ <div><dl><dt>Cocok jika</dt><dd>Orang mencari acara berdasarkan kapan, bukan apa. Sangat jelas dan paling mudah dipahami.</dd><dt>Risiko</dt><dd>Bulan yang sepi terlihat kosong. Di ponsel kalender perlu berubah jadi daftar per hari.</dd></dl></div></div>
+ <div class="frame"><div class="pg k">
+  <header class="wx"><div class="nav"><a class="brand" href="#"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>Golan Event</a><nav aria-label="Utama"><ul><li><a href="#">Jelajah</a></li><li><a href="#">Kota</a></li><li><a href="#">Penyelenggara</a></li><li><a href="#">Bantuan</a></li></ul></nav><a class="o" href="#">Masuk</a></div></header>
+  <section class="hero"><div class="wx"><h1>Pilih tanggalnya. Tiketnya kami urus.</h1><div><p class="lede">Semua acara bulan ini dalam satu kalender.</p><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div></div></section>
+  <section class="cal" aria-label="Kalender acara"><div class="wx">
+   <div class="calh"><h2>Maret 2027</h2><div class="nv"><button aria-label="Bulan sebelumnya"><svg class="i"><use href="#l"/></svg></button><button aria-label="Bulan berikutnya"><svg class="i"><use href="#r"/></svg></button></div></div>
+   <div class="grid" id="grid"></div>
+   <div class="pick" id="pick"><img id="pi" src="" alt=""><div><h3 id="pt"></h3><p id="pd"></p></div><div><span class="pr" id="pp"></span><a class="btn" href="#">Beli tiket</a></div></div>
+  </div></section>
+  <section class="s"><div class="wx"><h2>Dari antre sampai pintu</h2>
+   <ol class="tl"><li style="--c:var(--blue);--on:#fff"><span class="n">1</span><h3>Antre</h3><p>Penjualan dibuka, urutanmu diundi. Halaman maju sendiri, tanpa refresh.</p><div class="live">1.284</div></li>
+    <li style="--c:var(--pink)"><span class="n">2</span><h3>Bayar</h3><p>Kursi ditahan selama hitungan mundur. Bayar dengan QRIS dari aplikasi mana pun.</p><div class="live">14:32</div></li>
+    <li style="--c:var(--yellow)"><span class="n">3</span><h3>Masuk</h3><p>Di pintu, petugas memindai QR yang berganti tiap 30 detik.</p><div class="live">30 dtk</div></li></ol></div></section>
+  <section style="padding-bottom:clamp(64px,8vw,104px)"><div class="wx"><div class="orgbox"><div><h2>Punya acara? Kami yang menjual tiketnya.</h2><p class="lede">Buka halaman acara, atur tiket dan harganya, lalu tayangkan.</p><a class="btn" href="#">Mulai jual tiket</a></div>
+   <dl><div><dt>Dasbor penjualan langsung</dt><dd>Pesanan masuk muncul saat itu juga, lengkap dengan sisa kuota.</dd></div><div><dt>Check in tanpa sinyal</dt><dd>Pemindai tetap bekerja offline dan menyinkron saat tersambung.</dd></div><div><dt>Pencairan yang jadwalnya jelas</dt><dd>Tanggal, batas pengajuan, dan saldo tertera di satu halaman.</dd></div><div><dt>Tim dengan peran</dt><dd>Pemilik, keuangan, dan staf check in hanya melihat yang perlu.</dd></div></dl></div></div></section>
+  <section class="s faq" style="padding-top:0"><div class="wx"><h2>Yang sering ditanyakan</h2><div class="faqx"></div></div></section>
+  <section class="s end" style="padding-top:0"><div class="wx"><h2>Acara berikutnya menunggumu.</h2><form class="find" role="search" action="#"><label><svg class="i"><use href="#s"/></svg><input type="search" placeholder="Konser, workshop, atau kota" maxlength="200" aria-label="Cari acara" autocomplete="off"></label><button class="btn">Cari acara</button></form></div></section>
+  <footer class="ftx"><div class="wx"></div></footer>
+ </div></div>
+</section>
+
+<script>
+// ---- tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('.dir').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));
+ sizeFrame();
+});
+// ---- tab 1: the v5 page in an iframe sized to its content
+const fa=document.getElementById('fa');
+function sizeFrame(){try{const d=fa.contentDocument.documentElement;fa.style.height=d.scrollHeight+'px';}catch(e){}}
+fa.addEventListener('load',()=>{sizeFrame();setTimeout(sizeFrame,800);setTimeout(sizeFrame,2500);});
+addEventListener('resize',sizeFrame);
+// ---- shared blocks
+const faq=[['Apa itu ruang tunggu?','Untuk acara yang sangat diminati, semua pembeli masuk antrean lebih dulu dan urutannya diundi. Biarkan halaman terbuka, ia maju sendiri.'],['Berapa lama saya punya waktu untuk membayar?','Hitungan mundur tampil di halaman pembayaran. Selama belum habis, kursimu ditahan. Setelahnya pesanan dibatalkan dan kursi dijual lagi.'],['Saya sudah membayar tapi tiket belum muncul.','Halaman pesanan memeriksa status tiap beberapa detik. Tunggu sebentar dan biarkan terbuka. Jika kuota ternyata habis saat pembayaranmu masuk, dananya dikembalikan.'],['Bisakah saya mengirim tiket ke teman?','Bisa. Buka tiketnya, pilih kirim ke teman, dan tulis email Google temannya. Setelah dia menerima, kodemu tidak berlaku lagi.'],['Bagaimana kalau ponsel saya mati di pintu masuk?','QR dibuat di ponselmu tanpa internet, tetapi baterai tetap dibutuhkan. Bawa power bank dan naikkan kecerahan layar.']];
+document.querySelectorAll('.faqx').forEach(el=>el.innerHTML=faq.map((f,i)=>`<details${i?'':' open'}><summary>${f[0]}<svg class="i"><use href="#plus"/></svg></summary><p>${f[1]}</p></details>`).join(''));
+document.querySelectorAll('.ftx .wx').forEach(el=>el.innerHTML=`<div class="cols"><div><a class="brand" href="#"><svg width="40" height="40" aria-hidden="true"><use href="#logo"/></svg>Golan Event</a><p>Tiket acara tanpa drama.</p></div><nav aria-label="Jelajah"><h3>Jelajah</h3><ul><li><a href="#">Semua acara</a></li><li><a href="#">Musik</a></li><li><a href="#">Workshop</a></li><li><a href="#">Kuliner</a></li><li><a href="#">Festival</a></li></ul></nav><nav aria-label="Penyelenggara"><h3>Penyelenggara</h3><ul><li><a href="#">Mulai jual tiket</a></li><li><a href="#">Masuk ke dasbor</a></li><li><a href="#">Panduan check in</a></li></ul></nav><nav aria-label="Golan Event"><h3>Golan Event</h3><ul><li><a href="#">Tentang</a></li><li><a href="#">Bantuan</a></li><li><a href="#">Syarat layanan</a></li><li><a href="#">Kebijakan privasi</a></li></ul></nav></div><div class="fine"><span>© 2026 Golan Event</span><span>Foto: Pierre Goiffon, Marcel Strauss, Priyanka Chechi, Allen Boguslavsky, Nathan Dumlao di Unsplash</span></div>`);
+// decorative QR stand in
+function qr(seed){let s=seed>>>0,o='';const r=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296,n=21,fp=[[0,0],[n-7,0],[0,n-7]];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=fp.find(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);let on;if(f){const dx=x-f[0],dy=y-f[1];on=dx==0||dx==6||dy==0||dy==6||(dx>=2&&dx<=4&&dy>=2&&dy<=4);}else on=r()>.5;if(on)o+=`<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`;}return o;}
+document.querySelectorAll('.qrs').forEach(e=>e.innerHTML=qr(11));
+// ---- tab 3: hovering a row swaps the hero photo
+(()=>{const B=document.querySelectorAll('#t-c .bgp'),img=n=>`../../packages/ui/src/img/${n}.jpg`;let cur=0;
+ const show=(row)=>{const nx=B[1-cur];nx.src=img(row.dataset.img);nx.onload=()=>{nx.classList.add('on');B[cur].classList.remove('on');cur=1-cur;};
+  gt.textContent=row.dataset.t;gd.textContent=row.dataset.d;gp.textContent=row.dataset.p;};
+ document.querySelectorAll('#t-c .rw').forEach(r=>{r.addEventListener('mouseenter',()=>show(r));r.addEventListener('focus',()=>show(r));});})();
+// ---- tab 4: the calendar
+(()=>{const E={1:['Senandika Malam','konser','Rp350.000','Senandika Malam: Live in Jakarta','Sen 1 Mar, Istora Senayan, Jakarta','var(--pink)'],3:['Jazz di Taman Kota','jazz','Gratis','Jazz di Taman Kota','Rab 3 Mar, Taman Menteng, Yogyakarta','var(--pink)'],4:['Festival Jajanan Malam','kuliner','Rp50.000','Festival Jajanan Malam','Kam 4 Mar, Blok M, Surabaya','var(--orange)'],5:['Konferensi Pengembang','workshop','Rp250.000','Konferensi Pengembang Nusantara','Jum 5 Mar, JCC Senayan, Jakarta','var(--yellow)'],6:['Pesta Rakyat','festival','Rp200.000','Pesta Rakyat Akhir Tahun','Sab 6 Mar, Lapangan Renon, Denpasar','var(--blue)'],13:['Workshop Fotografi','workshop','Rp150.000','Workshop Fotografi Jalanan','Sab 13 Mar, Bandung','var(--yellow)'],20:['Malam Akustik','jazz','Rp80.000','Malam Akustik Kampus','Sab 20 Mar, Malang','var(--pink)'],27:['Pasar Kopi Nusantara','kuliner','Gratis','Pasar Kopi Nusantara','Sab 27 Mar, Medan','var(--orange)']};
+ const g=document.getElementById('grid');let h=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="wd">${d}</div>`).join('');
+ for(let c=0;c<35;c++){const day=c+1;if(day>31){h+=`<div class="day out"></div>`;continue;}const e=E[day];
+  h+=`<div class="day"><i>${day}</i>${e?`<button class="ev" style="--c:${e[5]};${e[5].includes('blue')?'--on:#fff':''}" data-d="${day}" aria-pressed="false">${e[0]}</button>`:''}</div>`;}
+ g.innerHTML=h;
+ const pick=d=>{const e=E[d];document.querySelectorAll('#grid .ev').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==d));
+  pi.src=`../../packages/ui/src/img/${e[1]}-sm.jpg`;pt.textContent=e[3];pd.textContent=e[4];pp.textContent=e[2];};
+ g.addEventListener('click',ev=>{const b=ev.target.closest('.ev');if(b)pick(b.dataset.d);});pick(1);})();
+</script>
+</body>
+</html>
