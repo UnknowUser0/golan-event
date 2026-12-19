@@ -17,7 +17,7 @@
 	let editing = $state<Partner | 'new' | null>(null);
 	let busy = $state(false);
 	let broken = $state<Record<string, boolean>>({});
-	const logo = (p: Partner) => (broken[p.id] ? '' : (data.logos[p.logoMediaId]?.card ?? ''));
+	const logo = (p: Partner) => (broken[p.id] ? '' : (data.logos[p.logoMediaId]?.square ?? data.logos[p.logoMediaId]?.card ?? ''));
 	const host = (u?: string) => { try { return u ? new URL(u).host.replace(/^www\./, '') : ''; } catch { return u ?? ''; } };
 	const p = $derived(editing && editing !== 'new' ? editing : null);
 </script>
@@ -75,7 +75,7 @@
 				{#if p}<input type="hidden" name="id" value={p.id} />{/if}
 				<div class="field"><label for="n">Nama</label><input id="n" name="name" maxlength="80" required value={p?.name ?? ''} /></div>
 				<div class="field"><label for="w">Situs web (boleh dikosongkan)</label><input id="w" name="websiteUrl" type="url" maxlength="300" placeholder="https://" value={p?.websiteUrl ?? ''} /></div>
-				<Upload name="logoMediaId" label="Logo" aspect={1} outWidth={512} value={p?.logoMediaId ?? ''} preview={p ? (data.logos[p.logoMediaId]?.card ?? '') : ''} />
+				<Upload name="logoMediaId" label="Logo" aspect={1} outWidth={512} value={p?.logoMediaId ?? ''} preview={p ? (data.logos[p.logoMediaId]?.square ?? data.logos[p.logoMediaId]?.card ?? '') : ''} />
 				<div class="golan-modal-act">
 					<button type="button" class="btn ghost" onclick={() => (editing = null)}>Batal</button>
 					<button class="btn" disabled={busy}>{busy ? 'Menyimpan…' : p ? 'Simpan' : 'Tambah'}</button>
@@ -93,7 +93,7 @@
 	.head .btn { display: inline-flex; align-items: center; gap: var(--space-2); }
 	.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-4); }
 	.tile { display: grid; gap: var(--space-3); align-content: start; margin: 0; padding: var(--space-3); }
-	.logo { display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; background: var(--color-surface); border: 2px solid var(--color-text); overflow: hidden; padding: var(--space-3); }
+	.logo { display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; background: var(--color-surface); border: 2px solid var(--color-text); overflow: hidden; }
 	.logo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 	.ini { font: 800 2.5rem var(--font-display, inherit); color: var(--color-text-muted); }
 	.info { display: grid; gap: 2px; min-width: 0; }

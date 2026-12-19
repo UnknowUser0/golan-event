@@ -329,6 +329,86 @@ func (x *CreateUploadResponse) GetUploadUrl() string {
 	return ""
 }
 
+type DeleteMediaRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMediaRequest) Reset() {
+	*x = DeleteMediaRequest{}
+	mi := &file_golan_media_v1_media_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMediaRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMediaRequest) ProtoMessage() {}
+
+func (x *DeleteMediaRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_media_v1_media_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMediaRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMediaRequest) Descriptor() ([]byte, []int) {
+	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *DeleteMediaRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeleteMediaResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMediaResponse) Reset() {
+	*x = DeleteMediaResponse{}
+	mi := &file_golan_media_v1_media_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMediaResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMediaResponse) ProtoMessage() {}
+
+func (x *DeleteMediaResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_golan_media_v1_media_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMediaResponse.ProtoReflect.Descriptor instead.
+func (*DeleteMediaResponse) Descriptor() ([]byte, []int) {
+	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{4}
+}
+
 type CompleteUploadRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -338,7 +418,7 @@ type CompleteUploadRequest struct {
 
 func (x *CompleteUploadRequest) Reset() {
 	*x = CompleteUploadRequest{}
-	mi := &file_golan_media_v1_media_proto_msgTypes[3]
+	mi := &file_golan_media_v1_media_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -350,7 +430,7 @@ func (x *CompleteUploadRequest) String() string {
 func (*CompleteUploadRequest) ProtoMessage() {}
 
 func (x *CompleteUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_media_v1_media_proto_msgTypes[3]
+	mi := &file_golan_media_v1_media_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -363,7 +443,7 @@ func (x *CompleteUploadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteUploadRequest.ProtoReflect.Descriptor instead.
 func (*CompleteUploadRequest) Descriptor() ([]byte, []int) {
-	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{3}
+	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CompleteUploadRequest) GetId() string {
@@ -382,7 +462,7 @@ type CompleteUploadResponse struct {
 
 func (x *CompleteUploadResponse) Reset() {
 	*x = CompleteUploadResponse{}
-	mi := &file_golan_media_v1_media_proto_msgTypes[4]
+	mi := &file_golan_media_v1_media_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -394,7 +474,7 @@ func (x *CompleteUploadResponse) String() string {
 func (*CompleteUploadResponse) ProtoMessage() {}
 
 func (x *CompleteUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_media_v1_media_proto_msgTypes[4]
+	mi := &file_golan_media_v1_media_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -407,7 +487,7 @@ func (x *CompleteUploadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteUploadResponse.ProtoReflect.Descriptor instead.
 func (*CompleteUploadResponse) Descriptor() ([]byte, []int) {
-	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{4}
+	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CompleteUploadResponse) GetMedia() *Media {
@@ -426,7 +506,7 @@ type GetMediaRequest struct {
 
 func (x *GetMediaRequest) Reset() {
 	*x = GetMediaRequest{}
-	mi := &file_golan_media_v1_media_proto_msgTypes[5]
+	mi := &file_golan_media_v1_media_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -438,7 +518,7 @@ func (x *GetMediaRequest) String() string {
 func (*GetMediaRequest) ProtoMessage() {}
 
 func (x *GetMediaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_media_v1_media_proto_msgTypes[5]
+	mi := &file_golan_media_v1_media_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -451,7 +531,7 @@ func (x *GetMediaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMediaRequest.ProtoReflect.Descriptor instead.
 func (*GetMediaRequest) Descriptor() ([]byte, []int) {
-	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{5}
+	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetMediaRequest) GetId() string {
@@ -470,7 +550,7 @@ type GetMediaResponse struct {
 
 func (x *GetMediaResponse) Reset() {
 	*x = GetMediaResponse{}
-	mi := &file_golan_media_v1_media_proto_msgTypes[6]
+	mi := &file_golan_media_v1_media_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -482,7 +562,7 @@ func (x *GetMediaResponse) String() string {
 func (*GetMediaResponse) ProtoMessage() {}
 
 func (x *GetMediaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_golan_media_v1_media_proto_msgTypes[6]
+	mi := &file_golan_media_v1_media_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -495,7 +575,7 @@ func (x *GetMediaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMediaResponse.ProtoReflect.Descriptor instead.
 func (*GetMediaResponse) Descriptor() ([]byte, []int) {
-	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{6}
+	return file_golan_media_v1_media_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetMediaResponse) GetMedia() *Media {
@@ -529,7 +609,10 @@ const file_golan_media_v1_media_proto_rawDesc = "" +
 	"\x14CreateUploadResponse\x12+\n" +
 	"\x05media\x18\x01 \x01(\v2\x15.golan.media.v1.MediaR\x05media\x12\x1d\n" +
 	"\n" +
-	"upload_url\x18\x02 \x01(\tR\tuploadUrl\"'\n" +
+	"upload_url\x18\x02 \x01(\tR\tuploadUrl\"$\n" +
+	"\x12DeleteMediaRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x15\n" +
+	"\x13DeleteMediaResponse\"'\n" +
 	"\x15CompleteUploadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"E\n" +
 	"\x16CompleteUploadResponse\x12+\n" +
@@ -548,11 +631,12 @@ const file_golan_media_v1_media_proto_rawDesc = "" +
 	"\x0fSTATUS_SCANNING\x10\x02\x12\x10\n" +
 	"\fSTATUS_READY\x10\x03\x12\x13\n" +
 	"\x0fSTATUS_INFECTED\x10\x04\x12\x13\n" +
-	"\x0fSTATUS_REJECTED\x10\x052\x87\x03\n" +
+	"\x0fSTATUS_REJECTED\x10\x052\xfb\x03\n" +
 	"\fMediaService\x12{\n" +
 	"\fCreateUpload\x12#.golan.media.v1.CreateUploadRequest\x1a$.golan.media.v1.CreateUploadResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/media/uploads\x12\x87\x01\n" +
 	"\x0eCompleteUpload\x12%.golan.media.v1.CompleteUploadRequest\x1a&.golan.media.v1.CompleteUploadResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/media/{id}:complete\x12p\n" +
-	"\bGetMedia\x12\x1f.golan.media.v1.GetMediaRequest\x1a .golan.media.v1.GetMediaResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/public/v1/media/{id}BBZ@github.com/UnknowUser0/golan-event/gen/go/golan/media/v1;mediav1b\x06proto3"
+	"\bGetMedia\x12\x1f.golan.media.v1.GetMediaRequest\x1a .golan.media.v1.GetMediaResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/public/v1/media/{id}\x12r\n" +
+	"\vDeleteMedia\x12\".golan.media.v1.DeleteMediaRequest\x1a#.golan.media.v1.DeleteMediaResponse\"\x1a\x82\xd3\xe4\x93\x02\x14*\x12/api/v1/media/{id}BBZ@github.com/UnknowUser0/golan-event/gen/go/golan/media/v1;mediav1b\x06proto3"
 
 var (
 	file_golan_media_v1_media_proto_rawDescOnce sync.Once
@@ -567,35 +651,39 @@ func file_golan_media_v1_media_proto_rawDescGZIP() []byte {
 }
 
 var file_golan_media_v1_media_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_golan_media_v1_media_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_golan_media_v1_media_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_golan_media_v1_media_proto_goTypes = []any{
 	(Purpose)(0),                   // 0: golan.media.v1.Purpose
 	(Status)(0),                    // 1: golan.media.v1.Status
 	(*Media)(nil),                  // 2: golan.media.v1.Media
 	(*CreateUploadRequest)(nil),    // 3: golan.media.v1.CreateUploadRequest
 	(*CreateUploadResponse)(nil),   // 4: golan.media.v1.CreateUploadResponse
-	(*CompleteUploadRequest)(nil),  // 5: golan.media.v1.CompleteUploadRequest
-	(*CompleteUploadResponse)(nil), // 6: golan.media.v1.CompleteUploadResponse
-	(*GetMediaRequest)(nil),        // 7: golan.media.v1.GetMediaRequest
-	(*GetMediaResponse)(nil),       // 8: golan.media.v1.GetMediaResponse
-	nil,                            // 9: golan.media.v1.Media.UrlsEntry
+	(*DeleteMediaRequest)(nil),     // 5: golan.media.v1.DeleteMediaRequest
+	(*DeleteMediaResponse)(nil),    // 6: golan.media.v1.DeleteMediaResponse
+	(*CompleteUploadRequest)(nil),  // 7: golan.media.v1.CompleteUploadRequest
+	(*CompleteUploadResponse)(nil), // 8: golan.media.v1.CompleteUploadResponse
+	(*GetMediaRequest)(nil),        // 9: golan.media.v1.GetMediaRequest
+	(*GetMediaResponse)(nil),       // 10: golan.media.v1.GetMediaResponse
+	nil,                            // 11: golan.media.v1.Media.UrlsEntry
 }
 var file_golan_media_v1_media_proto_depIdxs = []int32{
 	0,  // 0: golan.media.v1.Media.purpose:type_name -> golan.media.v1.Purpose
 	1,  // 1: golan.media.v1.Media.status:type_name -> golan.media.v1.Status
-	9,  // 2: golan.media.v1.Media.urls:type_name -> golan.media.v1.Media.UrlsEntry
+	11, // 2: golan.media.v1.Media.urls:type_name -> golan.media.v1.Media.UrlsEntry
 	0,  // 3: golan.media.v1.CreateUploadRequest.purpose:type_name -> golan.media.v1.Purpose
 	2,  // 4: golan.media.v1.CreateUploadResponse.media:type_name -> golan.media.v1.Media
 	2,  // 5: golan.media.v1.CompleteUploadResponse.media:type_name -> golan.media.v1.Media
 	2,  // 6: golan.media.v1.GetMediaResponse.media:type_name -> golan.media.v1.Media
 	3,  // 7: golan.media.v1.MediaService.CreateUpload:input_type -> golan.media.v1.CreateUploadRequest
-	5,  // 8: golan.media.v1.MediaService.CompleteUpload:input_type -> golan.media.v1.CompleteUploadRequest
-	7,  // 9: golan.media.v1.MediaService.GetMedia:input_type -> golan.media.v1.GetMediaRequest
-	4,  // 10: golan.media.v1.MediaService.CreateUpload:output_type -> golan.media.v1.CreateUploadResponse
-	6,  // 11: golan.media.v1.MediaService.CompleteUpload:output_type -> golan.media.v1.CompleteUploadResponse
-	8,  // 12: golan.media.v1.MediaService.GetMedia:output_type -> golan.media.v1.GetMediaResponse
-	10, // [10:13] is the sub-list for method output_type
-	7,  // [7:10] is the sub-list for method input_type
+	7,  // 8: golan.media.v1.MediaService.CompleteUpload:input_type -> golan.media.v1.CompleteUploadRequest
+	9,  // 9: golan.media.v1.MediaService.GetMedia:input_type -> golan.media.v1.GetMediaRequest
+	5,  // 10: golan.media.v1.MediaService.DeleteMedia:input_type -> golan.media.v1.DeleteMediaRequest
+	4,  // 11: golan.media.v1.MediaService.CreateUpload:output_type -> golan.media.v1.CreateUploadResponse
+	8,  // 12: golan.media.v1.MediaService.CompleteUpload:output_type -> golan.media.v1.CompleteUploadResponse
+	10, // 13: golan.media.v1.MediaService.GetMedia:output_type -> golan.media.v1.GetMediaResponse
+	6,  // 14: golan.media.v1.MediaService.DeleteMedia:output_type -> golan.media.v1.DeleteMediaResponse
+	11, // [11:15] is the sub-list for method output_type
+	7,  // [7:11] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -612,7 +700,7 @@ func file_golan_media_v1_media_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_golan_media_v1_media_proto_rawDesc), len(file_golan_media_v1_media_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   8,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

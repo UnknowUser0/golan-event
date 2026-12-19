@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { WEB_ORIGIN } from '$app/env/private';
 import { api, friendly } from '#lib/server/api.ts';
 import { countries } from '#lib/server/geo.ts';
-import { mediaUrls } from '#lib/server/media.ts';
+import { dropMedia, mediaUrls } from '#lib/server/media.ts';
 import type { Organization, Role } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async (event) => {
 	const { me } = await event.parent();
 	const ids = [me?.avatarMediaId ?? '', me?.bannerMediaId ?? ''];
 	const urls = await mediaUrls(event, ids);
-	return { avatar: urls[ids[0]]?.thumb ?? urls[ids[0]]?.original ?? '', banner: urls[ids[1]]?.card ?? urls[ids[1]]?.original ?? '', countries };
+	return { avatar: urls[ids[0]]?.avatar ?? urls[ids[0]]?.thumb ?? '', banner: urls[ids[1]]?.banner ?? urls[ids[1]]?.full ?? '', countries };
 };
 
 const run = async (event: Parameters<NonNullable<Actions[string]>>[0], path: string, body: unknown, ok: string) => {
@@ -25,11 +25,16 @@ const run = async (event: Parameters<NonNullable<Actions[string]>>[0], path: str
 export const actions: Actions = {
 	save: async (event) => {
 		const f = await event.request.formData();
+		const avatarMediaId = String(f.get('avatarMediaId') ?? '');
+		const bannerMediaId = String(f.get('bannerMediaId') ?? '');
 		try {
+			const { user: before } = await api<{ user: { avatarMediaId?: string; bannerMediaId?: string } }>(event, '/api/v1/me');
 			await api(event, '/api/v1/me/profile', {
 				method: 'PATCH',
-				body: { displayName: String(f.get('displayName') ?? '').trim(), avatarMediaId: String(f.get('avatarMediaId') ?? ''), bannerMediaId: String(f.get('bannerMediaId') ?? '') }
+				body: { displayName: String(f.get('displayName') ?? '').trim(), avatarMediaId, bannerMediaId }
 			});
+			// The photo that was replaced or removed is no longer needed.
+			await dropMedia(event, [before.avatarMediaId, before.bannerMediaId], [avatarMediaId, bannerMediaId]);
 			return { ok: 'Profil disimpan.' };
 		} catch (e) {
 			return fail(400, { error: friendly(e) });

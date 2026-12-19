@@ -18,8 +18,8 @@ export const GET: RequestHandler = async (event) => {
 	return json({
 		orgs: orgs.map((o) => ({
 			id: o.id, name: o.name, slug: o.slug, city: o.city ?? '', kyc: o.kycStatus,
-			logo: urls[o.logoMediaId]?.thumb ?? urls[o.logoMediaId]?.original ?? '',
-			banner: urls[o.bannerMediaId ?? '']?.card ?? urls[o.bannerMediaId ?? '']?.original ?? ''
+			logo: urls[o.logoMediaId]?.square ?? '',
+			banner: urls[o.bannerMediaId ?? '']?.banner ?? ''
 		})),
 		next: r.nextPageToken ?? ''
 	});

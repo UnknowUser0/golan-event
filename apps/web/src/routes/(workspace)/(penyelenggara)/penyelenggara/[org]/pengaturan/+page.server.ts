@@ -1,5 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { api, ApiError, formAction } from '#lib/server/api.ts';
+import { dropMedia } from '#lib/server/media.ts';
+import type { Organization } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -14,12 +16,16 @@ export const load: PageServerLoad = async (event) => {
 const org = (ev: { params: { org?: string } }) => encodeURIComponent(ev.params.org!);
 
 export const actions: Actions = {
-	save: formAction((f, ev) =>
-		api(ev, `/api/v1/organizations/${org(ev)}`, {
+	save: formAction(async (f, ev) => {
+		const logo = String(f.get('logoMediaId') ?? '');
+		const banner = String(f.get('bannerMediaId') ?? '');
+		const before = await api<{ organization: Organization }>(ev, `/api/public/v1/organizations/${org(ev)}`).then((r) => r.organization).catch(() => null);
+		await api(ev, `/api/v1/organizations/${org(ev)}`, {
 			method: 'PATCH',
-			body: { name: f.get('name'), description: f.get('description'), logoMediaId: f.get('logoMediaId') ?? '', bannerMediaId: f.get('bannerMediaId') ?? '', topics: f.getAll('topics'), foundedOn: f.get('foundedOn') ?? '' }
-		})
-	),
+			body: { name: f.get('name'), description: f.get('description'), logoMediaId: logo, bannerMediaId: banner, topics: f.getAll('topics'), foundedOn: f.get('foundedOn') ?? '' }
+		});
+		await dropMedia(ev, [before?.logoMediaId, before?.bannerMediaId], [logo, banner]);
+	}),
 	submitKyc: formAction((f, ev) =>
 		api(ev, `/api/v1/organizations/${org(ev)}/kyc`, { method: 'POST', body: { legalName: f.get('legalName'), documentMediaId: f.get('documentMediaId') } })
 	),

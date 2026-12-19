@@ -93,7 +93,7 @@
 
 		<div class="foot">
 			<button type="button" class="me" bind:this={meBtn} aria-haspopup="menu" aria-expanded={pop === 'me'} aria-label="Menu akun" title={slim ? name : undefined} onclick={() => (pop = pop === 'me' ? '' : 'me')}>
-				{#if data.me?.picture}<img class="av" src={data.me.picture} alt="" width="38" height="38" />{:else}<span class="av ini">{initial}</span>{/if}
+				{#if data.avatar || data.me?.picture}<img class="av" src={data.avatar || data.me?.picture} referrerpolicy="no-referrer" alt="" width="38" height="38" />{:else}<span class="av ini">{initial}</span>{/if}
 				<span class="tx"><strong>{name}</strong><small>{data.me?.email ?? ''}</small></span>
 			</button>
 			<ThemeToggle />

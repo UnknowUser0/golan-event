@@ -2,7 +2,7 @@ import { error, fail } from '@sveltejs/kit';
 import { api, ApiError, friendly } from '#lib/server/api.ts';
 import { localToISO } from '@golan/ui/format';
 import { eventFromForm, tierFromForm } from '#lib/server/forms.ts';
-import { mediaUrls } from '#lib/server/media.ts';
+import { dropMedia, mediaUrls } from '#lib/server/media.ts';
 import type { GolanEvent, Order, Promo } from '@golan/ui/types';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -44,7 +44,12 @@ const act = (fn: (f: FormData, event: Parameters<Actions[string]>[0]) => Promise
 	}) satisfies Actions[string];
 
 export const actions: Actions = {
-	update: act((f, ev) => api(ev, `/api/v1/events/${id(ev)}`, { method: 'PATCH', body: { id: ev.params.id, ...eventFromForm(f) } }), 'Perubahan disimpan.'),
+	update: act(async (f, ev) => {
+		const before = (await load_event(ev as never)).coverMediaId;
+		const body = eventFromForm(f);
+		await api(ev, `/api/v1/events/${id(ev)}`, { method: 'PATCH', body: { id: ev.params.id, ...body } });
+		await dropMedia(ev, [before], [body.coverMediaId]);
+	}, 'Perubahan disimpan.'),
 	tier: act(async (f, ev) => {
 		const tz = (await load_event(ev as never)).timezone || 'Asia/Jakarta';
 		return api(ev, `/api/v1/events/${id(ev)}/tiers`, { method: 'PUT', body: tierFromForm(f, tz) });

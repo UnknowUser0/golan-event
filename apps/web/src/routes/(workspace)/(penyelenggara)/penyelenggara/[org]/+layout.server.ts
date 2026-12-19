@@ -13,5 +13,5 @@ export const load: LayoutServerLoad = async (event) => {
 	if (i < 0) error(404, 'Organisasi tidak ditemukan');
 	const org = mine.organizations![i];
 	const m = await mediaUrls(event, [org.logoMediaId, org.bannerMediaId ?? '']);
-	return { orgBase: { org, role: mine.roles?.[i], logo: m[org.logoMediaId]?.thumb ?? m[org.logoMediaId]?.card ?? '', banner: m[org.bannerMediaId ?? '']?.card ?? m[org.bannerMediaId ?? '']?.original ?? '' } };
+	return { orgBase: { org, role: mine.roles?.[i], logo: m[org.logoMediaId]?.square ?? '', banner: m[org.bannerMediaId ?? '']?.banner ?? '' } };
 };

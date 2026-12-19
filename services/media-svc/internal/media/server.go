@@ -213,6 +213,36 @@ func (s *Server) GetMedia(ctx context.Context, r *mediav1.GetMediaRequest) (*med
 	return &mediav1.GetMediaResponse{Media: out}, nil
 }
 
+// DeleteMedia removes the object from whichever bucket holds it, then the record.
+// Replacing a photo calls this for the old one, so storage does not pile up.
+func (s *Server) DeleteMedia(ctx context.Context, r *mediav1.DeleteMediaRequest) (*mediav1.DeleteMediaResponse, error) {
+	c, err := auth.Require(ctx)
+	if err != nil {
+		return nil, err
+	}
+	m, err := s.get(ctx, r.GetId())
+	if err != nil {
+		return nil, err
+	}
+	if m.owner != c.Sub {
+		return nil, status.Error(codes.PermissionDenied, "only the uploader can delete this file")
+	}
+	// A scan may still be moving the file, so try the quarantine and the final bucket both.
+	final := s.Buckets.Public
+	if m.purpose == "private_document" {
+		final = s.Buckets.Private
+	}
+	for _, b := range []string{s.Buckets.Quarantine, final} {
+		if err := s.S3.RemoveObject(ctx, b, m.key, minio.RemoveObjectOptions{}); err != nil {
+			return nil, status.Errorf(codes.Unavailable, "delete from storage: %v", err)
+		}
+	}
+	if _, err := s.DB.Exec(ctx, `DELETE FROM media WHERE id = $1`, m.id); err != nil {
+		return nil, err
+	}
+	return &mediav1.DeleteMediaResponse{}, nil
+}
+
 // Scan is the NATS job handler. Idempotent: a redelivered job for media that
 // is no longer "scanning" is acked and ignored.
 func (s *Server) Scan(ctx context.Context, j *mediav1.ScanJob) error {

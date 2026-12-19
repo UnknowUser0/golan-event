@@ -31,6 +31,9 @@ var Presets = map[string]string{
 	"card":   "rs:fill:800:450",
 	"full":   "rs:fit:1600:1600",
 	"avatar": "rs:fill:256:256",
+	// Logos and profile photos are cropped square, banners 4:1: a 16:9 fill would cut them again.
+	"square": "rs:fill:512:512",
+	"banner": "rs:fill:1600:400",
 }
 
 // URL signs options + source per imgproxy's scheme:

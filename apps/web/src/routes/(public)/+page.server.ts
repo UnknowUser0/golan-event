@@ -60,7 +60,7 @@ async function organizers(event: Parameters<PageServerLoad>[0], events: GolanEve
 		await Promise.all(ids.map((id) => api<{ organization: Organization }>(event, `/api/public/v1/organizations/${encodeURIComponent(id)}`).then((r) => r.organization).catch(() => null)))
 	).filter((o): o is Organization => !!o);
 	const logos = await mediaUrls(event, found.map((o) => o.logoMediaId));
-	return found.map((o) => ({ id: o.id, name: o.name, logo: logos[o.logoMediaId]?.card ?? '' }));
+	return found.map((o) => ({ id: o.id, name: o.name, logo: logos[o.logoMediaId]?.square ?? '' }));
 }
 
 /** Direct partners with their logo URLs. Failure just hides the section. */
@@ -68,7 +68,7 @@ async function partnerList(event: Parameters<PageServerLoad>[0]) {
 	try {
 		const { partners = [] } = await api<{ partners?: Partner[] }>(event, '/api/public/v1/partners');
 		const logos = await mediaUrls(event, partners.map((p) => p.logoMediaId));
-		return partners.map((p) => ({ id: p.id, name: p.name, url: p.websiteUrl ?? '', logo: logos[p.logoMediaId]?.card ?? '' })).filter((p) => p.logo);
+		return partners.map((p) => ({ id: p.id, name: p.name, url: p.websiteUrl ?? '', logo: logos[p.logoMediaId]?.square ?? '' })).filter((p) => p.logo);
 	} catch {
 		return [];
 	}

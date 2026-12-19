@@ -1,20 +1,26 @@
 services:
   s3:
-    image: chrislusf/seaweedfs:4.58
+    # RustFS: S3-compatible, Apache-2.0, official image. Pinned by digest (tag 1.1.0): bump it on purpose.
+    #
+    # DOMAIN: the S3 domain (S3_ENDPOINT / S3_PUBLIC_ENDPOINT) must NOT go through the Cloudflare
+    # proxy (grey cloud, "DNS only"), or be reached directly on the local network. S3 requests are
+    # signed (SigV4) and Cloudflare rewrites headers on the way, so imgproxy and media-svc get
+    # "SignatureDoesNotMatch" / 403 even with the right keys.
+    image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
     restart: unless-stopped
     logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
-    # -ip.bind: Traefik reaches it over dokploy-network (injected by the Domains tab), not the default one.
-    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-master.volumeSizeLimitMB=1024", "-ip.bind=0.0.0.0"]
     environment:
-      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set}
-      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set}
-    volumes: [s3:/data]
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?set}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?set}
+      RUSTFS_REGION: us-east-1
+      # Port 8333, so the domain set in the Domains tab keeps pointing at 8333. No web console.
+      RUSTFS_ADDRESS: ":8333"
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes: [rustfs:/data]
     healthcheck:
-      # 127.0.0.1, not localhost: busybox wget tries ::1 first.
-      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8333/healthz"]
-      interval: 5s
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8333/health || exit 1"]
+      interval: 10s
       timeout: 3s
-      retries: 30
+      retries: 10
 volumes:
-  s3:
-
+  rustfs:

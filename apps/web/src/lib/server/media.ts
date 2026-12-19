@@ -18,3 +18,13 @@ export async function mediaUrls(event: RequestEvent, ids: string[]): Promise<Rec
 	);
 	return Object.fromEntries(found);
 }
+
+/**
+ * Deletes files that are no longer used, e.g. the old photo after a new one is saved, so storage does not
+ * pile up. Best effort: the save already went through, so a file that cannot be deleted (someone else
+ * uploaded it, storage is down) is left behind rather than failing the page.
+ */
+export async function dropMedia(event: RequestEvent, old: (string | null | undefined)[], keep: (string | null | undefined)[] = []): Promise<void> {
+	const gone = [...new Set(old.filter((id): id is string => !!id && !keep.includes(id)))];
+	await Promise.all(gone.map((id) => api(event, `/api/v1/media/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {})));
+}

@@ -33,7 +33,7 @@ const placeholder = (id: string) => {
 		? "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='400'><rect width='1600' height='400' fill='#1538D6'/><circle cx='1350' cy='80' r='220' fill='#FF2E7E'/><circle cx='300' cy='420' r='200' fill='#F5B700'/><rect x='700' y='120' width='260' height='40' rx='20' fill='#FF5A1F'/></svg>"
 		: "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#0E1330'/><circle cx='100' cy='100' r='56' fill='#F5B700'/><rect x='84' y='60' width='32' height='80' rx='16' fill='#0E1330'/></svg>";
 	const u = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-	return { thumb: u, card: u, original: u };
+	return { thumb: u, card: u, original: u, avatar: u, square: u, banner: u, full: u };
 };
 // Deterministic pseudo-sales over the last 14 days so the charts have a shape.
 const salesOrders = (seed: number): Order[] => Array.from({ length: 36 }, (_, i) => {
@@ -306,6 +306,7 @@ const routes: [string, RegExp, H][] = [
 	['GET', /^\/api\/v1\/events\/([^/]+)\/queue$/, ([id]) => ({ status: queue(id) })],
 	['POST', /^\/api\/v1\/events\/([^/]+)\/queue$/, ([id]) => { joined.set(id, Date.now()); return {}; }],
 	['POST', /^\/api\/v1\/media\/uploads$/, () => ({ media: { id: 'media-new', status: 'STATUS_PENDING', purpose: 'cover' }, uploadUrl: 'mock:none' })],
+	['DELETE', /^\/api\/v1\/media\/([^/]+)$/, () => ({})],
 	['POST', /^\/api\/v1\/media\/([^/]+):complete$/, ([id]) => ({ media: { id, status: 'STATUS_SCANNING', purpose: 'cover' } })],
 	// organizer
 	['POST', /^\/api\/v1\/organizations$/, () => ({ organization: ORGS[1] })],

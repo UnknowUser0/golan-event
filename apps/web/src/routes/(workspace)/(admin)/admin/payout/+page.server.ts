@@ -34,7 +34,7 @@ export const load: PageServerLoad = async (event) => {
 	);
 	const pics = await mediaUrls(event, Object.values(orgs).map((o) => o.logoMediaId));
 	const names = Object.fromEntries(Object.entries(orgs).map(([id, o]) => [id, o.name]));
-	const logos = Object.fromEntries(Object.entries(orgs).map(([id, o]) => [id, pics[o.logoMediaId]?.thumb ?? pics[o.logoMediaId]?.original ?? '']));
+	const logos = Object.fromEntries(Object.entries(orgs).map(([id, o]) => [id, pics[o.logoMediaId]?.square ?? '']));
 	return {
 		def: policies.defaultPolicy, overrides: policies.overrides ?? [], batches: batches.batches ?? [],
 		next: batches.nextPageToken ?? '', page, status, names, logos, summary: { toSubmit: sum(toSubmit), toApprove: sum(toApprove), running: sum(running) }, meId: me?.id ?? '', timezones, statuses

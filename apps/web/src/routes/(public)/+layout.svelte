@@ -35,7 +35,7 @@
 			</button>
 			{#if data.me}
 				<button type="button" class="acct" bind:this={acctBtn} aria-haspopup="menu" aria-expanded={acct} aria-label="Menu akun {name}" onclick={() => (acct = !acct)}>
-					{#if data.me?.picture}<img class="av" src={data.me.picture} alt="" width="36" height="36" />{:else}<span class="av ini">{initial}</span>{/if}
+					{#if data.avatar || data.me?.picture}<img class="av" src={data.avatar || data.me?.picture} referrerpolicy="no-referrer" alt="" width="36" height="36" />{:else}<span class="av ini">{initial}</span>{/if}
 					<span class="nm">{name}</span>
 					<Icon name="chevron" size={14} />
 				</button>

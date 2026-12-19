@@ -9,6 +9,6 @@ export const load: PageServerLoad = async (event) => {
 	const r = await api<{ organizations?: Organization[]; roles?: Role[] }>(event, '/api/v1/me/organizations');
 	const m = await mediaUrls(event, (r.organizations ?? []).flatMap((o) => [o.logoMediaId, o.bannerMediaId ?? '']));
 	return {
-		orgs: (r.organizations ?? []).map((o, i) => ({ ...o, role: r.roles?.[i], logo: m[o.logoMediaId]?.thumb ?? m[o.logoMediaId]?.card ?? '', banner: m[o.bannerMediaId ?? '']?.card ?? '' }))
+		orgs: (r.organizations ?? []).map((o, i) => ({ ...o, role: r.roles?.[i], logo: m[o.logoMediaId]?.square ?? '', banner: m[o.bannerMediaId ?? '']?.banner ?? '' }))
 	};
 };

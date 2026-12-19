@@ -27,6 +27,10 @@ service MediaService {
   rpc GetMedia(GetMediaRequest) returns (GetMediaResponse) {
     option (google.api.http) = {get: "/api/public/v1/media/{id}"};
   }
+  // Removes the file and its record. Only the uploader; call it when a photo is replaced or removed.
+  rpc DeleteMedia(DeleteMediaRequest) returns (DeleteMediaResponse) {
+    option (google.api.http) = {delete: "/api/v1/media/{id}"};
+  }
 }
 
 enum Purpose {
@@ -67,6 +71,12 @@ message CreateUploadResponse {
   // Presigned PUT; send exactly content_type and size_bytes.
   string upload_url = 2;
 }
+
+message DeleteMediaRequest {
+  string id = 1;
+}
+
+message DeleteMediaResponse {}
 
 message CompleteUploadRequest {
   string id = 1;

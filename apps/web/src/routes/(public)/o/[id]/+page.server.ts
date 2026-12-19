@@ -17,5 +17,5 @@ export const load: PageServerLoad = async (event) => {
 	const res = await api<SearchResponse>(event, `/api/public/v1/search/events?organizationId=${id}&pageSize=24&page=1`).catch(() => ({ hits: [] }) as Partial<SearchResponse>);
 	const hits = res.hits ?? [];
 	const media = await mediaUrls(event, [org.logoMediaId, org.bannerMediaId ?? '', ...hits.map((h) => h.coverMediaId)]);
-	return { org, hits, covers: media, logo: media[org.logoMediaId]?.card ?? '', banner: media[org.bannerMediaId ?? '']?.card ?? media[org.bannerMediaId ?? '']?.original ?? '' };
+	return { org, hits, covers: media, logo: media[org.logoMediaId]?.square ?? '', banner: media[org.bannerMediaId ?? '']?.banner ?? '' };
 };

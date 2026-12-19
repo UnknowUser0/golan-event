@@ -19,6 +19,8 @@
 	let bannerId = $state(me.bannerMediaId ?? '');
 	// svelte-ignore state_referenced_locally
 	let avatarUrl = $state(data.avatar);
+	// Without a chosen photo the Google picture is shown, the same one the sidebar uses.
+	const shownAvatar = $derived(avatarUrl || me.picture || '');
 	// svelte-ignore state_referenced_locally
 	let bannerUrl = $state(data.banner);
 	let crop = $state<{ file: File; which: 'avatar' | 'banner' } | null>(null);
@@ -52,6 +54,11 @@
 			busy = false;
 		}
 	}
+	// Removing a photo saves right away; the avatar then falls back to the Google picture.
+	function remove(which: 'avatar' | 'banner') {
+		if (which === 'avatar') { avatarId = ''; avatarUrl = ''; } else { bannerId = ''; bannerUrl = ''; }
+		tick().then(() => formEl?.requestSubmit());
+	}
 	const genders = [{ value: 'male', label: 'Laki-laki' }, { value: 'female', label: 'Perempuan' }, { value: 'undisclosed', label: 'Tidak ingin menyebutkan' }];
 	// svelte-ignore state_referenced_locally
 	let birthDate = $state(me.birthDate ?? '');
@@ -74,14 +81,16 @@
 			<Icon name="upload" size={16} /><span>{bannerUrl ? 'Ganti banner' : 'Tambah banner'}</span>
 			<input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ganti banner" disabled={busy} onchange={choose('banner')} />
 		</label>
+		{#if bannerId}<button type="button" class="chg rm" disabled={busy} onclick={() => remove('banner')}><Icon name="trash" size={16} /><span>Hapus banner</span></button>{/if}
 	</div>
 	<form class="who" method="POST" action="?/save" use:enhance={() => ({ update }) => update({ reset: false })} bind:this={formEl}>
 		<label class="av" class:busy title="Ganti foto profil">
-			{#if avatarUrl}<img src={avatarUrl} alt="" />{:else}{initial}{/if}
+			{#if shownAvatar}<img src={shownAvatar} alt="" referrerpolicy="no-referrer" />{:else}{initial}{/if}
 			<span class="cam" aria-hidden="true"><Icon name="upload" size={16} /></span>
 			<input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ganti foto profil" disabled={busy} onchange={choose('avatar')} />
 		</label>
 		<label class="nm"><span>Nama tampilan</span><input name="displayName" required minlength="2" maxlength="60" value={me.name} data-filter="name" /><small class="muted">{me.email} · {kind}</small></label>
+		{#if avatarId}<button type="button" class="btn rmav" disabled={busy} onclick={() => remove('avatar')}><Icon name="trash" size={16} /> Hapus foto</button>{/if}
 		<input type="hidden" name="avatarMediaId" value={avatarId} />
 		<input type="hidden" name="bannerMediaId" value={bannerId} />
 		<button class="btn primary">Simpan</button>
@@ -143,6 +152,7 @@
 	.top { padding: 0; overflow: hidden; gap: 0 !important; }
 	.banner { position: relative; height: 120px; background: var(--color-blue, #1538d6) center / cover; }
 	.chg { position: absolute; right: var(--space-3); top: var(--space-3); display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: 999px; background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-bold); cursor: pointer; }
+	.chg.rm { right: auto; left: var(--space-3); }
 	.chg:hover, .chg:focus-within { background: var(--kuning); color: var(--tinta); }
 	.chg:focus-within, .av:focus-within { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 	.busy { opacity: 0.6; cursor: progress; }
