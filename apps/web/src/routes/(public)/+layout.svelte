@@ -17,6 +17,7 @@
 	afterNavigate(() => { menu = false; acct = false; if (mainEl) stagger(mainEl); });
 	const here = (h: string) => (h === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(h));
 	const spaces = $derived(workspacesFor(data.me));
+  const year = new Date().getFullYear();
 </script>
 
 <header class="top">
@@ -84,7 +85,7 @@
 			<a href="/privasi">Kebijakan privasi</a>
 		</nav>
 	</div>
-	<div class="wrap fine"><span>© Golan Event</span><span>Foto: <a href="https://unsplash.com/photos/Uc7POpvxIj8">Pierre Goiffon</a>, <a href="https://unsplash.com/photos/ubwn8GI9-2o">Marcel Strauss</a>, <a href="https://unsplash.com/photos/9zh8fSUQb8w">Priyanka Chechi</a>, <a href="https://unsplash.com/photos/XM_qzmWSz-Q">Allen Boguslavsky</a>, <a href="https://unsplash.com/photos/66RxrYlPShI">Nathan Dumlao</a> di Unsplash</span></div>
+	<div class="wrap fine"><span>© {year} Golan Event</span></div>
 </footer>
 
 <style>

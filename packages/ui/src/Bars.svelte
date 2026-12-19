@@ -34,7 +34,7 @@
 		</div>
 	</div>
 	<div class="x" aria-hidden="true">{#each data as d, i (i)}<span>{i % every === 0 ? d.label : ''}</span>{/each}</div>
-	<table class="sr-only"><caption>{title}</caption><tbody>{#each data as d}<tr><th scope="row">{d.label}</th><td>{format(d.value)}</td></tr>{/each}</tbody></table>
+	<div class="sr-only"><table><caption>{title}</caption><tbody>{#each data as d}<tr><th scope="row">{d.label}</th><td>{format(d.value)}</td></tr>{/each}</tbody></table></div>
 </figure>
 
 <style>

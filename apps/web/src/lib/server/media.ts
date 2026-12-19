@@ -26,5 +26,5 @@ export async function mediaUrls(event: RequestEvent, ids: string[]): Promise<Rec
  */
 export async function dropMedia(event: RequestEvent, old: (string | null | undefined)[], keep: (string | null | undefined)[] = []): Promise<void> {
 	const gone = [...new Set(old.filter((id): id is string => !!id && !keep.includes(id)))];
-	await Promise.all(gone.map((id) => api(event, `/api/v1/media/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {})));
+	await Promise.all(gone.map((id) => api(event, `/api/v1/media/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) => console.error('dropMedia', id, e))));
 }

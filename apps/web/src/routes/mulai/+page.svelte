@@ -19,7 +19,7 @@
 <svelte:head><title>Selamat datang — Golan Event</title></svelte:head>
 
 <main class="wrap">
-	<a href="/" aria-label="Golan Event"><Logo size={36} /></a>
+	<a href="/" aria-label="Golan Event"><Logo size={40} /></a>
 	<h1>Kenalan dulu</h1>
 	<p class="muted">Data ini melengkapi akun Anda. Mau menjual tiket? Buat organisasi setelah ini, di menu Penyelenggara.</p>
 

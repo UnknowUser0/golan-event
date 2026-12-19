@@ -67,15 +67,22 @@
 	<div class="golan-modal" role="presentation" use:portal onkeydown={(e) => e.key === 'Escape' && (editing = null)} onpointerdown={(e) => e.target === e.currentTarget && (editing = null)}>
 		<div class="golan-modal-box box" role="dialog" aria-modal="true" aria-label={p ? 'Ubah mitra' : 'Tambah mitra'}>
 			<div class="top">
-				<h2>{p ? 'Ubah mitra' : 'Tambah mitra'}</h2>
+				<div>
+					<h2>{p ? 'Ubah mitra' : 'Tambah mitra'}</h2>
+					<p>{p ? 'Perubahan langsung tampil di beranda.' : 'Logonya tampil di beranda setelah disimpan.'}</p>
+				</div>
 				<button type="button" class="x" aria-label="Tutup" onclick={() => (editing = null)}><Icon name="x" size={18} /></button>
 			</div>
 			<form method="POST" action={p ? '?/update' : '?/create'} class="fm"
 				use:enhance={() => { busy = true; return async ({ result, update }) => { await update({ reset: false }); busy = false; if (result.type === 'success') editing = null; }; }}>
 				{#if p}<input type="hidden" name="id" value={p.id} />{/if}
-				<div class="field"><label for="n">Nama</label><input id="n" name="name" maxlength="80" required value={p?.name ?? ''} /></div>
-				<div class="field"><label for="w">Situs web (boleh dikosongkan)</label><input id="w" name="websiteUrl" type="url" maxlength="300" placeholder="https://" value={p?.websiteUrl ?? ''} /></div>
+				<div class="logo-side">
 				<Upload name="logoMediaId" label="Logo" aspect={1} outWidth={512} value={p?.logoMediaId ?? ''} preview={p ? (data.logos[p.logoMediaId]?.square ?? data.logos[p.logoMediaId]?.card ?? '') : ''} />
+				</div>
+				<div class="text-side">
+					<div class="field"><label for="n">Nama</label><input id="n" name="name" maxlength="80" required value={p?.name ?? ''} /></div>
+					<div class="field"><label for="w">Situs web</label><input id="w" name="websiteUrl" type="url" maxlength="300" placeholder="https://" value={p?.websiteUrl ?? ''} /><small class="muted">Boleh dikosongkan.</small></div>
+				</div>
 				<div class="golan-modal-act">
 					<button type="button" class="btn ghost" onclick={() => (editing = null)}>Batal</button>
 					<button class="btn" disabled={busy}>{busy ? 'Menyimpan…' : p ? 'Simpan' : 'Tambah'}</button>
@@ -104,10 +111,16 @@
 	.acts .btn { width: 100%; }
 	.empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-4); text-align: center; color: var(--color-text-muted); }
 	.empty h2, .empty p { margin: 0; }
-	.box { width: min(30rem, 100%); max-height: min(92dvh, 46rem); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4); }
-	.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-	.top h2 { margin: 0; font-size: var(--text-lg); }
-	.x { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-on-primary-soft); cursor: pointer; }
-	.fm { display: grid; gap: var(--space-3); }
+	.box { width: min(36rem, 100%); max-height: min(92dvh, 46rem); overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; padding: 0; gap: 0; }
+	.top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-6); background: var(--kuning); color: var(--tinta); border-bottom: 3px solid var(--color-text); }
+	.top h2 { margin: 0; font-size: var(--text-xl, 1.5rem); }
+	.top p { margin: 2px 0 0; font-size: var(--text-sm); font-weight: var(--weight-regular, 400); color: inherit; opacity: 0.8; }
+	.x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--tinta); border-radius: 50%; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+	.x:hover { background: var(--tinta); color: var(--kuning); }
+	.fm { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: var(--space-4) var(--space-6); align-items: start; padding: var(--space-6); }
 	.fm :global(.field) { margin: 0; }
+	.text-side { display: grid; gap: var(--space-4); }
+	.logo-side :global(img) { width: 100%; max-width: none; aspect-ratio: 1; object-fit: contain; background: var(--color-surface); border: 2px solid var(--color-text); }
+	.fm :global(.golan-modal-act) { grid-column: 1 / -1; padding-top: var(--space-4); border-top: 2px dashed var(--color-border); }
+	@media (max-width: 520px) { .fm { grid-template-columns: minmax(0, 1fr); } .logo-side { max-width: 14rem; } }
 </style>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	// One copy of the marquee must be wider than the screen, so a short list is repeated.
+	const loopOf = <T,>(xs: T[]) => (xs.length ? Array.from({ length: Math.ceil(8 / xs.length) * xs.length }, (_, i) => xs[i % xs.length]) : xs);
 	import Disclosure from '@golan/ui/Disclosure.svelte';
 	import EventCard from '@golan/ui/EventCard.svelte';
 	import Icon from '@golan/ui/Icon.svelte';
@@ -11,6 +13,7 @@
 	import { faq, faqJsonLd } from '#lib/faq.ts';
 	import Seo from '#lib/Seo.svelte';
 	let { data } = $props();
+	const loop = $derived(loopOf(data.partners));
 
 	const cats = [
 		{ name: 'Musik', icon: 'music' },
@@ -185,14 +188,18 @@
 {#if data.partners.length}
 	<section class="sec partners" aria-labelledby="mitra" use:reveal>
 		<h2 id="mitra" class="small">Bekerja sama langsung dengan kami</h2>
-		<ul>
-			{#each data.partners as p (p.id)}
-				<li>
-					{#if p.url}<a href={p.url} target="_blank" rel="noopener noreferrer" aria-label="{p.name} (situs web, tab baru)"><img src={p.logo} alt={p.name} loading="lazy" /></a>
-					{:else}<img src={p.logo} alt={p.name} loading="lazy" />{/if}
-				</li>
+		<div class="marquee" style:--n={loop.length} role="group" aria-label="Logo mitra">
+			{#each [0, 1] as copy}
+				<ul class="track" aria-hidden={copy ? 'true' : undefined}>
+					{#each loop as p, i (`${copy}-${i}`)}
+						<li>
+							{#if p.url}<a href={p.url} target="_blank" rel="noopener noreferrer" tabindex={copy ? -1 : undefined} aria-label="{p.name} (situs web, tab baru)"><img src={p.logo} alt={copy ? '' : p.name} loading="lazy" /></a>
+							{:else}<img src={p.logo} alt={copy ? '' : p.name} loading="lazy" />{/if}
+						</li>
+					{/each}
+				</ul>
 			{/each}
-		</ul>
+		</div>
 	</section>
 {/if}
 
@@ -361,11 +368,16 @@
 	.act { justify-content: center; margin-top: var(--space-3); }
 	.partners { display: grid; gap: var(--space-4); }
 	.partners .small { font-size: var(--text-base); color: var(--color-text-muted); margin: 0; }
-	.partners ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; }
-	/* Tiles grow to fill each row, so the last row never leaves a hole. */
-	.partners li { flex: 1 1 180px; display: grid; place-items: center; min-height: 96px; padding: var(--space-3) var(--space-6); border-radius: 20px; background: var(--color-surface); border: 2px solid var(--color-text); }
+	/* Two identical tracks side by side; sliding by one track's width loops without a seam. */
+	.marquee { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+	.track { flex: none; display: flex; align-items: center; gap: var(--space-12); margin: 0; list-style: none; padding: 0 1.5rem; animation: marquee calc(var(--n) * 4s) linear infinite; }
+	.marquee:hover .track, .marquee:focus-within .track { animation-play-state: paused; }
+	.partners li { flex: none; display: grid; place-items: center; }
 	.partners li a { display: grid; place-items: center; width: 100%; height: 100%; }
-	.partners img { max-width: 100%; max-height: 56px; width: auto; height: auto; object-fit: contain; }
+	.partners img { height: 64px; width: auto; max-width: 200px; object-fit: contain; }
+	@keyframes marquee { to { transform: translateX(-100%); } }
+	/* Without motion it is a row to scroll by hand; the second copy is only for the loop. */
+	@media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; mask-image: none; } .track { animation: none; } .track[aria-hidden='true'] { display: none; } }
 	.orgs { display: grid; gap: var(--space-3); }
 	.orgs .small { font-size: var(--text-base); color: var(--color-text-muted); margin: 0; }
 	.orgs ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; }

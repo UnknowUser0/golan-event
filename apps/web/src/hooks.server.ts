@@ -83,6 +83,7 @@ if (SENTRY_DSN) {
 // out tier, and framework errors, are expected outcomes.
 export const handleError: HandleServerError = (caught) => {
 	if (caught.kind !== 'unknown') return;
+	console.error('unhandled', caught.event.route.id, caught.error);
 	// The route id, not the URL: URLs can carry ticket or order ids.
 	if (SENTRY_DSN) Sentry.captureException(caught.error, { tags: { route: caught.event.route.id ?? 'unknown' } });
 	return { message: 'Terjadi kesalahan. Silakan coba lagi.' };
