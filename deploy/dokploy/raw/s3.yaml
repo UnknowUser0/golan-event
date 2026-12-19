@@ -6,19 +6,15 @@ services:
     # proxy (grey cloud, "DNS only"), or be reached directly on the local network. S3 requests are
     # signed (SigV4) and Cloudflare rewrites headers on the way, so imgproxy and media-svc get
     # "SignatureDoesNotMatch" / 403 even with the right keys.
-    image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    image: rustfs/rustfs:latest
     restart: unless-stopped
-    logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
     environment:
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?set}
       RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?set}
       RUSTFS_REGION: us-east-1
-      # Port 8333, so the domain set in the Domains tab keeps pointing at 8333. No web console.
-      RUSTFS_ADDRESS: ":8333"
-      RUSTFS_CONSOLE_ENABLE: "false"
     volumes: [rustfs:/data]
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8333/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 10

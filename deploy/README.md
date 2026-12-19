@@ -77,6 +77,7 @@ paste the file as Compose Type "Docker Compose", Source "Raw".
 | Meilisearch | Raw | `raw/meilisearch.yaml` | `meilisearch` : 7700 | none |
 | Qdrant | Raw | `raw/qdrant.yaml` | none | 6333 |
 | Imgproxy | Raw | `raw/imgproxy.yaml` | `imgproxy` : 8080 | none |
+| Novu | Raw | `raw/novu.yaml` | `novu-api` : 3000, `novu-dashboard` : 4000 | none |
 | Backend | GitHub | `deploy/dokploy/backend.yaml` | `envoy` : 8080 | 9001-9014 (gRPC), 9106 and 9110 (payment and payout HTTP), 18080 (Envoy) |
 | Frontend | GitHub | `deploy/dokploy/frontend.yaml` | `golan-web` : 3000 | none |
 
@@ -116,6 +117,7 @@ the Docker host that runs that service.
 | Centrifugo | `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `WEB_ORIGIN` |
 | Meilisearch | `MEILI_API_KEY` |
 | Qdrant | `QDRANT_API_KEY` |
+| Novu | `NOVU_MONGO_PASSWORD`, `NOVU_JWT_SECRET`, `NOVU_STORE_ENCRYPTION_KEY` (32 characters), `NOVU_API_KEY` (same value as in the Backend), `NOVU_API_PUBLIC_URL`, `NOVU_DASHBOARD_PUBLIC_URL` (the two https domains), `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NOVU` (create this bucket first) |
 | Imgproxy | `IMGPROXY_KEY`, `IMGPROXY_SALT` (hex), `S3_ENDPOINT` (https domain of S3), `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_PUBLIC` |
 | Backend | everything the Go services read: see `.env.example`. Infra addresses use the https domains or `<IP>:<port>` as written there. `<NAME>_SVC_ADDR` = `<backend IP>:900N` |
 | Frontend | `APP_ENV`, `WEB_ORIGIN`, `API_URL` (`http://<backend IP>:18080`), `LOGTO_ENDPOINT`, `LOGTO_API_RESOURCE`, `LOGTO_APP_ID`, `LOGTO_APP_SECRET`, `LOGTO_COOKIE_ENCRYPTION_KEY`, `TURNSTILE_SITE_KEY`, `CENTRIFUGO_PUBLIC_URL`, `SENTRY_DSN` |
@@ -173,6 +175,10 @@ address in the Backend/Frontend Environment (`<NAME>_SVC_ADDR`, `DATABASE_URL`,
 
 - Postgres, Redis, Kafka and NATS are single nodes without backup. Use the
   `config/backup` scripts or a managed database before real money flows.
+- Novu: until the Novu service above is deployed, the Backend uses `fake-novu`.
+  To switch, set `NOVU_API_URL` to the `novu-api` https domain and make `NOVU_API_KEY`
+  the same value in the Backend and in Novu; notification-svc then provisions the
+  workflows on its next start. Set `SMTP_*` in the Backend for email.
 - Fakes for Midtrans, Iris, Novu and embeddings run in the Backend because
   `APP_ENV=development`. Real keys need `APP_ENV=production`, which also
   rejects every `dev-only` value.
