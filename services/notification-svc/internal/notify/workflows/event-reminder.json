@@ -15,7 +15,7 @@
       "controlValues": {
         "subject": "{{payload.headline}}: {{payload.eventTitle}}",
         "editorType": "html",
-        "body": "<div style=\"font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e2433;line-height:1.5;max-width:520px\"><p>Halo {{subscriber.firstName | default: \"kamu\" | escape}},</p><p><strong>{{payload.headline | escape}}</strong></p><p>{{payload.detail | escape}}</p><p><a href=\"{{payload.eventUrl}}\" style=\"display:inline-block;background:#1f7a8c;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600\">Buka acara</a></p><p style=\"color:#5b6478;font-size:13px\">Kamu menerima ini karena menyimpan acara ini di Golan Event.</p></div>"
+        "body": "<div style=\"font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e2433;line-height:1.5;max-width:520px\"><p>Halo {{subscriber.firstName | default: 'kamu' | escape}},</p><p><strong>{{payload.headline | escape}}</strong></p><p>{{payload.detail | escape}}</p><p><a href=\"{{payload.eventUrl}}\" style=\"display:inline-block;background:#1f7a8c;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600\">Buka acara</a></p><p style=\"color:#5b6478;font-size:13px\">Kamu menerima ini karena menyimpan acara ini di Golan Event.</p></div>"
       }
     },
     {
